@@ -129,7 +129,12 @@ test('closeWorkspaceFile closes a resolved workspace URI', async () => {
   expect(api.closeUri).toHaveBeenCalledWith('github://owner/repo/src/index.ts')
 })
 
-test.each([openWorkspaceFile, closeWorkspaceFile])(
+const openWithApi = (
+  uri: string,
+  api: Parameters<typeof closeWorkspaceFile>[1],
+): ReturnType<typeof openWorkspaceFile> => openWorkspaceFile(uri, { api })
+
+test.each([openWithApi, closeWorkspaceFile])(
   'rejects paths outside the workspace',
   async (operation) => {
     const api = createApi()
