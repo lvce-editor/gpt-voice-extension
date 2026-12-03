@@ -35,9 +35,9 @@ export const renderButton = (state: {
     voiceProvider,
   } = state
   if (
-    (voiceProvider === 'byok' && !hasOpenAiApiKey) ||
     isCreatingToken ||
-    isSavingApiKey
+    isSavingApiKey ||
+    (voiceProvider === 'byok' && !hasOpenAiApiKey)
   ) {
     let label = GptVoiceStrings.startTalking()
     if (isCreatingToken) {

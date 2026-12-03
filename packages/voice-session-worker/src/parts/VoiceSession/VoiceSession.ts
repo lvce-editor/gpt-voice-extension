@@ -461,24 +461,23 @@ const handleFundedControlMessage = (
     void stop(session).catch(console.error)
     return
   }
-  if (value.type === 'error') {
-    const error = getFundedVoiceError(
-      value,
-      GptVoiceStrings.fundedVoiceUnavailable(),
-      'unknown_server_error',
-    )
-    if (isOfflineConnectionError(error)) {
-      setOfflineErrorState(session, error)
-    } else {
-      session.state = {
-        ...session.state,
-        allowanceExceeded: isAllowanceExceededError(error),
-        ...getFundedErrorState(error),
-      }
-      publishLater(session)
+  if (value.type !== 'error') return
+  const error = getFundedVoiceError(
+    value,
+    GptVoiceStrings.fundedVoiceUnavailable(),
+    'unknown_server_error',
+  )
+  if (isOfflineConnectionError(error)) {
+    setOfflineErrorState(session, error)
+  } else {
+    session.state = {
+      ...session.state,
+      allowanceExceeded: isAllowanceExceededError(error),
+      ...getFundedErrorState(error),
     }
-    void stop(session).catch(console.error)
+    publishLater(session)
   }
+  void stop(session).catch(console.error)
 }
 
 const handleFundedControlClose = (
@@ -716,7 +715,7 @@ const handleVoiceStartError = async (
     fundedError: session.state.fundedError,
     fundedErrorDetails: session.state.fundedErrorDetails,
   }
-  if (session.state.voiceProvider === 'funded' && !offlineError) {
+  if (!offlineError && session.state.voiceProvider === 'funded') {
     fundedErrorState =
       error instanceof FundedVoiceError
         ? getFundedErrorState(error)

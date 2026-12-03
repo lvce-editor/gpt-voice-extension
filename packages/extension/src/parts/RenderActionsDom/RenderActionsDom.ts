@@ -15,7 +15,7 @@ const clearChatIconNode: VirtualDomNode = {
 }
 
 const actionsNode: VirtualDomNode = {
-  ariaLabel: 'Voice chat actions',
+  ariaLabel: GptVoiceStrings.voiceChatActions(),
   childCount: 1,
   className: ClassNames.Actions,
   role: AriaRoles.ToolBar,

@@ -149,7 +149,7 @@ const fixture = {
   ],
 } as const
 
-export const name = 'gpt-voice.fixture-open-eslint-config'
+export const name = 'gpt-voice-fixture-open-eslint-config'
 
 export const test: Test = async ({
   Command,

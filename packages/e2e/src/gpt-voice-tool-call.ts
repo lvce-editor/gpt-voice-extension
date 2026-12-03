@@ -15,7 +15,7 @@ const waitForAssertion = async (
   throw lastError
 }
 
-export const name = 'gpt-voice.tool-call'
+export const name = 'gpt-voice-tool-call'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest')

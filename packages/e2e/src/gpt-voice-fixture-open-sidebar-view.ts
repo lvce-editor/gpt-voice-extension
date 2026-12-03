@@ -70,7 +70,7 @@ const createFixture = (callId: string) =>
     ],
   }) as const
 
-export const name = 'gpt-voice.fixture-open-sidebar-view'
+export const name = 'gpt-voice-fixture-open-sidebar-view'
 
 export const test: Test = async ({ Command, expect, Locator, Settings }) => {
   await Settings.update({ 'workbench.sideBarLocation': 'left' })

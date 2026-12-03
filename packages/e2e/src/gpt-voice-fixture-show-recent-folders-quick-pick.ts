@@ -84,7 +84,7 @@ const waitForWorkspaceUri = async (
   )
 }
 
-export const name = 'gpt-voice.fixture-show-recent-folders-quick-pick'
+export const name = 'gpt-voice-fixture-show-recent-folders-quick-pick'
 
 export const test: Test = async ({
   Command,

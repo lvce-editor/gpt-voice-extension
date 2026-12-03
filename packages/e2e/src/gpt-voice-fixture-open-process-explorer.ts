@@ -71,7 +71,7 @@ const fixture = {
   ],
 } as const
 
-export const name = 'gpt-voice.fixture-open-process-explorer'
+export const name = 'gpt-voice-fixture-open-process-explorer'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest')

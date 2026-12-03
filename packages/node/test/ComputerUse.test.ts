@@ -33,20 +33,23 @@ test(
   },
 )
 
-test('reports a missing bundled backend as an actionable error', async () => {
-  if (process.platform !== 'linux') return
-  ComputerUse.state.executablePath = path.join(
-    root,
-    'packages',
-    'extension',
-    'dist',
-    'computer-use-linux',
-    'missing-computer-use-linux',
-  )
-  try {
-    await assert.rejects(ComputerUse.getTools(), missingBinaryError)
-  } finally {
-    await ComputerUse.stop()
-    ComputerUse.state.executablePath = undefined
-  }
-})
+test(
+  'reports a missing bundled backend as an actionable error',
+  { skip: process.platform !== 'linux' },
+  async () => {
+    ComputerUse.state.executablePath = path.join(
+      root,
+      'packages',
+      'extension',
+      'dist',
+      'computer-use-linux',
+      'missing-computer-use-linux',
+    )
+    try {
+      await assert.rejects(ComputerUse.getTools(), missingBinaryError)
+    } finally {
+      await ComputerUse.stop()
+      ComputerUse.state.executablePath = undefined
+    }
+  },
+)

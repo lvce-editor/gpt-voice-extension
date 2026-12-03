@@ -11,7 +11,7 @@ export interface MenuEntry {
 }
 
 export const getMenuEntries = (
-  state: Readonly<any>,
+  state: unknown,
   menuId: string,
 ): readonly MenuEntry[] => {
   return []

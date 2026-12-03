@@ -105,7 +105,7 @@ const parseFunctionCall = (
   if (
     !item ||
     typeof item !== 'object' ||
-    ('type' in item && item !== parsed && item.type !== 'function_call') ||
+    (item !== parsed && 'type' in item && item.type !== 'function_call') ||
     !('call_id' in item) ||
     typeof item.call_id !== 'string' ||
     !('name' in item) ||

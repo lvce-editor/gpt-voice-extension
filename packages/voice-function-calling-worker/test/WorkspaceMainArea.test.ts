@@ -97,7 +97,7 @@ test('openWorkspaceFile opens a resolved workspace URI', async () => {
   const fileSystemApi = createFileSystemApi()
 
   await expect(
-    openWorkspaceFile('src/index.ts', api, fileSystemApi),
+    openWorkspaceFile('src/index.ts', { api, fileSystemApi }),
   ).resolves.toEqual({
     opened: true,
     path: 'src/index.ts',
@@ -114,7 +114,7 @@ test('openWorkspaceFile does not open a missing file', async () => {
   jest.mocked(fileSystemApi.exists).mockResolvedValue(false)
 
   await expect(
-    openWorkspaceFile('missing.ts', api, fileSystemApi),
+    openWorkspaceFile('missing.ts', { api, fileSystemApi }),
   ).rejects.toThrow('Workspace file "missing.ts" was not found.')
   expect(api.openUri).not.toHaveBeenCalled()
 })

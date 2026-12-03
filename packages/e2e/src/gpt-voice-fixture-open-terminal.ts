@@ -77,7 +77,7 @@ const fixture = {
 } as const
 const expectedToolCallLabels = ['Ran set_panel'] as const
 
-export const name = 'gpt-voice.fixture-open-terminal'
+export const name = 'gpt-voice-fixture-open-terminal'
 
 export const test: Test = async ({
   Command,

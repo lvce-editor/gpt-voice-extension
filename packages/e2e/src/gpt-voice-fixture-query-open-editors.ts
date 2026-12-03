@@ -78,7 +78,7 @@ const fixture = {
   ],
 } as const
 
-export const name = 'gpt-voice.fixture-query-open-editors'
+export const name = 'gpt-voice-fixture-query-open-editors'
 
 export const test: Test = async ({
   Command,

@@ -15,7 +15,7 @@ const waitForAssertion = async (
   throw lastError
 }
 
-export const name = 'gpt-voice.set-animation'
+export const name = 'gpt-voice-set-animation'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   // arrange

@@ -73,3 +73,14 @@ export const viewPlansAndPricing = (): string =>
   getString(UiStrings.ViewPlansAndPricing)
 export const welcomeDescription = (): string =>
   getString(UiStrings.WelcomeDescription)
+
+export const voiceChatActions = (): string =>
+  I18nString.i18nString(UiStrings.VoiceChatActions)
+export const audioRecordingActions = (): string =>
+  I18nString.i18nString(UiStrings.AudioRecordingActions)
+export const openAudioRecording = (name: string): string =>
+  I18nString.i18nString(UiStrings.OpenAudioRecording, { PH1: name })
+export const voiceMessage = (sequence: number): string =>
+  I18nString.i18nString(UiStrings.VoiceMessage, { PH1: sequence })
+export const apiKeyPlaceholder = (): string =>
+  I18nString.i18nString(UiStrings.ApiKeyPlaceholder)

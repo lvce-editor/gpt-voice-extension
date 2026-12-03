@@ -67,7 +67,7 @@ const fixture = {
   ],
 } as const
 
-export const name = 'gpt-voice.format-document'
+export const name = 'gpt-voice-format-document'
 
 export const test: Test = async ({
   Command,

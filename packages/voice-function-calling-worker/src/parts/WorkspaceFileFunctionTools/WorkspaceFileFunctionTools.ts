@@ -357,8 +357,13 @@ const workspaceFileFunctionToolNames = workspaceFileFunctionTools.map(
 
 export const executeWorkspaceFileFunctionToolCall = async (
   functionCallEvent: unknown,
-  fileSystemApi?: WorkspaceFileSystemApi,
-  mainAreaApi?: WorkspaceMainAreaApi,
+  {
+    fileSystemApi,
+    mainAreaApi,
+  }: Readonly<{
+    fileSystemApi?: WorkspaceFileSystemApi
+    mainAreaApi?: WorkspaceMainAreaApi
+  }> = {},
 ): Promise<readonly string[] | undefined> => {
   const functionCall = parseFunctionCall(functionCallEvent)
   if (
@@ -387,8 +392,7 @@ export const executeWorkspaceFileFunctionToolCall = async (
       case 'open_workspace_file':
         output = await openWorkspaceFile(
           getRequiredString(argumentsValue, 'path'),
-          mainAreaApi,
-          fileSystemApi,
+          { api: mainAreaApi, fileSystemApi },
         )
         break
       case 'read_workspace_file': {

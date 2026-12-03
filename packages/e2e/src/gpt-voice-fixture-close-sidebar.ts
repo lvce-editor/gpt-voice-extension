@@ -71,7 +71,7 @@ const fixture = {
   ],
 } as const
 
-export const name = 'gpt-voice.fixture-close-sidebar'
+export const name = 'gpt-voice-fixture-close-sidebar'
 
 export const test: Test = async ({
   Command,

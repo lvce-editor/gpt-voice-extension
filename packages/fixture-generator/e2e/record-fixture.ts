@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'gpt-voice.record-fixture'
+export const name = 'record-fixture'
 
 interface RecordingConfig {
   readonly apiKey: string

@@ -1,10 +1,16 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'gpt-voice.audio-debug-actions'
+export const name = 'gpt-voice-audio-debug-actions'
 
-export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
+export const test: Test = async ({
+  Command,
+  expect,
+  Locator,
+  Settings,
+  SideBar,
+}) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest')
-  await Command.execute('Preferences.update', {
+  await Settings.update({
     'gptvoice.audioDebug.enabled': true,
   })
   await SideBar.open('gpt-voice-audio.views.recordings')

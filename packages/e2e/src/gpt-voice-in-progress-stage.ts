@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'gpt-voice.in-progress-stage'
+export const name = 'gpt-voice-in-progress-stage'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   // arrange
