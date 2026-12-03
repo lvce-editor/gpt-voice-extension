@@ -37,7 +37,11 @@ const createStorage = (
 
 const createDependencies = (
   overrides: Readonly<Record<string, unknown>> = {},
-): Parameters<typeof createAudioDebugViewInstance>[1] => ({
+): NonNullable<
+  NonNullable<
+    Parameters<typeof createAudioDebugViewInstance>[0]
+  >['dependencies']
+> => ({
   executeCommand: jest.fn(async () => undefined),
   getPreference: jest.fn(async () => true),
   openUri: jest.fn<(uri: string) => Promise<void>>(),
@@ -46,11 +50,13 @@ const createDependencies = (
 })
 
 test('explains how to enable audio debugging', async () => {
-  const instance = await createAudioDebugViewInstance(undefined, {
-    executeCommand: jest.fn(async () => undefined),
-    getPreference: jest.fn(async () => false),
-    openUri: jest.fn<(uri: string) => Promise<void>>(),
-    storage: createStorage(),
+  const instance = await createAudioDebugViewInstance({
+    dependencies: {
+      executeCommand: jest.fn(async () => undefined),
+      getPreference: jest.fn(async () => false),
+      openUri: jest.fn<(uri: string) => Promise<void>>(),
+      storage: createStorage(),
+    },
   })
 
   expect(instance.render()).toContainEqual(
@@ -64,9 +70,9 @@ test('explains how to enable audio debugging', async () => {
 test('lists cached recordings and opens a clicked provider uri', async () => {
   const openUri = jest.fn<(uri: string) => Promise<void>>(async () => undefined)
   const requestRerender = jest.fn(async () => undefined)
-  const instance = await createAudioDebugViewInstance(
-    { requestRerender } as unknown as Api.ViewContext,
-    {
+  const instance = await createAudioDebugViewInstance({
+    context: { requestRerender } as unknown as Api.ViewContext,
+    dependencies: {
       executeCommand: jest.fn(async () => undefined),
       getPreference: jest.fn(async () => true),
       openUri,
@@ -74,7 +80,7 @@ test('lists cached recordings and opens a clicked provider uri', async () => {
         ...createStorage(async () => [recording]),
       },
     },
-  )
+  })
 
   expect(instance.render()).toContainEqual(text('Voice message 7'))
   expect(instance.render()).toContainEqual(
@@ -109,16 +115,16 @@ test('shows recording context menu entries', async () => {
     (storage: AudioDebugStorage, uri: string, name: string) => Promise<void>
   >(async () => undefined)
   const storage = createStorage(async () => [recording])
-  const instance = await createAudioDebugViewInstance(
-    {
+  const instance = await createAudioDebugViewInstance({
+    context: {
       requestRerender: jest.fn(async () => undefined),
       showContextMenu,
     } as unknown as Api.ViewContext,
-    createDependencies({
+    dependencies: createDependencies({
       downloadRecording,
       storage,
     }),
-  )
+  })
 
   await instance.handleEvent?.({
     name: recording.uri,
@@ -167,10 +173,10 @@ test('shows recording context menu entries', async () => {
 test('removes a cached recording and refreshes the view', async () => {
   const storage = createStorage(async () => [recording])
   const requestRerender = jest.fn(async () => undefined)
-  const instance = await createAudioDebugViewInstance(
-    { requestRerender } as unknown as Api.ViewContext,
-    createDependencies({ storage }),
-  )
+  const instance = await createAudioDebugViewInstance({
+    context: { requestRerender } as unknown as Api.ViewContext,
+    dependencies: createDependencies({ storage }),
+  })
 
   await instance.remove(recording.uri)
 
@@ -183,10 +189,10 @@ test('removes a cached recording and refreshes the view', async () => {
 test('clears all cached recordings and refreshes the view', async () => {
   const storage = createStorage(async () => [recording])
   const requestRerender = jest.fn(async () => undefined)
-  const instance = await createAudioDebugViewInstance(
-    { requestRerender } as unknown as Api.ViewContext,
-    createDependencies({ storage }),
-  )
+  const instance = await createAudioDebugViewInstance({
+    context: { requestRerender } as unknown as Api.ViewContext,
+    dependencies: createDependencies({ storage }),
+  })
 
   await instance.clearAll()
 
@@ -202,10 +208,10 @@ test('handles audio debug title action events', async () => {
   )
   const storage = createStorage(async () => [recording])
   const requestRerender = jest.fn(async () => undefined)
-  const instance = await createAudioDebugViewInstance(
-    { requestRerender } as unknown as Api.ViewContext,
-    createDependencies({ executeCommand, storage }),
-  )
+  const instance = await createAudioDebugViewInstance({
+    context: { requestRerender } as unknown as Api.ViewContext,
+    dependencies: createDependencies({ executeCommand, storage }),
+  })
 
   await instance.handleEvent?.({ name: 'refresh', type: 'click' })
   await instance.handleEvent?.({ name: 'openSettings', type: 'click' })
@@ -221,10 +227,10 @@ test('handles audio debug title action events', async () => {
 test('seeds an audio recording only in test mode', async () => {
   const storage = createStorage()
   const requestRerender = jest.fn(async () => undefined)
-  const instance = await createAudioDebugViewInstance(
-    { requestRerender } as unknown as Api.ViewContext,
-    createDependencies({ storage }),
-  )
+  const instance = await createAudioDebugViewInstance({
+    context: { requestRerender } as unknown as Api.ViewContext,
+    dependencies: createDependencies({ storage }),
+  })
 
   await expect(instance.saveForTest()).rejects.toThrow(
     'Audio debug test recordings require test mode',
@@ -244,13 +250,12 @@ test('runs recording menu commands', async () => {
   const downloadRecording = jest.fn<
     (storage: AudioDebugStorage, uri: string, name: string) => Promise<void>
   >(async () => undefined)
-  const instance = await createAudioDebugViewInstance(
-    undefined,
-    createDependencies({
+  const instance = await createAudioDebugViewInstance({
+    dependencies: createDependencies({
       downloadRecording,
       storage,
     }),
-  )
+  })
   const downloadCommand =
     audioDebugView.commands?.['GptVoice.downloadAudioDebugRecording']
   const removeCommand =
@@ -272,22 +277,26 @@ test('runs recording menu commands', async () => {
 })
 
 test('shows an empty enabled view and formats byte-sized recordings', async () => {
-  const emptyInstance = await createAudioDebugViewInstance(undefined, {
-    executeCommand: jest.fn(async () => undefined),
-    getPreference: jest.fn(async () => true),
-    openUri: jest.fn<(uri: string) => Promise<void>>(),
-    storage: createStorage(),
+  const emptyInstance = await createAudioDebugViewInstance({
+    dependencies: {
+      executeCommand: jest.fn(async () => undefined),
+      getPreference: jest.fn(async () => true),
+      openUri: jest.fn<(uri: string) => Promise<void>>(),
+      storage: createStorage(),
+    },
   })
   expect(emptyInstance.render()).toContainEqual(
     text('No voice audio recordings have been captured yet.'),
   )
   emptyInstance.dispose?.()
 
-  const smallInstance = await createAudioDebugViewInstance(undefined, {
-    executeCommand: jest.fn(async () => undefined),
-    getPreference: jest.fn(async () => true),
-    openUri: jest.fn<(uri: string) => Promise<void>>(),
-    storage: createStorage(async () => [{ ...recording, size: 5 }]),
+  const smallInstance = await createAudioDebugViewInstance({
+    dependencies: {
+      executeCommand: jest.fn(async () => undefined),
+      getPreference: jest.fn(async () => true),
+      openUri: jest.fn<(uri: string) => Promise<void>>(),
+      storage: createStorage(async () => [{ ...recording, size: 5 }]),
+    },
   })
   expect(smallInstance.render()).toContainEqual(
     text('2026-04-24T23:14:56.000Z · 5 B'),
@@ -296,14 +305,16 @@ test('shows an empty enabled view and formats byte-sized recordings', async () =
 })
 
 test('shows cache errors without failing the view', async () => {
-  const instance = await createAudioDebugViewInstance(undefined, {
-    executeCommand: jest.fn(async () => undefined),
-    getPreference: jest.fn(async () => true),
-    openUri: jest.fn<(uri: string) => Promise<void>>(),
-    storage: {
-      ...createStorage(async () => {
-        throw new Error('cache unavailable')
-      }),
+  const instance = await createAudioDebugViewInstance({
+    dependencies: {
+      executeCommand: jest.fn(async () => undefined),
+      getPreference: jest.fn(async () => true),
+      openUri: jest.fn<(uri: string) => Promise<void>>(),
+      storage: {
+        ...createStorage(async () => {
+          throw new Error('cache unavailable')
+        }),
+      },
     },
   })
 
@@ -312,13 +323,15 @@ test('shows cache errors without failing the view', async () => {
 })
 
 test('renders non-error cache failures', async () => {
-  const instance = await createAudioDebugViewInstance(undefined, {
-    executeCommand: jest.fn(async () => undefined),
-    getPreference: jest.fn(async () => true),
-    openUri: jest.fn<(uri: string) => Promise<void>>(),
-    storage: createStorage(async () => {
-      throw 'cache stopped'
-    }),
+  const instance = await createAudioDebugViewInstance({
+    dependencies: {
+      executeCommand: jest.fn(async () => undefined),
+      getPreference: jest.fn(async () => true),
+      openUri: jest.fn<(uri: string) => Promise<void>>(),
+      storage: createStorage(async () => {
+        throw 'cache stopped'
+      }),
+    },
   })
 
   expect(instance.render()).toContainEqual(text('cache stopped'))
@@ -329,10 +342,9 @@ test('renders actions and opens settings', async () => {
   const executeCommand = jest.fn<(command: string) => Promise<unknown>>(
     async () => undefined,
   )
-  const instance = await createAudioDebugViewInstance(
-    undefined,
-    createDependencies({ executeCommand }),
-  )
+  const instance = await createAudioDebugViewInstance({
+    dependencies: createDependencies({ executeCommand }),
+  })
 
   expect(instance.renderActionsDom()).toEqual(
     expect.arrayContaining([
@@ -380,10 +392,11 @@ test('executes audio debug view commands', async () => {
 })
 
 test('component state edits the recording view and follows refresh', async () => {
-  const instance = await createAudioDebugViewInstance(
-    undefined,
-    createDependencies({ storage: createStorage(async () => [recording]) }),
-  )
+  const instance = await createAudioDebugViewInstance({
+    dependencies: createDependencies({
+      storage: createStorage(async () => [recording]),
+    }),
+  })
   instance.setComponentState({
     ...instance.getComponentState(),
     error: 'Inspector error',

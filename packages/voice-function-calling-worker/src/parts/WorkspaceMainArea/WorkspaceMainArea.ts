@@ -99,8 +99,13 @@ export const closeWorkspaceFile = async (
 
 export const openWorkspaceFile = async (
   relativePath: string,
-  api: WorkspaceMainAreaApi = defaultApi,
-  fileSystemApi?: WorkspaceFileSystemApi,
+  {
+    api = defaultApi,
+    fileSystemApi,
+  }: Readonly<{
+    api?: WorkspaceMainAreaApi | undefined
+    fileSystemApi?: WorkspaceFileSystemApi | undefined
+  }> = {},
 ): Promise<Readonly<{ opened: boolean; path: string }>> => {
   const workspaceUri = await api.getWorkspaceUri()
   const uri = resolveWorkspaceFileUri(workspaceUri, relativePath)

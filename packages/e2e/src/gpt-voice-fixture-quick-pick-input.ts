@@ -115,7 +115,7 @@ const expectedToolCallLabels = [
   'Ran set_quick_pick_value',
 ] as const
 
-export const name = 'gpt-voice.fixture-quick-pick-input'
+export const name = 'gpt-voice-fixture-quick-pick-input'
 
 export const test: Test = async ({
   Command,

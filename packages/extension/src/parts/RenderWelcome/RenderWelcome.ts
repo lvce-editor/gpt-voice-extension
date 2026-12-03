@@ -61,7 +61,7 @@ export const renderWelcome = (state: {
       inputType: 'password',
       name: 'openAiApiKey',
       onInput: DomEventListenerFunctions.HandleOpenAiApiKeyInput,
-      placeholder: 'sk-...',
+      placeholder: GptVoiceStrings.apiKeyPlaceholder(),
       type: VirtualDomElements.Input,
       value: apiKeyInput,
     },

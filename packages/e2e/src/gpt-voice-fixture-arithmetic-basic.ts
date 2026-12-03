@@ -35,7 +35,7 @@ const fixture = {
 } as const
 const expectedToolCallLabels = [] as const
 
-export const name = 'gpt-voice.fixture-arithmetic-basic'
+export const name = 'gpt-voice-fixture-arithmetic-basic'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest')

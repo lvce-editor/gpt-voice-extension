@@ -6,11 +6,9 @@ import {
   workspaceFileFunctionTools,
 } from '../src/parts/WorkspaceFileFunctionTools/WorkspaceFileFunctionTools.ts'
 
-const createFileSystemApi = (
-  workspaceUri = 'file:///workspace',
-): WorkspaceFileSystemApi => ({
+const createFileSystemApi = (): WorkspaceFileSystemApi => ({
   exists: jest.fn(async () => true),
-  getWorkspaceUri: jest.fn(async () => workspaceUri),
+  getWorkspaceUri: jest.fn(async () => 'file:///workspace'),
   readDirWithFileTypes: jest.fn(async () => [
     { name: 'src', type: 3 },
     { name: 'package.json', type: 7 },
@@ -69,8 +67,7 @@ test('sets the open quick pick value', async () => {
       name: 'set_quick_pick_value',
       type: 'response.function_call_arguments.done',
     },
-    createFileSystemApi(),
-    mainAreaApi,
+    { fileSystemApi: createFileSystemApi(), mainAreaApi },
   )
 
   expect(mainAreaApi.setQuickPickValue).toHaveBeenCalledWith('ci.yaml')
@@ -89,8 +86,7 @@ test('returns quick pick value guidance for invalid arguments', async () => {
       name: 'set_quick_pick_value',
       type: 'response.function_call_arguments.done',
     },
-    createFileSystemApi(),
-    mainAreaApi,
+    { fileSystemApi: createFileSystemApi(), mainAreaApi },
   )
 
   expect(mainAreaApi.setQuickPickValue).not.toHaveBeenCalled()
@@ -110,8 +106,7 @@ test('shows the file quick pick', async () => {
       name: 'show_file_quick_pick',
       type: 'response.function_call_arguments.done',
     },
-    createFileSystemApi(),
-    mainAreaApi,
+    { fileSystemApi: createFileSystemApi(), mainAreaApi },
   )
 
   expect(mainAreaApi.showFileQuickPick).toHaveBeenCalledWith()
@@ -127,8 +122,7 @@ test('shows the recently opened folders quick pick', async () => {
       name: 'show_recent_folders_quick_pick',
       type: 'response.function_call_arguments.done',
     },
-    createFileSystemApi(),
-    mainAreaApi,
+    { fileSystemApi: createFileSystemApi(), mainAreaApi },
   )
 
   expect(mainAreaApi.showRecentFoldersQuickPick).toHaveBeenCalledWith()
@@ -144,8 +138,7 @@ test('rejects arguments for the recently opened folders quick pick', async () =>
       name: 'show_recent_folders_quick_pick',
       type: 'response.function_call_arguments.done',
     },
-    createFileSystemApi(),
-    mainAreaApi,
+    { fileSystemApi: createFileSystemApi(), mainAreaApi },
   )
 
   expect(mainAreaApi.showRecentFoldersQuickPick).not.toHaveBeenCalled()
@@ -168,8 +161,7 @@ test('reports failures opening the recently opened folders quick pick', async ()
       name: 'show_recent_folders_quick_pick',
       type: 'response.function_call_arguments.done',
     },
-    createFileSystemApi(),
-    mainAreaApi,
+    { fileSystemApi: createFileSystemApi(), mainAreaApi },
   )
 
   expect(getToolOutput(messages || [])).toEqual({
@@ -192,8 +184,7 @@ test.each([
       name,
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
-    mainAreaApi,
+    { fileSystemApi, mainAreaApi },
   )
 
   expect(mainAreaApi[method as 'openUri' | 'closeUri']).toHaveBeenCalledWith(
@@ -217,8 +208,7 @@ test('returns a tool error without opening a missing workspace file', async () =
       name: 'open_workspace_file',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
-    mainAreaApi,
+    { fileSystemApi, mainAreaApi },
   )
 
   expect(mainAreaApi.openUri).not.toHaveBeenCalled()
@@ -251,8 +241,7 @@ test.each([
         name: 'open_workspace_file',
         type: 'response.function_call_arguments.done',
       },
-      fileSystemApi,
-      mainAreaApi,
+      { fileSystemApi, mainAreaApi },
     )
 
     expect(mainAreaApi.openUri).not.toHaveBeenCalled()
@@ -275,8 +264,7 @@ test.each(['open_workspace_file', 'close_workspace_file'])(
         name,
         type: 'response.function_call_arguments.done',
       },
-      createFileSystemApi(),
-      mainAreaApi,
+      { fileSystemApi: createFileSystemApi(), mainAreaApi },
     )
 
     expect(mainAreaApi.openUri).not.toHaveBeenCalled()
@@ -301,7 +289,7 @@ test('lists the workspace root by default', async () => {
       name: 'list_workspace_directory',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
+    { fileSystemApi },
   )
 
   expect(fileSystemApi.readDirWithFileTypes).toHaveBeenCalledWith(
@@ -328,7 +316,7 @@ test('lists a workspace subdirectory', async () => {
       },
       type: 'response.output_item.done',
     },
-    fileSystemApi,
+    { fileSystemApi },
   )
 
   expect(fileSystemApi.readDirWithFileTypes).toHaveBeenCalledWith(
@@ -353,7 +341,7 @@ test('searches for workspace files in nested directories', async () => {
       name: 'search_workspace_files',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
+    { fileSystemApi },
   )
 
   expect(getToolOutput(messages || [])).toEqual({
@@ -373,7 +361,7 @@ test('returns recovery guidance when no workspace files match', async () => {
       name: 'search_workspace_files',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
+    { fileSystemApi },
   )
 
   expect(getToolOutput(messages || [])).toEqual({
@@ -394,8 +382,7 @@ test('reads a workspace file', async () => {
       name: 'read_workspace_file',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
-    mainAreaApi,
+    { fileSystemApi, mainAreaApi },
   )
 
   expect(messages).toHaveLength(2)
@@ -424,8 +411,7 @@ test('reads live contents from an open text editor', async () => {
       name: 'read_workspace_file',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
-    mainAreaApi,
+    { fileSystemApi, mainAreaApi },
   )
 
   expect(fileSystemApi.readFile).not.toHaveBeenCalled()
@@ -451,8 +437,7 @@ test('writes a workspace file from an output item event', async () => {
       },
       type: 'response.output_item.done',
     },
-    fileSystemApi,
-    mainAreaApi,
+    { fileSystemApi, mainAreaApi },
   )
 
   expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith(
@@ -483,8 +468,7 @@ test('writes through an open text editor instead of the filesystem', async () =>
       name: 'write_workspace_file',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
-    mainAreaApi,
+    { fileSystemApi, mainAreaApi },
   )
 
   expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith(
@@ -516,8 +500,7 @@ test.each([
       name: 'read_workspace_file',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
-    mainAreaApi,
+    { fileSystemApi, mainAreaApi },
   )
 
   expect(fileSystemApi.readFile).not.toHaveBeenCalled()
@@ -537,7 +520,7 @@ test('returns invalid directory path errors to the model', async () => {
       name: 'list_workspace_directory',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
+    { fileSystemApi },
   )
 
   expect(fileSystemApi.readDirWithFileTypes).not.toHaveBeenCalled()
@@ -557,7 +540,7 @@ test('returns invalid directory argument errors to the model', async () => {
       name: 'list_workspace_directory',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
+    { fileSystemApi },
   )
 
   expect(getToolOutput(messages || [])).toEqual({
@@ -579,7 +562,7 @@ test('returns filesystem failures with actionable listing guidance', async () =>
       name: 'list_workspace_directory',
       type: 'response.function_call_arguments.done',
     },
-    fileSystemApi,
+    { fileSystemApi },
   )
 
   expect(getToolOutput(messages || [])).toEqual({

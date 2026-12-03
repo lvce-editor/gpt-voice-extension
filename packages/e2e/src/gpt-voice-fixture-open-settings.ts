@@ -114,7 +114,7 @@ const expectedToolCallLabels = [
   'Ran set_settings_search_value',
 ] as const
 
-export const name = 'gpt-voice.fixture-open-settings'
+export const name = 'gpt-voice-fixture-open-settings'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest')

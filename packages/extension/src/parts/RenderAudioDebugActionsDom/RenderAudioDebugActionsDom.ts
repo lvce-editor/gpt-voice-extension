@@ -5,9 +5,10 @@ import {
   VirtualDomElements,
 } from '@lvce-editor/virtual-dom-worker'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
 
 const actionsNode: VirtualDomNode = {
-  ariaLabel: 'Voice audio recording actions',
+  ariaLabel: GptVoiceStrings.audioRecordingActions(),
   childCount: 3,
   className: 'Actions',
   role: AriaRoles.ToolBar,

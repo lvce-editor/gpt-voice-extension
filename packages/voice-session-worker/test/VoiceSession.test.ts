@@ -156,7 +156,7 @@ test('processes transcript and tool events inside the worker', async () => {
       type: 'response.output_audio_transcript.delta',
     }),
   )
-  const state = await VoiceSession.dispatch(
+  const { messages } = await VoiceSession.dispatch(
     2,
     'data',
     JSON.stringify({
@@ -166,8 +166,6 @@ test('processes transcript and tool events inside the worker', async () => {
       type: 'response.function_call_arguments.done',
     }),
   )
-
-  const { messages } = state
   expect(messages).toContainEqual({
     id: 'transcript-1',
     text: 'Hello',
@@ -299,7 +297,7 @@ test('refreshes funded authentication before delegated work', async () => {
 
 test('returns malformed delegated work requests as failed tool results', async () => {
   await VoiceSession.create(22, true, 'byok')
-  const state = await VoiceSession.dispatch(
+  const { messages } = await VoiceSession.dispatch(
     22,
     'data',
     JSON.stringify({
@@ -309,8 +307,6 @@ test('returns malformed delegated work requests as failed tool results', async (
       type: 'response.function_call_arguments.done',
     }),
   )
-
-  const { messages } = state
   expect(messages).toContainEqual(
     expect.objectContaining({
       id: 'work-call-3',
@@ -371,17 +367,19 @@ test('refreshes backend authentication before starting funded voice', async () =
 
 test('surfaces funded WebSocket errors with their source', async () => {
   await VoiceSession.create(5, true, 'funded')
-  const state = await VoiceSession.dispatch(5, 'setFundedError', {
-    error: {
-      code: 'E_OPENAI_CLOSED_WEBSOCKET',
-      message:
-        'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly.',
+  const { fundedError, fundedErrorDetails } = await VoiceSession.dispatch(
+    5,
+    'setFundedError',
+    {
+      error: {
+        code: 'E_OPENAI_CLOSED_WEBSOCKET',
+        message:
+          'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly.',
+      },
+      status: 502,
+      type: 'error',
     },
-    status: 502,
-    type: 'error',
-  })
-
-  const { fundedError, fundedErrorDetails } = state
+  )
   expect(fundedError).toBe(
     'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly. (Error code: E_OPENAI_CLOSED_WEBSOCKET; HTTP status: 502)',
   )
@@ -396,16 +394,18 @@ test('surfaces funded WebSocket errors with their source', async () => {
 
 test('recognizes an allowance error by its stable error code', async () => {
   await VoiceSession.create(6, true, 'funded')
-  const state = await VoiceSession.dispatch(6, 'setFundedError', {
-    error: {
-      code: 'E_LVCE_USAGE_EXCEEDED',
-      message: 'Monthly virtual token allowance exceeded for your Free plan.',
-      statusCode: 402,
+  const { allowanceExceeded, fundedErrorDetails } = await VoiceSession.dispatch(
+    6,
+    'setFundedError',
+    {
+      error: {
+        code: 'E_LVCE_USAGE_EXCEEDED',
+        message: 'Monthly virtual token allowance exceeded for your Free plan.',
+        statusCode: 402,
+      },
+      type: 'error',
     },
-    type: 'error',
-  })
-
-  const { allowanceExceeded, fundedErrorDetails } = state
+  )
   expect(allowanceExceeded).toBe(true)
   expect(fundedErrorDetails).toEqual({
     code: 'E_LVCE_USAGE_EXCEEDED',

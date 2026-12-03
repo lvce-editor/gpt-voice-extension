@@ -155,7 +155,7 @@ const fixture = {
   ],
 } as const
 
-export const name = 'gpt-voice.highlight-package-scripts'
+export const name = 'gpt-voice-highlight-package-scripts'
 
 export const test: Test = async ({
   Command,

@@ -162,7 +162,7 @@ const expectedToolCallLabels = [
   'Ran open_workspace_file',
 ] as const
 
-export const name = 'gpt-voice.fixture-open-misheard-workspace-file'
+export const name = 'gpt-voice-fixture-open-misheard-workspace-file'
 
 export const test: Test = async ({
   Command,

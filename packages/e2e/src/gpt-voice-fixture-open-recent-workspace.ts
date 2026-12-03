@@ -120,7 +120,7 @@ const waitForWorkspaceUri = async (
   )
 }
 
-export const name = 'gpt-voice.fixture-open-recent-workspace'
+export const name = 'gpt-voice-fixture-open-recent-workspace'
 
 export const test: Test = async ({
   Command,

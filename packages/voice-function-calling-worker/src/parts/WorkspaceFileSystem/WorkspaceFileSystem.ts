@@ -59,7 +59,7 @@ const getPathSegments = (
       `Workspace ${pathKind} path cannot leave the opened workspace.`,
     )
   }
-  if (segments.length === 0 && !allowWorkspaceRoot) {
+  if (!allowWorkspaceRoot && segments.length === 0) {
     throw new Error(`Workspace ${pathKind} path is required.`)
   }
   return segments

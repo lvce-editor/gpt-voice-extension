@@ -1,3 +1,3 @@
-export const getTitle = (state: any): string => {
+export const getTitle = (state: unknown): string => {
   return ''
 }

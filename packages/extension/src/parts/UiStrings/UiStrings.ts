@@ -50,3 +50,9 @@ export const UseBetter = 'Use better'
 export const UseCheap = 'Use cheap'
 export const WelcomeDescription =
   'Your key is stored in extension secret storage. Press Save to continue.'
+
+export const VoiceChatActions = 'Voice chat actions'
+export const AudioRecordingActions = 'Voice audio recording actions'
+export const OpenAudioRecording = 'Open {PH1}'
+export const VoiceMessage = 'Voice message {PH1}'
+export const ApiKeyPlaceholder = 'sk-...'

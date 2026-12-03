@@ -97,13 +97,15 @@ export const createFixtureRecording = (
     ) {
       toolOutputs.add(parsed.item.call_id)
     }
-    if (parsed.type === 'response.create') {
-      for (const callId of toolOutputs) {
-        pendingToolCalls.delete(callId)
-      }
-      toolOutputs.clear()
-      lastResponseCreateAt = now() - startedAt
+    if (parsed.type !== 'response.create') {
+      return
     }
+
+    for (const callId of toolOutputs) {
+      pendingToolCalls.delete(callId)
+    }
+    toolOutputs.clear()
+    lastResponseCreateAt = now() - startedAt
   }
 
   const recordServerEvent = (event: unknown): void => {
@@ -121,8 +123,8 @@ export const createFixtureRecording = (
       assistantTranscriptAt = now() - startedAt
     }
     if (
-      event.type === 'response.done' &&
       inputTranscriptSeen &&
+      event.type === 'response.done' &&
       pendingToolCalls.size === 0 &&
       assistantTranscriptAt >= 0 &&
       assistantTranscriptAt >= lastResponseCreateAt

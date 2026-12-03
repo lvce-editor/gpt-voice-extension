@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'gpt-voice.monthly-allowance-exceeded'
+export const name = 'gpt-voice-monthly-allowance-exceeded'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest', 'funded')

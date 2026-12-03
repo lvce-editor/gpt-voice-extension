@@ -10,11 +10,9 @@ import {
   writeWorkspaceFile,
 } from '../src/parts/WorkspaceFileSystem/WorkspaceFileSystem.ts'
 
-const createApi = (
-  workspaceUri = 'file:///workspace',
-): WorkspaceFileSystemApi => ({
+const createApi = (): WorkspaceFileSystemApi => ({
   exists: jest.fn(async () => true),
-  getWorkspaceUri: jest.fn(async () => workspaceUri),
+  getWorkspaceUri: jest.fn(async () => 'file:///workspace'),
   readDirWithFileTypes: jest.fn(async () => [
     { name: 'src', type: 3 },
     { name: 'package.json', type: 7 },

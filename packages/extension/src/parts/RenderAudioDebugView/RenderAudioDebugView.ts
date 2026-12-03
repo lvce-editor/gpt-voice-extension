@@ -5,6 +5,7 @@ import {
   type VirtualDomNode,
 } from '@lvce-editor/virtual-dom-worker'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
 
 const handleContextMenu = 'handleContextMenu'
 
@@ -66,11 +67,11 @@ const renderRecording = (
       name: recording.uri,
       onClick: DomEventListenerFunctions.HandleAudioDebugClick,
       onContextMenu: handleContextMenu,
-      title: `Open ${recording.name}`,
+      title: GptVoiceStrings.openAudioRecording(recording.name),
       type: VirtualDomElements.Button,
     },
     recordingNameNode,
-    text(`Voice message ${recording.sequence}`),
+    text(GptVoiceStrings.voiceMessage(recording.sequence)),
     recordingDetailsNode,
     text(
       `${new Date(recording.createdAt).toISOString()} · ${formatSize(recording.size)}`,

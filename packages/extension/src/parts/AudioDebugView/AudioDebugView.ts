@@ -63,10 +63,13 @@ export const refreshActiveAudioDebugViewInstances = async (): Promise<void> => {
   )
 }
 
-export const createAudioDebugViewInstance = async (
-  context?: ViewContext,
-  dependencies: Readonly<AudioDebugViewDependencies> = defaultDependencies,
-): Promise<ActiveAudioDebugViewInstance> => {
+export const createAudioDebugViewInstance = async ({
+  context,
+  dependencies = defaultDependencies,
+}: Readonly<{
+  context?: ViewContext | undefined
+  dependencies?: Readonly<AudioDebugViewDependencies>
+}>): Promise<ActiveAudioDebugViewInstance> => {
   let state: AudioDebugViewState = {
     enabled: false,
     error: '',
@@ -239,7 +242,7 @@ export const audioDebugView: AudioDebugView = {
       return instance
     },
   },
-  create: createAudioDebugViewInstance,
+  create: (context) => createAudioDebugViewInstance({ context }),
   displayName: 'Voice Audio Recordings',
   eventListeners: [
     {

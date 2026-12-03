@@ -76,7 +76,7 @@ const fixture = {
 } as const
 const expectedToolCallLabels = ['Ran getweather'] as const
 
-export const name = 'gpt-voice.fixture-weather-paris'
+export const name = 'gpt-voice-fixture-weather-paris'
 
 export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest')

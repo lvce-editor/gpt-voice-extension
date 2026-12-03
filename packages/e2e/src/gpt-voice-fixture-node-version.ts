@@ -120,7 +120,7 @@ const expectedToolCallLabels = [
   'Ran read_workspace_file',
 ] as const
 
-export const name = 'gpt-voice.fixture-node-version'
+export const name = 'gpt-voice-fixture-node-version'
 
 export const test: Test = async ({
   Command,

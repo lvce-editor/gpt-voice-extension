@@ -76,8 +76,9 @@ const fixture = {
 
 const expectedToolCallLabels = ['Ran run_in_terminal'] as const
 
-export const name = 'gpt-voice.fixture-run-in-terminal'
+export const name = 'gpt-voice-fixture-run-in-terminal'
 
+// Requires the integrated Terminals panel and its mock terminal backend to replay the tool call.
 export const skip = 1
 
 export const test: Test = async ({

@@ -71,7 +71,7 @@ const fixture = {
   ],
 } as const
 
-export const name = 'gpt-voice.fixture-focus-previous-tab'
+export const name = 'gpt-voice-fixture-focus-previous-tab'
 
 export const test: Test = async ({
   Command,
