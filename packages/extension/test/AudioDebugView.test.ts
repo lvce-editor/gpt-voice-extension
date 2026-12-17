@@ -228,17 +228,17 @@ test('runs recording menu commands', async () => {
       storage,
     }),
   })
-  const downloadCommand = audioDebugView.commands?.['GptVoice.downloadAudioDebugRecording']
-  const removeCommand = audioDebugView.commands?.['GptVoice.removeAudioDebugRecording']
+  const downloadCommand = audioDebugView.commands['GptVoice.downloadAudioDebugRecording']
+  const removeCommand = audioDebugView.commands['GptVoice.removeAudioDebugRecording']
 
   await instance.handleEvent?.({
     name: recording.uri,
     type: 'contextmenu',
   })
-  await downloadCommand?.(instance, recording.uri, recording.name)
-  await downloadCommand?.(instance, 1, 2)
-  await removeCommand?.(instance, recording.uri)
-  await removeCommand?.(instance, 1)
+  await downloadCommand(instance, recording.uri, recording.name)
+  await downloadCommand(instance, 1, 2)
+  await removeCommand(instance, recording.uri)
+  await removeCommand(instance, 1)
 
   expect(downloadRecording).toHaveBeenCalledTimes(1)
   expect(storage.remove).toHaveBeenCalledTimes(1)

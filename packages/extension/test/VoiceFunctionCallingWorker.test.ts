@@ -184,9 +184,9 @@ test('bridges process explorer commands from the function calling worker', async
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['ProcessExplorer.open']?.()
+  await commandMap['ProcessExplorer.open']()
 
   expect(openProcessExplorer).toHaveBeenCalledWith()
 })
@@ -195,9 +195,9 @@ test('bridges the recent folders quick pick command from the function calling wo
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['WorkspaceMainArea.showRecentFoldersQuickPick']?.()
+  await commandMap['WorkspaceMainArea.showRecentFoldersQuickPick']()
 
   expect(executeCommand).toHaveBeenCalledWith('QuickPick.showRecent')
 })
@@ -288,11 +288,11 @@ test('bridges panel commands from the function calling worker', async () => {
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['Panel.open']?.('Terminals')
-  await commandMap['Panel.open']?.()
-  await commandMap['Panel.close']?.()
+  await commandMap['Panel.open']('Terminals')
+  await commandMap['Panel.open']()
+  await commandMap['Panel.close']()
 
   expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.showPanel', 'Terminals')
   expect(executeCommand).toHaveBeenNthCalledWith(2, 'Layout.showPanel')
@@ -303,12 +303,12 @@ test('bridges sidebar commands from the function calling worker', async () => {
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['Layout.closeSideBar']?.()
-  await commandMap['Layout.hideSecondarySideBar']?.()
-  await commandMap['Layout.openSideBarView']?.('Explorer')
-  await commandMap['Layout.toggleSideBarPosition']?.()
+  await commandMap['Layout.closeSideBar']()
+  await commandMap['Layout.hideSecondarySideBar']()
+  await commandMap['Layout.openSideBarView']('Explorer')
+  await commandMap['Layout.toggleSideBarPosition']()
 
   expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.hideSideBar')
   expect(executeCommand).toHaveBeenNthCalledWith(2, 'Layout.hideSecondarySideBar')
@@ -320,10 +320,10 @@ test('bridges HTML preview commands from the function calling worker', async () 
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['Preview.open']?.('file:///workspace/index.html')
-  await commandMap['Preview.close']?.()
+  await commandMap['Preview.open']('file:///workspace/index.html')
+  await commandMap['Preview.close']()
 
   expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.showPreview', 'file:///workspace/index.html')
   expect(executeCommand).toHaveBeenNthCalledWith(2, 'Layout.hidePreview')
@@ -335,9 +335,9 @@ test('bridges preview runtime diagnostic queries from the function calling worke
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
-  await expect(commandMap['Preview.getRuntimeDiagnostics']?.()).resolves.toBe(diagnostics)
+  await expect(commandMap['Preview.getRuntimeDiagnostics']()).resolves.toBe(diagnostics)
 
   expect(executeCommand).toHaveBeenCalledWith('Preview.getRuntimeDiagnostics')
 })
@@ -348,9 +348,9 @@ test('bridges open editor queries from the function calling worker', async () =>
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
-  await expect(commandMap['MainArea.getOpenEditorUris']?.()).resolves.toBe(uris)
+  await expect(commandMap['MainArea.getOpenEditorUris']()).resolves.toBe(uris)
 
   expect(executeCommand).toHaveBeenCalledWith('GetActiveEditor.getOpenEditorUris')
 })
@@ -359,9 +359,9 @@ test('bridges close all editors commands from the function calling worker', asyn
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
-  await commandMap['MainArea.closeAllEditors']?.()
+  await commandMap['MainArea.closeAllEditors']()
 
   expect(executeCommand).toHaveBeenCalledWith('Main.closeAllEditors')
 })
@@ -370,10 +370,10 @@ test('bridges editor tab focus commands from the function calling worker', async
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['MainArea.focusNextTab']?.()
-  await commandMap['MainArea.focusPreviousTab']?.()
+  await commandMap['MainArea.focusNextTab']()
+  await commandMap['MainArea.focusPreviousTab']()
 
   expect(focusNextTab).toHaveBeenCalledWith()
   expect(focusPreviousTab).toHaveBeenCalledWith()
@@ -383,12 +383,12 @@ test('bridges editor commands from the function calling worker', async () => {
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
-  await commandMap['Editor.formatDocument']?.()
-  await commandMap['Editor.getDiagnostics']?.()
-  await commandMap['Editor.getSelections']?.()
-  await commandMap['Editor.setSelections']?.([
+  await commandMap['Editor.formatDocument']()
+  await commandMap['Editor.getDiagnostics']()
+  await commandMap['Editor.getSelections']()
+  await commandMap['Editor.setSelections']([
     {
       endColumnIndex: 8,
       endRowIndex: 4,
@@ -396,7 +396,7 @@ test('bridges editor commands from the function calling worker', async () => {
       startRowIndex: 3,
     },
   ])
-  await commandMap['Editor.showCompletions']?.()
+  await commandMap['Editor.showCompletions']()
 
   expect(formatDocument).toHaveBeenCalledWith()
   expect(getDiagnostics).toHaveBeenCalledWith()
@@ -416,11 +416,11 @@ test('bridges panel view commands from the function calling worker', async () =>
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['PanelView.openProblemsView']?.({ filter: 'typescript' })
-  await commandMap['PanelView.openOutputView']?.({ channel: 'Window' })
-  await commandMap['PanelView.openDebugConsole']?.({ input: 'process.version' })
+  await commandMap['PanelView.openProblemsView']({ filter: 'typescript' })
+  await commandMap['PanelView.openOutputView']({ channel: 'Window' })
+  await commandMap['PanelView.openDebugConsole']({ input: 'process.version' })
 
   expect(openProblemsView).toHaveBeenCalledWith({ filter: 'typescript' })
   expect(openOutputView).toHaveBeenCalledWith({ channel: 'Window' })
@@ -431,9 +431,9 @@ test('bridges opening settings from the function calling worker', async () => {
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['Settings.openSettings']?.()
+  await commandMap['Settings.openSettings']()
 
   expect(openSettings).toHaveBeenCalledWith()
 })
@@ -442,9 +442,9 @@ test('bridges settings search input from the function calling worker', async () 
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['Settings.setSearchValue']?.('font size')
+  await commandMap['Settings.setSearchValue']('font size')
 
   expect(setSettingsSearchValue).toHaveBeenCalledWith('font size')
 })
@@ -453,9 +453,9 @@ test('bridges quick pick input from the function calling worker', async () => {
   invoke.mockResolvedValue([])
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
-  await commandMap['WorkspaceMainArea.setQuickPickValue']?.('ci.yaml')
+  await commandMap['WorkspaceMainArea.setQuickPickValue']('ci.yaml')
 
   expect(executeCommand).toHaveBeenCalledWith('QuickPick.setValue', 'ci.yaml')
 })

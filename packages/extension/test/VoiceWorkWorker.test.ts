@@ -25,7 +25,7 @@ beforeEach(() => {
 })
 
 const getCommandMap = (): Record<string, (...args: readonly unknown[]) => unknown> => {
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   if (!options?.commandMap) {
     throw new Error('Expected voice work RPC command map')
   }
@@ -65,7 +65,7 @@ test('supplies low-level tools when executing delegated work', async () => {
   })
 
   const commandMap = getCommandMap()
-  await commandMap['VoiceWorkHost.reportToolCall']?.(1, {
+  await commandMap['VoiceWorkHost.reportToolCall'](1, {
     argumentsValue: '{}',
     callId: 'call-1',
     name: 'read_workspace_file',
@@ -93,7 +93,7 @@ test('forwards tool-call events while delegated work is running', async () => {
     name: 'read_workspace_file',
     type: 'started',
   } as const
-  await commandMap['VoiceWorkHost.reportToolCall']?.(1, event)
+  await commandMap['VoiceWorkHost.reportToolCall'](1, event)
 
   expect(onToolCall).toHaveBeenCalledWith(event)
   resolve({ success: true, summary: 'done' })

@@ -87,7 +87,7 @@ class RecordingNormalizer {
       },
     })
     const toolCallIndex = this.toolCalls.findIndex((toolCall) => toolCall.callId === callId)
-    const toolCall = this.toolCalls[toolCallIndex]
+    const toolCall = this.toolCalls[toolCallIndex] as NormalizedToolCall | undefined
     if (toolCall) {
       this.toolCalls[toolCallIndex] = {
         ...toolCall,

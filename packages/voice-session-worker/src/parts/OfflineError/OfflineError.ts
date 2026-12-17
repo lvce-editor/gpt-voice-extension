@@ -21,7 +21,10 @@ const getErrorMessage = (error: unknown): string => {
   return typeof error === 'string' ? error.toLowerCase() : ''
 }
 
-export const isOfflineConnectionError = (error: unknown, isOnline: boolean = globalThis.navigator?.onLine ?? true): boolean => {
+export const isOfflineConnectionError = (
+  error: unknown,
+  isOnline: boolean = (globalThis.navigator as WorkerNavigator | undefined)?.onLine ?? true,
+): boolean => {
   if (isOnline) {
     return false
   }

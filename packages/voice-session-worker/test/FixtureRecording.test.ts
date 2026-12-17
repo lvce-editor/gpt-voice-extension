@@ -89,7 +89,7 @@ test('fixture recording - rejects invalid events and times out', async () => {
     timeoutMs: 10,
   })
 
-  expect(() => recording.recordClientMessage('{')).toThrow()
+  expect(() => recording.recordClientMessage('{')).toThrow("Expected property name or '}' in JSON at position 1")
   expect(() => recording.recordClientMessage('[]')).toThrow('must be an object')
   expect(() => recording.recordServerEvent(null)).toThrow('must be an object')
   timeoutCallback()

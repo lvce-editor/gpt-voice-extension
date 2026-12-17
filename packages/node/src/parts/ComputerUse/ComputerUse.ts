@@ -52,7 +52,7 @@ const getExecutablePath = (): string => {
     if (existsSync(executablePath)) return executablePath
     throw new Error('The bundled computer-use-linux executable is missing. Rebuild or reinstall the gpt-voice extension on Linux.')
   }
-  const arch = ({ arm64: 'arm64', x64: 'x64' } as const)[process.arch as 'x64' | 'arm64']
+  const arch = ({ arm64: 'arm64', x64: 'x64' } as const)[process.arch as 'x64' | 'arm64'] as 'arm64' | 'x64' | undefined
   if (!arch) {
     throw new Error(`Computer use is unavailable on Linux ${process.arch}; supported architectures are x64 and arm64.`)
   }
@@ -141,12 +141,11 @@ const createClient = async (): Promise<McpClient> => {
   state.runningClient = client
   const { exitListener } = state
   if (!exitListener) {
-    const { runningClient } = state
-    state.exitListener = (): void => {
-      runningClient?.child.kill()
+    const registeredExitListener = (): void => {
+      client.child.kill()
     }
-    const { exitListener: registeredExitListener } = state
-    if (registeredExitListener) process.once('exit', registeredExitListener)
+    state.exitListener = registeredExitListener
+    process.once('exit', registeredExitListener)
   }
   child.stdout.setEncoding('utf8')
   child.stdout.on('data', (chunk: string) => {
@@ -181,9 +180,12 @@ const createClient = async (): Promise<McpClient> => {
       protocolVersion: '2024-11-05',
     })
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} })}\n`)
-    const result = (await request(client, 'tools/list')) as {
-      tools?: readonly McpTool[]
-    }
+    const result = (await request(client, 'tools/list')) as
+      | {
+          tools?: readonly McpTool[]
+        }
+      | null
+      | undefined
     if (!result || !Array.isArray(result.tools)) throw new Error('Computer-use server returned an invalid tools/list response.')
     return { ...client, tools: result.tools }
   } catch (error) {
@@ -246,8 +248,8 @@ export const stop = async (): Promise<void> => {
   rejectPending(client, new Error('Computer-use access was disabled.'))
   if (client.child.exitCode === null && client.child.signalCode === null) {
     await new Promise<void>((resolve) => {
-      client?.child.once('exit', () => resolve())
-      client?.child.kill()
+      client.child.once('exit', () => resolve())
+      client.child.kill()
     })
   }
   state.runningClient = undefined

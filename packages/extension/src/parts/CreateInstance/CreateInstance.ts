@@ -113,6 +113,7 @@ export const createInstance = async (context?: ViewContext): Promise<ActiveGptVo
             const data = await readMicLevels({ uid })
             await new Promise((resolve) => requestAnimationFrame(resolve))
             const { animationEnabled: isAnimationStillEnabled } = state
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed is set by dispose() while awaiting
             if (!isAnimationStillEnabled || disposed) {
               break
             }

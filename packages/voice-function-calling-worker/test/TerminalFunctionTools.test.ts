@@ -11,7 +11,7 @@ test('declares background and integrated terminal command tools', () => {
     expect.objectContaining({ name: 'execute_bash', type: 'function' }),
     expect.objectContaining({ name: 'run_in_terminal', type: 'function' }),
   ])
-  const executeBashDefinition = terminalFunctionTools[0]
+  const executeBashDefinition = terminalFunctionTools.at(0)
   expect(executeBashDefinition?.parameters).toEqual(expect.objectContaining({ required: ['command'] }))
 })
 

@@ -130,7 +130,7 @@ beforeEach(() => {
 })
 
 const getCommandMap = (): Record<string, (...args: readonly unknown[]) => unknown> => {
-  const options = createRpc.mock.calls[0]?.[0]
+  const options = createRpc.mock.calls.at(0)?.[0]
   if (!options?.commandMap) {
     throw new Error('Expected voice session RPC command map')
   }
@@ -161,9 +161,9 @@ test('exposes delegated work and only realtime-safe tools to the session worker'
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await expect(commandMap['VoiceHost.getRegisteredTools']?.()).resolves.toEqual([{ name: 'do_work', type: 'function' }])
+  await expect(commandMap['VoiceHost.getRegisteredTools']()).resolves.toEqual([{ name: 'do_work', type: 'function' }])
   await expect(
-    commandMap['VoiceHost.executeWorkTask']?.(1, 'work-call', 'task', {
+    commandMap['VoiceHost.executeWorkTask'](1, 'work-call', 'task', {
       accessToken: 'token',
       endpoint: 'https://api.openai.com/v1/responses',
     }),
@@ -178,7 +178,7 @@ test('exposes delegated work and only realtime-safe tools to the session worker'
     },
     expect.any(Function),
   )
-  const onToolCall = executeWorkTask.mock.calls[0]?.[2]
+  const onToolCall = executeWorkTask.mock.calls.at(0)?.[2]
   await onToolCall?.({
     argumentsValue: '{}',
     callId: 'read-call',
@@ -198,7 +198,7 @@ test('adapts WebRTC data channels and worker state updates', async () => {
   await VoiceSessionWorker.create(false, 'byok', listener)
   const commandMap = getCommandMap()
 
-  await commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key')
+  await commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')
   expect(startWebRtcAudioStream).toHaveBeenCalledWith(
     expect.objectContaining({
       audioConstraints: {
@@ -212,15 +212,15 @@ test('adapts WebRTC data channels and worker state updates', async () => {
       uid: -1,
     }),
   )
-  const dataChannel = channels[0]
+  const dataChannel = channels.at(0)
   dataChannel?.port2.onmessage?.({ data: { type: 'server-event' } })
   dataChannel?.port2.onmessage?.({ data: 'raw-server-event' })
   await Promise.resolve()
   expect(invoke).toHaveBeenCalledWith('VoiceSession.dispatch', 1, 'data', '{"type":"server-event"}')
 
-  await commandMap['VoiceHost.sendWebRtcMessage']?.(1, 'client-event')
+  await commandMap['VoiceHost.sendWebRtcMessage'](1, 'client-event')
   expect(dataChannel?.port2.postMessage).toHaveBeenCalledWith('client-event')
-  await commandMap['VoiceHost.setRemoteDescription']?.(-1, 'answer-sdp')
+  await commandMap['VoiceHost.setRemoteDescription'](-1, 'answer-sdp')
   expect(setRemoteDescription).toHaveBeenCalledWith({
     sdp: 'answer-sdp',
     type: 'answer',
@@ -228,13 +228,13 @@ test('adapts WebRTC data channels and worker state updates', async () => {
   })
 
   const nextState = createRenderState({ inProgress: true })
-  commandMap['VoiceHost.updateState']?.(1, nextState, true)
-  commandMap['VoiceHost.updateState']?.(99, nextState, false)
+  commandMap['VoiceHost.updateState'](1, nextState, true)
+  commandMap['VoiceHost.updateState'](99, nextState, false)
   expect(listener).toHaveBeenCalledWith(nextState, true)
-  await commandMap['VoiceHost.stopWebRtc']?.(1, -1)
+  await commandMap['VoiceHost.stopWebRtc'](1, -1)
   expect(stopWebRtcAudioStream).toHaveBeenCalledWith(-1)
   expect(dataChannel?.port2.close).toHaveBeenCalled()
-  await expect(commandMap['VoiceHost.sendWebRtcMessage']?.(1, 'late-event')).rejects.toThrow('Voice WebRTC data channel is not connected')
+  await expect(commandMap['VoiceHost.sendWebRtcMessage'](1, 'late-event')).rejects.toThrow('Voice WebRTC data channel is not connected')
 })
 
 test('uses configured microphone audio processing constraints', async () => {
@@ -252,7 +252,7 @@ test('uses configured microphone audio processing constraints', async () => {
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key')
+  await commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')
 
   expect(startWebRtcAudioStream).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -272,8 +272,8 @@ test('routes audio-debug capture and storage through the worker', async () => {
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key')
-  const audioChannel = channels[1]
+  await commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')
+  const audioChannel = channels.at(1)
   const audio = new Blob(['audio'], { type: 'audio/webm' })
   audioChannel?.port2.onmessage?.({ data: 'not-a-blob' })
   audioChannel?.port2.onmessage?.({ data: audio })
@@ -294,7 +294,7 @@ test('closes a partially created transport when WebRTC startup fails', async () 
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await expect(commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key')).rejects.toThrow('microphone denied')
+  await expect(commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')).rejects.toThrow('microphone denied')
   expect(channels[0]?.port2.close).toHaveBeenCalled()
 })
 

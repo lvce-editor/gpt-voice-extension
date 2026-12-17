@@ -1,3 +1,4 @@
+/* eslint-disable e2e/require-assertion-after-last-action -- fixture recording script, not a test; the fixture generator validates the written fixture */
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'record-fixture'

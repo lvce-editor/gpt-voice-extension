@@ -158,5 +158,5 @@ test.each(['[]', 'null', '"value"'])('rejects non-object arguments: %s', (value)
 })
 
 test('rejects malformed JSON arguments', () => {
-  expect(() => executeRegisteredFunctionTool('getweather', '{')).toThrow()
+  expect(() => executeRegisteredFunctionTool('getweather', '{')).toThrow("Expected property name or '}' in JSON at position 1")
 })

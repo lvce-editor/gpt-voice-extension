@@ -170,7 +170,7 @@ const addTranscript = (session: Session, id: string, value: string, type: 'user'
 
 const updateTranscript = (session: Session, id: string, value: string): void => {
   const index = session.state.messages.findIndex((item) => item.type !== 'tool' && item.id === id)
-  const old = session.state.messages[index]
+  const old = session.state.messages[index] as (typeof session.state.messages)[number] | undefined
   if (index === -1 || !old || old.type === 'tool') {
     return
   }

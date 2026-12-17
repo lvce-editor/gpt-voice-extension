@@ -54,7 +54,7 @@ export const executeComputerUseFunctionTool = async (name: string, argumentsValu
   if (!name.startsWith(prefix)) return undefined
   const toolName = name.slice(prefix.length)
   try {
-    const result = (await api.callTool(toolName, parseArguments(argumentsValue))) as { content?: readonly McpContent[] }
+    const result = (await api.callTool(toolName, parseArguments(argumentsValue))) as { content?: readonly McpContent[] } | null | undefined
     const content = Array.isArray(result?.content) ? result.content : []
     const text = content
       .filter((item) => item.type === 'text' && typeof item.text === 'string')
