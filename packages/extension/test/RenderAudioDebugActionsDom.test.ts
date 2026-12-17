@@ -1,9 +1,5 @@
 import { expect, test } from '@jest/globals'
-import {
-  AriaRoles,
-  mergeClassNames,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { AriaRoles, mergeClassNames, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import { renderAudioDebugActionsDom } from '../src/parts/RenderAudioDebugActionsDom/RenderAudioDebugActionsDom.ts'
 

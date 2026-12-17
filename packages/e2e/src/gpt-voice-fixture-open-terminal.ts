@@ -79,13 +79,7 @@ const expectedToolCallLabels = ['Ran set_panel'] as const
 
 export const name = 'gpt-voice-fixture-open-terminal'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  Settings,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, Settings, SideBar }) => {
   await Settings.update({ 'terminal.backend': 'mock' })
 
   await Command.executeExtensionCommand('GptVoice.setIsTest')

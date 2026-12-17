@@ -11,11 +11,7 @@ const createApi = (): MainAreaApi => ({
   closeAllEditors: jest.fn(async () => undefined),
   focusNextTab: jest.fn(async () => undefined),
   focusPreviousTab: jest.fn(async () => undefined),
-  getOpenEditorUris: jest.fn(async () => [
-    'file:///workspace/src/index.ts',
-    'settings://',
-    'file:///workspace/src/hello%20world.ts',
-  ]),
+  getOpenEditorUris: jest.fn(async () => ['file:///workspace/src/index.ts', 'settings://', 'file:///workspace/src/hello%20world.ts']),
   getWorkspaceUri: jest.fn(async () => 'file:///workspace'),
 })
 
@@ -25,12 +21,7 @@ const getToolOutput = (messages: readonly string[]): unknown => {
 }
 
 test('defines main area tools without arguments', () => {
-  expect(mainAreaFunctionTools.map(({ name }) => name)).toEqual([
-    'focus_next_tab',
-    'focus_previous_tab',
-    'get_open_editor_tabs',
-    'close_all_editors',
-  ])
+  expect(mainAreaFunctionTools.map(({ name }) => name)).toEqual(['focus_next_tab', 'focus_previous_tab', 'get_open_editor_tabs', 'close_all_editors'])
   for (const tool of mainAreaFunctionTools) {
     expect(tool).toEqual(
       expect.objectContaining({
@@ -110,9 +101,7 @@ test('executes completed open editor tab queries', async () => {
     createApi(),
   )
 
-  expect(getToolOutput(messages || [])).toEqual(
-    expect.objectContaining({ count: 3 }),
-  )
+  expect(getToolOutput(messages || [])).toEqual(expect.objectContaining({ count: 3 }))
 })
 
 test('supports completed output items', async () => {
@@ -135,9 +124,7 @@ test('supports completed output items', async () => {
 
 test('returns query failures to the model', async () => {
   const api = createApi()
-  jest
-    .mocked(api.getOpenEditorUris)
-    .mockRejectedValue(new Error('Main area is unavailable'))
+  jest.mocked(api.getOpenEditorUris).mockRejectedValue(new Error('Main area is unavailable'))
   const messages = await executeMainAreaFunctionToolCall(
     {
       arguments: '{}',
@@ -203,10 +190,7 @@ test('executes close all editor calls', async () => {
 test.each([
   ['{', 'Function tool arguments must be valid JSON.'],
   ['[]', 'Function tool arguments must be a JSON object.'],
-  [
-    '{"unexpected":true}',
-    'The get_open_editor_tabs tool does not accept arguments.',
-  ],
+  ['{"unexpected":true}', 'The get_open_editor_tabs tool does not accept arguments.'],
 ])('returns invalid argument errors: %s', async (argumentsValue, error) => {
   const messages = await executeMainAreaFunctionToolCall(
     {

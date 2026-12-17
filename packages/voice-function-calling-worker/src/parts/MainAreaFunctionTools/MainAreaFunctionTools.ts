@@ -15,11 +15,7 @@ interface FunctionCallArguments {
   readonly name: MainAreaFunctionToolName
 }
 
-type MainAreaFunctionToolName =
-  | 'close_all_editors'
-  | 'focus_next_tab'
-  | 'focus_previous_tab'
-  | 'get_open_editor_tabs'
+type MainAreaFunctionToolName = 'close_all_editors' | 'focus_next_tab' | 'focus_previous_tab' | 'get_open_editor_tabs'
 
 interface OpenEditorTab {
   readonly path?: string
@@ -31,16 +27,13 @@ const defaultApi: MainAreaApi = {
   closeAllEditors: () => Rpc.invoke<void>('MainArea.closeAllEditors'),
   focusNextTab: () => Rpc.invoke<void>('MainArea.focusNextTab'),
   focusPreviousTab: () => Rpc.invoke<void>('MainArea.focusPreviousTab'),
-  getOpenEditorUris: () =>
-    Rpc.invoke<readonly string[]>('MainArea.getOpenEditorUris'),
-  getWorkspaceUri: () =>
-    Rpc.invoke<string | null>('WorkspaceMainArea.getWorkspaceUri'),
+  getOpenEditorUris: () => Rpc.invoke<readonly string[]>('MainArea.getOpenEditorUris'),
+  getWorkspaceUri: () => Rpc.invoke<string | null>('WorkspaceMainArea.getWorkspaceUri'),
 }
 
 export const mainAreaFunctionTools: readonly FunctionToolDefinition[] = [
   {
-    description:
-      'Focus the next editor tab in the active editor group, cycling from the last tab to the first tab.',
+    description: 'Focus the next editor tab in the active editor group, cycling from the last tab to the first tab.',
     name: 'focus_next_tab',
     parameters: {
       additionalProperties: false,
@@ -50,8 +43,7 @@ export const mainAreaFunctionTools: readonly FunctionToolDefinition[] = [
     type: 'function',
   },
   {
-    description:
-      'Focus the previous editor tab in the active editor group, cycling from the first tab to the last tab.',
+    description: 'Focus the previous editor tab in the active editor group, cycling from the first tab to the last tab.',
     name: 'focus_previous_tab',
     parameters: {
       additionalProperties: false,
@@ -91,23 +83,14 @@ const mainAreaFunctionToolNames = new Set<MainAreaFunctionToolName>([
   'get_open_editor_tabs',
 ])
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
   let item: unknown
-  if (
-    'type' in parsed &&
-    parsed.type === 'response.function_call_arguments.done'
-  ) {
+  if ('type' in parsed && parsed.type === 'response.function_call_arguments.done') {
     item = parsed
-  } else if (
-    'type' in parsed &&
-    parsed.type === 'response.output_item.done' &&
-    'item' in parsed
-  ) {
+  } else if ('type' in parsed && parsed.type === 'response.output_item.done' && 'item' in parsed) {
     const { item: outputItem } = parsed
     item = outputItem
   } else {
@@ -134,10 +117,7 @@ const parseFunctionCall = (
   }
 }
 
-const validateArguments = (
-  value: string,
-  toolName: MainAreaFunctionToolName,
-): void => {
+const validateArguments = (value: string, toolName: MainAreaFunctionToolName): void => {
   let parsed: unknown
   try {
     parsed = JSON.parse(value)
@@ -173,16 +153,11 @@ const getEditorTitle = (uri: string): string => {
   return schemeEnd === -1 ? uri : uri.slice(0, schemeEnd)
 }
 
-const getWorkspaceRelativePath = (
-  workspaceUri: string | null,
-  tabUri: string | undefined,
-): string | undefined => {
+const getWorkspaceRelativePath = (workspaceUri: string | null, tabUri: string | undefined): string | undefined => {
   if (!workspaceUri || !tabUri) {
     return undefined
   }
-  const workspaceRoot = workspaceUri.endsWith('/')
-    ? workspaceUri
-    : `${workspaceUri}/`
+  const workspaceRoot = workspaceUri.endsWith('/') ? workspaceUri : `${workspaceUri}/`
   if (!tabUri.startsWith(workspaceRoot)) {
     return undefined
   }
@@ -197,13 +172,8 @@ const getWorkspaceRelativePath = (
   }
 }
 
-export const getOpenEditorTabs = async (
-  api: MainAreaApi = defaultApi,
-): Promise<Readonly<{ count: number; tabs: readonly OpenEditorTab[] }>> => {
-  const [openEditorUris, workspaceUri] = await Promise.all([
-    api.getOpenEditorUris(),
-    api.getWorkspaceUri(),
-  ])
+export const getOpenEditorTabs = async (api: MainAreaApi = defaultApi): Promise<Readonly<{ count: number; tabs: readonly OpenEditorTab[] }>> => {
+  const [openEditorUris, workspaceUri] = await Promise.all([api.getOpenEditorUris(), api.getWorkspaceUri()])
   const tabs = openEditorUris.map<OpenEditorTab>((uri) => {
     const path = getWorkspaceRelativePath(workspaceUri, uri)
     return {
@@ -215,18 +185,13 @@ export const getOpenEditorTabs = async (
   return { count: tabs.length, tabs }
 }
 
-export const closeAllEditors = async (
-  api: MainAreaApi = defaultApi,
-): Promise<Readonly<{ closed: number }>> => {
+export const closeAllEditors = async (api: MainAreaApi = defaultApi): Promise<Readonly<{ closed: number }>> => {
   const openEditorUris = await api.getOpenEditorUris()
   await api.closeAllEditors()
   return { closed: openEditorUris.length }
 }
 
-const executeTool = async (
-  name: MainAreaFunctionToolName,
-  api: MainAreaApi,
-): Promise<unknown> => {
+const executeTool = async (name: MainAreaFunctionToolName, api: MainAreaApi): Promise<unknown> => {
   if (name === 'close_all_editors') {
     return closeAllEditors(api)
   }
@@ -279,8 +244,5 @@ export const executeMainAreaFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, output),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, output), JSON.stringify({ type: 'response.create' })]
 }

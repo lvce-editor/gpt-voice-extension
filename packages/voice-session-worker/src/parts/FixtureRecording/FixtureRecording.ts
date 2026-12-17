@@ -18,13 +18,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-const getToolCallId = (
-  event: Readonly<Record<string, unknown>>,
-): string | undefined => {
-  if (
-    event.type === 'response.function_call_arguments.done' &&
-    typeof event.call_id === 'string'
-  ) {
+const getToolCallId = (event: Readonly<Record<string, unknown>>): string | undefined => {
+  if (event.type === 'response.function_call_arguments.done' && typeof event.call_id === 'string') {
     return event.call_id
   }
   if (
@@ -38,9 +33,7 @@ const getToolCallId = (
   return undefined
 }
 
-export const createFixtureRecording = (
-  options: FixtureRecordingOptions = {},
-): FixtureRecording => {
+export const createFixtureRecording = (options: FixtureRecordingOptions = {}): FixtureRecording => {
   const now = options.now ?? ((): number => performance.now())
   const clearTimer =
     options.clearTimer ??
@@ -59,9 +52,7 @@ export const createFixtureRecording = (
   const { promise, reject, resolve } = Promise.withResolvers<void>()
 
   const timer = setTimer(() => {
-    const error = new Error(
-      `Timed out recording voice fixture after ${timeoutMs}ms`,
-    )
+    const error = new Error(`Timed out recording voice fixture after ${timeoutMs}ms`)
     reject(error)
   }, timeoutMs)
 
@@ -70,10 +61,7 @@ export const createFixtureRecording = (
     resolve()
   }
 
-  const addEntry = (
-    direction: 'client' | 'server',
-    event: Readonly<Record<string, unknown>>,
-  ): void => {
+  const addEntry = (direction: 'client' | 'server', event: Readonly<Record<string, unknown>>): void => {
     const elapsed = now() - startedAt
     const atMs = Math.max(0, Math.round(elapsed))
     trace.push({

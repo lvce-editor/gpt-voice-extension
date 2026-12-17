@@ -1,8 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-const waitForAssertion = async (
-  assertion: () => Promise<void>,
-): Promise<void> => {
+const waitForAssertion = async (assertion: () => Promise<void>): Promise<void> => {
   let lastError: unknown = new Error('Assertion did not pass')
   for (let attempt = 0; attempt < 1000; attempt++) {
     try {

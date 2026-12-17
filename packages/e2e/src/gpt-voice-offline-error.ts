@@ -18,9 +18,7 @@ export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   const voiceButton = Locator('.GptVoiceButton')
   await expect(illustration).toBeVisible()
   await expect(title).toHaveText("You're offline.")
-  await expect(description).toHaveText(
-    'Voice needs an internet connection. Reconnect, then try again.',
-  )
+  await expect(description).toHaveText('Voice needs an internet connection. Reconnect, then try again.')
   await expect(code).toHaveText('Error code: ERR_INTERNET_DISCONNECTED')
   await expect(retryButton).toHaveText('Try again')
 

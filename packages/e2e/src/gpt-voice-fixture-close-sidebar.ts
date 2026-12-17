@@ -73,26 +73,18 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-close-sidebar'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  Settings,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, Layout, Locator, Settings, SideBar }) => {
   await Settings.update({ 'workbench.sideBarLocation': 'right' })
   await Command.executeExtensionCommand('GptVoice.setIsTest')
   await SideBar.open('gpt-voice.views.default')
 
-  const rightSideBar = Locator(
-    '.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar',
-  )
+  const rightSideBar = Locator('.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar')
   await expect(rightSideBar).toBeVisible()
 
   await Command.executeExtensionCommand('GptVoice.replayFixture', fixture)
 
   await expect(rightSideBar).toBeHidden()
-  await Command.execute('Layout.showSideBar')
+  await Layout.showSideBar()
   await SideBar.open('gpt-voice.views.default')
 
   const leftSideBar = Locator('.ContentArea > .ActivityBarLayout + .SideBar')

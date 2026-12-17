@@ -6,9 +6,7 @@ export const getWorkspacePath = (workspaceUri: string): string => {
   }
   const url = new URL(workspaceUri)
   if (url.protocol !== 'file:') {
-    throw new TypeError(
-      'Bash commands can only run in a local file:// workspace.',
-    )
+    throw new TypeError('Bash commands can only run in a local file:// workspace.')
   }
   return fileURLToPath(url)
 }

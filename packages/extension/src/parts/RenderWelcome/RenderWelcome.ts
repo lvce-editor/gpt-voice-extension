@@ -1,8 +1,4 @@
-import {
-  text,
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { text, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
@@ -72,9 +68,7 @@ export const renderWelcome = (state: {
       inputType: 'submit',
       type: VirtualDomElements.Button,
     },
-    text(
-      isSavingApiKey ? GptVoiceStrings.saving() : GptVoiceStrings.saveApiKey(),
-    ),
+    text(isSavingApiKey ? GptVoiceStrings.saving() : GptVoiceStrings.saveApiKey()),
     statusNode,
     text(statusText || GptVoiceStrings.openAiApiKeyRequiredForVoice()),
   ]

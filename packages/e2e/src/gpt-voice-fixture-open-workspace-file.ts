@@ -77,22 +77,10 @@ const expectedToolCallLabels = ['Ran open_workspace_file'] as const
 
 export const name = 'gpt-voice-fixture-open-workspace-file'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
   await Main.closeAllEditors()
   const workspaceUri = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    workspaceUri + '/voice-fixture.txt',
-    'Voice fixture workspace file',
-  )
+  await FileSystem.writeFile(workspaceUri + '/voice-fixture.txt', 'Voice fixture workspace file')
   await Workspace.setUri(workspaceUri)
 
   await Command.executeExtensionCommand('GptVoice.setIsTest')

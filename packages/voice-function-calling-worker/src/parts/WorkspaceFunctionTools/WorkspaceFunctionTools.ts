@@ -14,10 +14,8 @@ interface WorkspaceApi {
 }
 
 const defaultApi: WorkspaceApi = {
-  getRecentlyOpenedWorkspaceUris: () =>
-    Rpc.invoke<readonly string[]>('Workspace.getRecentlyOpenedWorkspaceUris'),
-  getWorkspaceUri: () =>
-    Rpc.invoke<string>('WorkspaceFileSystem.getWorkspaceUri'),
+  getRecentlyOpenedWorkspaceUris: () => Rpc.invoke<readonly string[]>('Workspace.getRecentlyOpenedWorkspaceUris'),
+  getWorkspaceUri: () => Rpc.invoke<string>('WorkspaceFileSystem.getWorkspaceUri'),
   setWorkspaceUri: (uri) => Rpc.invoke<void>('Workspace.setWorkspaceUri', uri),
 }
 
@@ -43,8 +41,7 @@ const openWorkspaceFolderTool: FunctionToolDefinition = {
     additionalProperties: false,
     properties: {
       uri: {
-        description:
-          'Full workspace folder URI, for example "file:///home/user/project" or "remote-ssh://host/project".',
+        description: 'Full workspace folder URI, for example "file:///home/user/project" or "remote-ssh://host/project".',
         type: 'string',
       },
     },
@@ -72,15 +69,9 @@ export const workspaceFunctionTools: readonly FunctionToolDefinition[] = [
   openWorkspaceFolderTool,
 ]
 
-const workspaceToolNames: readonly string[] = [
-  'get_recently_opened_folders',
-  'get_workspace_folder_uri',
-  'open_workspace_folder',
-]
+const workspaceToolNames: readonly string[] = ['get_recently_opened_folders', 'get_workspace_folder_uri', 'open_workspace_folder']
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
@@ -157,9 +148,7 @@ const getWorkspaceUriArgument = (value: string): string => {
   }
   const trimmedUri = uri.trim()
   if (!uriSchemeRegex.test(trimmedUri)) {
-    throw new TypeError(
-      'Function tool argument "uri" must be a full workspace URI.',
-    )
+    throw new TypeError('Function tool argument "uri" must be a full workspace URI.')
   }
   return trimmedUri
 }
@@ -180,11 +169,8 @@ const validateEmptyArguments = (value: string, toolName: string): void => {
 }
 
 const getFolderName = (uri: string): string => {
-  const suffixIndices = [uri.indexOf('?'), uri.indexOf('#')].filter(
-    (index) => index !== -1,
-  )
-  const pathEnd =
-    suffixIndices.length === 0 ? uri.length : Math.min(...suffixIndices)
+  const suffixIndices = [uri.indexOf('?'), uri.indexOf('#')].filter((index) => index !== -1)
+  const pathEnd = suffixIndices.length === 0 ? uri.length : Math.min(...suffixIndices)
   let path = uri.slice(0, pathEnd)
   while (path.endsWith('/')) {
     path = path.slice(0, -1)
@@ -226,9 +212,7 @@ export const executeWorkspaceFunctionToolCall = async (
       validateEmptyArguments(functionCall.argumentsValue, functionCall.name)
       const uris = await api.getRecentlyOpenedWorkspaceUris()
       output = {
-        folders: uris
-          .filter((uri): uri is string => typeof uri === 'string')
-          .map((uri) => ({ name: getFolderName(uri), uri })),
+        folders: uris.filter((uri): uri is string => typeof uri === 'string').map((uri) => ({ name: getFolderName(uri), uri })),
       }
     } else if (functionCall.name === 'get_workspace_folder_uri') {
       validateEmptyArguments(functionCall.argumentsValue, functionCall.name)
@@ -249,8 +233,5 @@ export const executeWorkspaceFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, JSON.stringify(output)),
-    createFunctionResultResponseMessage(),
-  ]
+  return [createToolOutputMessage(functionCall.callId, JSON.stringify(output)), createFunctionResultResponseMessage()]
 }

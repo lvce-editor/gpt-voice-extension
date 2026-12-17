@@ -1,8 +1,4 @@
-import {
-  text,
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { text, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
@@ -46,10 +42,7 @@ const errorCodeNode: VirtualDomNode = {
 
 const retryButtonNode: VirtualDomNode = {
   childCount: 1,
-  className: mergeClassNames(
-    ClassNames.GptVoiceButton,
-    ClassNames.GptVoiceOfflineRetryButton,
-  ),
+  className: mergeClassNames(ClassNames.GptVoiceButton, ClassNames.GptVoiceOfflineRetryButton),
   onClick: DomEventListenerFunctions.HandleClickStart,
   type: VirtualDomElements.Button,
 }

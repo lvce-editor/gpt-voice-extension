@@ -75,9 +75,7 @@ test('fixture recording - waits for assistant output after a tool response reque
   recording.recordServerEvent({ type: 'response.done' })
 
   await expect(recording.waitForCompletion()).resolves.toBeUndefined()
-  expect(recording.snapshot()).toContainEqual(
-    expect.objectContaining({ direction: 'client' }),
-  )
+  expect(recording.snapshot()).toContainEqual(expect.objectContaining({ direction: 'client' }))
 })
 
 test('fixture recording - rejects invalid events and times out', async () => {
@@ -95,9 +93,7 @@ test('fixture recording - rejects invalid events and times out', async () => {
   expect(() => recording.recordClientMessage('[]')).toThrow('must be an object')
   expect(() => recording.recordServerEvent(null)).toThrow('must be an object')
   timeoutCallback()
-  await expect(recording.waitForCompletion()).rejects.toThrow(
-    'Timed out recording voice fixture after 10ms',
-  )
+  await expect(recording.waitForCompletion()).rejects.toThrow('Timed out recording voice fixture after 10ms')
 })
 
 test('fixture recording - uses browser timing defaults', async () => {

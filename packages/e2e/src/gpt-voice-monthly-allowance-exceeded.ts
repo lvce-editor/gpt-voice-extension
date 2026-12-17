@@ -26,9 +26,7 @@ export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await expect(allowanceCard).toBeVisible()
   await expect(illustration).toBeVisible()
   await expect(title).toHaveText('Monthly AI allowance reached')
-  await expect(description).toHaveText(
-    "You've used the AI included with your current plan. Upgrade to continue using voice.",
-  )
+  await expect(description).toHaveText("You've used the AI included with your current plan. Upgrade to continue using voice.")
   await expect(details).toContainText('HTTP status')
   await expect(details).toContainText('402')
   await expect(details).toContainText('Error code')
@@ -36,9 +34,6 @@ export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await expect(details).toContainText('Description')
   await expect(details).toContainText('Monthly allowance exceeded.')
   await expect(pricingLink).toHaveText('View plans and pricing')
-  await expect(pricingLink).toHaveAttribute(
-    'href',
-    'https://lvce-editor.dev/pricing',
-  )
+  await expect(pricingLink).toHaveAttribute('href', 'https://lvce-editor.dev/pricing')
   await expect(ownApiKeyButton).toBeHidden()
 }

@@ -1,8 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import {
-  executePanelFunctionToolCall,
-  panelFunctionTools,
-} from '../src/parts/PanelFunctionTools/PanelFunctionTools.ts'
+import { executePanelFunctionToolCall, panelFunctionTools } from '../src/parts/PanelFunctionTools/PanelFunctionTools.ts'
 
 const getToolOutput = (messages: readonly string[]): unknown => {
   const message = JSON.parse(messages[0] || '{}')
@@ -26,9 +23,7 @@ test.each([
   ['debug-console', 'Debug Console'],
   ['ports', 'Ports'],
 ])('opens the %s panel view', async (view, panelViewId) => {
-  const openPanel = jest.fn<(view?: string) => Promise<void>>(
-    async () => undefined,
-  )
+  const openPanel = jest.fn<(view?: string) => Promise<void>>(async () => undefined)
   const messages = await executePanelFunctionToolCall(
     {
       arguments: JSON.stringify({ action: 'open', view }),
@@ -51,9 +46,7 @@ test.each([
 })
 
 test('opens the current panel view when no view is specified', async () => {
-  const openPanel = jest.fn<(view?: string) => Promise<void>>(
-    async () => undefined,
-  )
+  const openPanel = jest.fn<(view?: string) => Promise<void>>(async () => undefined)
   const messages = await executePanelFunctionToolCall(
     {
       item: {
@@ -101,25 +94,14 @@ test('closes the panel', async () => {
 
 test.each([
   ['{}', 'Function tool argument "action" must be "open" or "close".'],
-  [
-    '{"action":"toggle"}',
-    'Function tool argument "action" must be "open" or "close".',
-  ],
-  [
-    '{"action":"open","view":"search"}',
-    'Function tool argument "view" must be "terminal", "problems", "output", "debug-console", or "ports".',
-  ],
-  [
-    '{"action":"close","view":"terminal"}',
-    'Function tool argument "view" cannot be used when closing the panel.',
-  ],
+  ['{"action":"toggle"}', 'Function tool argument "action" must be "open" or "close".'],
+  ['{"action":"open","view":"search"}', 'Function tool argument "view" must be "terminal", "problems", "output", "debug-console", or "ports".'],
+  ['{"action":"close","view":"terminal"}', 'Function tool argument "view" cannot be used when closing the panel.'],
   ['[]', 'Function tool arguments must be a JSON object.'],
   ['{', 'Function tool arguments must be valid JSON.'],
 ])('returns tool errors to the model for %s', async (argumentsValue, error) => {
   const closePanel = jest.fn(async () => undefined)
-  const openPanel = jest.fn<(view?: string) => Promise<void>>(
-    async () => undefined,
-  )
+  const openPanel = jest.fn<(view?: string) => Promise<void>>(async () => undefined)
   const messages = await executePanelFunctionToolCall(
     {
       arguments: argumentsValue,
@@ -175,9 +157,6 @@ const nonPanelFunctionCalls: readonly unknown[] = [
   { item: {}, type: 'response.output_item.done' },
 ]
 
-test.each(nonPanelFunctionCalls)(
-  'ignores non-panel function call %#',
-  async (event) => {
-    await expect(executePanelFunctionToolCall(event)).resolves.toBeUndefined()
-  },
-)
+test.each(nonPanelFunctionCalls)('ignores non-panel function call %#', async (event) => {
+  await expect(executePanelFunctionToolCall(event)).resolves.toBeUndefined()
+})

@@ -40,9 +40,7 @@ const createFunctionResultResponseMessage = (): string => {
   })
 }
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
@@ -99,10 +97,7 @@ const parseArguments = (value: string): Readonly<Record<string, unknown>> => {
   return parsed as Readonly<Record<string, unknown>>
 }
 
-const getRequiredString = (
-  argumentsValue: Readonly<Record<string, unknown>>,
-  name: string,
-): string => {
+const getRequiredString = (argumentsValue: Readonly<Record<string, unknown>>, name: string): string => {
   const value = argumentsValue[name]
   if (typeof value !== 'string') {
     throw new TypeError(`Function tool argument "${name}" must be a string.`)
@@ -110,11 +105,7 @@ const getRequiredString = (
   return value
 }
 
-const getOptionalString = (
-  argumentsValue: Readonly<Record<string, unknown>>,
-  name: string,
-  defaultValue: string,
-): string => {
+const getOptionalString = (argumentsValue: Readonly<Record<string, unknown>>, name: string, defaultValue: string): string => {
   const value = argumentsValue[name]
   if (value === undefined) {
     return defaultValue
@@ -132,9 +123,7 @@ const getErrorMessage = (error: unknown): string => {
   return String(error)
 }
 
-const getAlternativeYamlPath = (
-  argumentsValue: Readonly<Record<string, unknown>> | undefined,
-): string | undefined => {
+const getAlternativeYamlPath = (argumentsValue: Readonly<Record<string, unknown>> | undefined): string | undefined => {
   const path = argumentsValue?.path
   if (typeof path !== 'string') {
     return undefined
@@ -148,10 +137,7 @@ const getAlternativeYamlPath = (
   return undefined
 }
 
-const getToolErrorHint = (
-  toolName: string,
-  argumentsValue?: Readonly<Record<string, unknown>>,
-): string => {
+const getToolErrorHint = (toolName: string, argumentsValue?: Readonly<Record<string, unknown>>): string => {
   if (toolName === 'show_recent_folders_quick_pick') {
     return 'Call show_recent_folders_quick_pick with no arguments: {}.'
   }
@@ -169,9 +155,7 @@ const getToolErrorHint = (
   }
   if (toolName === 'open_workspace_file') {
     const alternativeYamlPath = getAlternativeYamlPath(argumentsValue)
-    const yamlHint = alternativeYamlPath
-      ? ` Check if the user meant "${alternativeYamlPath}" instead.`
-      : ''
+    const yamlHint = alternativeYamlPath ? ` Check if the user meant "${alternativeYamlPath}" instead.` : ''
     return `Pass an exact file path relative to the workspace, such as {"path":"src/index.ts"}. If the path is unknown or was not found, call search_workspace_files with the filename, then retry with a returned path.${yamlHint}`
   }
   if (['read_workspace_file', 'close_workspace_file'].includes(toolName)) {
@@ -188,8 +172,7 @@ const readWorkspaceFileTool: FunctionToolDefinition = {
     additionalProperties: false,
     properties: {
       path: {
-        description:
-          'Required relative file path, for example "package.json" or "src/index.ts". Do not pass file:// URIs or absolute paths.',
+        description: 'Required relative file path, for example "package.json" or "src/index.ts". Do not pass file:// URIs or absolute paths.',
         type: 'string',
       },
     },
@@ -225,8 +208,7 @@ const searchWorkspaceFilesTool: FunctionToolDefinition = {
     additionalProperties: false,
     properties: {
       query: {
-        description:
-          'Part or all of the filename to find, for example "devcontainer.json" or "devcontainer json".',
+        description: 'Part or all of the filename to find, for example "devcontainer.json" or "devcontainer json".',
         type: 'string',
       },
     },
@@ -248,8 +230,7 @@ const writeWorkspaceFileTool: FunctionToolDefinition = {
         type: 'string',
       },
       path: {
-        description:
-          'Required relative file path, for example "src/index.ts". Do not pass file:// URIs or absolute paths.',
+        description: 'Required relative file path, for example "src/index.ts". Do not pass file:// URIs or absolute paths.',
         type: 'string',
       },
     },
@@ -267,8 +248,7 @@ const openWorkspaceFileTool: FunctionToolDefinition = {
     additionalProperties: false,
     properties: {
       path: {
-        description:
-          'Required relative file path, for example "src/index.ts". Do not pass file:// URIs or absolute paths.',
+        description: 'Required relative file path, for example "src/index.ts". Do not pass file:// URIs or absolute paths.',
         type: 'string',
       },
     },
@@ -286,8 +266,7 @@ const closeWorkspaceFileTool: FunctionToolDefinition = {
     additionalProperties: false,
     properties: {
       path: {
-        description:
-          'Required relative file path, for example "src/index.ts". Do not pass file:// URIs or absolute paths.',
+        description: 'Required relative file path, for example "src/index.ts". Do not pass file:// URIs or absolute paths.',
         type: 'string',
       },
     },
@@ -298,8 +277,7 @@ const closeWorkspaceFileTool: FunctionToolDefinition = {
 }
 
 const showFileQuickPickTool: FunctionToolDefinition = {
-  description:
-    'Show the editor file quick pick so the user can interactively search for and open a file from the current workspace.',
+  description: 'Show the editor file quick pick so the user can interactively search for and open a file from the current workspace.',
   name: 'show_file_quick_pick',
   parameters: {
     additionalProperties: false,
@@ -351,9 +329,7 @@ export const workspaceFileFunctionTools: readonly FunctionToolDefinition[] = [
   setQuickPickValueTool,
 ]
 
-const workspaceFileFunctionToolNames = workspaceFileFunctionTools.map(
-  (tool) => tool.name,
-)
+const workspaceFileFunctionToolNames = workspaceFileFunctionTools.map((tool) => tool.name)
 
 export const executeWorkspaceFileFunctionToolCall = async (
   functionCallEvent: unknown,
@@ -366,10 +342,7 @@ export const executeWorkspaceFileFunctionToolCall = async (
   }> = {},
 ): Promise<readonly string[] | undefined> => {
   const functionCall = parseFunctionCall(functionCallEvent)
-  if (
-    !functionCall ||
-    !workspaceFileFunctionToolNames.includes(functionCall.name)
-  ) {
+  if (!functionCall || !workspaceFileFunctionToolNames.includes(functionCall.name)) {
     return undefined
   }
   let output: unknown
@@ -378,66 +351,40 @@ export const executeWorkspaceFileFunctionToolCall = async (
     argumentsValue = parseArguments(functionCall.argumentsValue)
     switch (functionCall.name) {
       case 'close_workspace_file':
-        output = await closeWorkspaceFile(
-          getRequiredString(argumentsValue, 'path'),
-          mainAreaApi,
-        )
+        output = await closeWorkspaceFile(getRequiredString(argumentsValue, 'path'), mainAreaApi)
         break
       case 'list_workspace_directory':
-        output = await listWorkspaceDirectory(
-          getOptionalString(argumentsValue, 'path', '.'),
-          fileSystemApi,
-        )
+        output = await listWorkspaceDirectory(getOptionalString(argumentsValue, 'path', '.'), fileSystemApi)
         break
       case 'open_workspace_file':
-        output = await openWorkspaceFile(
-          getRequiredString(argumentsValue, 'path'),
-          { api: mainAreaApi, fileSystemApi },
-        )
+        output = await openWorkspaceFile(getRequiredString(argumentsValue, 'path'), { api: mainAreaApi, fileSystemApi })
         break
       case 'read_workspace_file': {
         const path = getRequiredString(argumentsValue, 'path')
         const openContent = await readOpenWorkspaceFile(path, mainAreaApi)
-        output =
-          openContent === undefined
-            ? await readWorkspaceFile(path, fileSystemApi)
-            : { content: openContent, path }
+        output = openContent === undefined ? await readWorkspaceFile(path, fileSystemApi) : { content: openContent, path }
         break
       }
       case 'search_workspace_files':
-        output = await searchWorkspaceFiles(
-          getRequiredString(argumentsValue, 'query'),
-          fileSystemApi,
-        )
+        output = await searchWorkspaceFiles(getRequiredString(argumentsValue, 'query'), fileSystemApi)
         break
       case 'set_quick_pick_value':
-        output = await setQuickPickValue(
-          getRequiredString(argumentsValue, 'value'),
-          mainAreaApi,
-        )
+        output = await setQuickPickValue(getRequiredString(argumentsValue, 'value'), mainAreaApi)
         break
       case 'show_file_quick_pick':
         output = await showFileQuickPick(mainAreaApi)
         break
       case 'show_recent_folders_quick_pick':
         if (Object.keys(argumentsValue).length > 0) {
-          throw new TypeError(
-            'The show_recent_folders_quick_pick tool does not accept arguments.',
-          )
+          throw new TypeError('The show_recent_folders_quick_pick tool does not accept arguments.')
         }
         output = await showRecentFoldersQuickPick(mainAreaApi)
         break
       case 'write_workspace_file': {
         const path = getRequiredString(argumentsValue, 'path')
         const content = getRequiredString(argumentsValue, 'content')
-        const writtenInEditor = await writeOpenWorkspaceFile(
-          path,
-          content,
-          mainAreaApi,
-        )
-        output = writtenInEditor
-          ? { path, written: true }
-          : await writeWorkspaceFile(path, content, fileSystemApi)
+        const writtenInEditor = await writeOpenWorkspaceFile(path, content, mainAreaApi)
+        output = writtenInEditor ? { path, written: true } : await writeWorkspaceFile(path, content, fileSystemApi)
         break
       }
       default:
@@ -450,8 +397,5 @@ export const executeWorkspaceFileFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, JSON.stringify(output)),
-    createFunctionResultResponseMessage(),
-  ]
+  return [createToolOutputMessage(functionCall.callId, JSON.stringify(output)), createFunctionResultResponseMessage()]
 }

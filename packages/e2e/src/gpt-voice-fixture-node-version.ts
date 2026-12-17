@@ -115,21 +115,11 @@ const fixture = {
     },
   ],
 } as const
-const expectedToolCallLabels = [
-  'Ran list_workspace_directory',
-  'Ran read_workspace_file',
-] as const
+const expectedToolCallLabels = ['Ran list_workspace_directory', 'Ran read_workspace_file'] as const
 
 export const name = 'gpt-voice-fixture-node-version'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar, Workspace }) => {
   const workspaceUri = await FileSystem.getTmpDir({ scheme: 'file' })
   await FileSystem.writeFile(workspaceUri + '/.nvmrc', '24.19.0\n')
   await Workspace.setUri(workspaceUri)

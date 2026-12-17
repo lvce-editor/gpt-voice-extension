@@ -27,10 +27,7 @@ test('executes Bash in the opened workspace', async () => {
   temporaryDirectories.push(workspace)
   await writeFile(path.join(workspace, 'workspace-marker'), '')
 
-  const result = await executeBash(
-    'test -f workspace-marker && printf workspace; printf output; printf error >&2',
-    pathToFileURL(workspace).href,
-  )
+  const result = await executeBash('test -f workspace-marker && printf workspace; printf output; printf error >&2', pathToFileURL(workspace).href)
 
   assert.deepEqual(result, {
     exitCode: 0,
@@ -44,10 +41,7 @@ test('returns stdout, stderr, and a nonzero exit code', async () => {
   const workspace = await mkdtemp(path.join(tmpdir(), 'gpt-voice-terminal-'))
   temporaryDirectories.push(workspace)
 
-  const result = await executeBash(
-    'printf partial; printf failed >&2; exit 7',
-    pathToFileURL(workspace).href,
-  )
+  const result = await executeBash('printf partial; printf failed >&2; exit 7', pathToFileURL(workspace).href)
 
   assert.deepEqual(result, {
     exitCode: 7,
@@ -58,8 +52,5 @@ test('returns stdout, stderr, and a nonzero exit code', async () => {
 })
 
 test('rejects empty commands', async () => {
-  await assert.rejects(
-    executeBash(' ', 'file:///workspace'),
-    nonEmptyCommandErrorRegex,
-  )
+  await assert.rejects(executeBash(' ', 'file:///workspace'), nonEmptyCommandErrorRegex)
 })

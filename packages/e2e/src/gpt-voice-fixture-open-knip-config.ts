@@ -76,22 +76,10 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-open-knip-config'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
   await Main.closeAllEditors()
   const workspaceUri = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    workspaceUri + '/knip.json',
-    '{"name":"gpt-voice-extension"}',
-  )
+  await FileSystem.writeFile(workspaceUri + '/knip.json', '{"name":"gpt-voice-extension"}')
   await Workspace.setUri(workspaceUri)
 
   await Command.executeExtensionCommand('GptVoice.setIsTest')

@@ -68,10 +68,7 @@ const createFixture = () =>
     ],
   }) as const
 
-const waitForWorkspaceUri = async (
-  getWorkspaceUri: () => Promise<unknown>,
-  expectedUri: string,
-): Promise<void> => {
+const waitForWorkspaceUri = async (getWorkspaceUri: () => Promise<unknown>, expectedUri: string): Promise<void> => {
   let actualUri: unknown
   for (let attempt = 0; attempt < 10_000; attempt++) {
     actualUri = await getWorkspaceUri()
@@ -79,43 +76,23 @@ const waitForWorkspaceUri = async (
       return
     }
   }
-  throw new Error(
-    `Expected workspace ${expectedUri}, received ${String(actualUri)}`,
-  )
+  throw new Error(`Expected workspace ${expectedUri}, received ${String(actualUri)}`)
 }
 
 export const name = 'gpt-voice-fixture-show-recent-folders-quick-pick'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  QuickPick,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, QuickPick, RecentlyOpened, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const currentWorkspaceUri = `${tmpDir}/current-workspace`
   const recentWorkspaceUri = `${tmpDir}/about-view`
   await FileSystem.mkdir(currentWorkspaceUri)
   await FileSystem.mkdir(recentWorkspaceUri)
   await Workspace.setUri(currentWorkspaceUri)
-  await Command.execute('RecentlyOpened.clearRecentlyOpened')
-  await Command.execute(
-    'RecentlyOpened.addToRecentlyOpened',
-    recentWorkspaceUri,
-  )
-  const recentlyOpened = await Command.execute(
-    'RecentlyOpened.getRecentlyOpened',
-  )
-  if (
-    !Array.isArray(recentlyOpened) ||
-    !recentlyOpened.includes(recentWorkspaceUri)
-  ) {
-    throw new Error(
-      `Expected recent folder ${recentWorkspaceUri}, received ${JSON.stringify(recentlyOpened)}`,
-    )
+  await RecentlyOpened.clear()
+  await RecentlyOpened.add(recentWorkspaceUri)
+  const recentlyOpened = await RecentlyOpened.get()
+  if (!Array.isArray(recentlyOpened) || !recentlyOpened.includes(recentWorkspaceUri)) {
+    throw new Error(`Expected recent folder ${recentWorkspaceUri}, received ${JSON.stringify(recentlyOpened)}`)
   }
 
   await Command.executeExtensionCommand('GptVoice.setIsTest')
@@ -135,16 +112,11 @@ export const test: Test = async ({
   await expect(recentFolder).toContainText('about-view')
   const currentUri = await Command.execute('Workspace.getUri')
   if (currentUri !== currentWorkspaceUri) {
-    throw new Error(
-      `Expected workspace ${currentWorkspaceUri}, received ${currentUri}`,
-    )
+    throw new Error(`Expected workspace ${currentWorkspaceUri}, received ${currentUri}`)
   }
 
-  await Command.execute('QuickPick.setValue', recentWorkspaceUri)
+  await QuickPick.setValue(recentWorkspaceUri)
   await expect(recentFolder).toContainText('about-view')
   await QuickPick.selectItem(recentWorkspaceUri)
-  await waitForWorkspaceUri(
-    () => Command.execute('Workspace.getUri'),
-    recentWorkspaceUri,
-  )
+  await waitForWorkspaceUri(() => Command.execute('Workspace.getUri'), recentWorkspaceUri)
 }

@@ -1,10 +1,7 @@
 import { createNodeRpc, getPreference } from '@lvce-editor/api'
 
 interface Rpc {
-  readonly invoke: (
-    method: string,
-    ...params: readonly unknown[]
-  ) => Promise<unknown>
+  readonly invoke: (method: string, ...params: readonly unknown[]) => Promise<unknown>
 }
 
 interface ComputerUseTool {
@@ -15,8 +12,7 @@ interface ComputerUseTool {
 
 type CreateNodeRpc = (options: { readonly id: string }) => Promise<Rpc>
 
-export const computerUseLinuxEnabledPreference =
-  'gptvoice.tools.computerUseLinux.enabled'
+export const computerUseLinuxEnabledPreference = 'gptvoice.tools.computerUseLinux.enabled'
 
 export const state: {
   createNodeRpc: CreateNodeRpc
@@ -45,9 +41,7 @@ export const getTools = async (): Promise<readonly ComputerUseTool[]> => {
   if (!(await isEnabled())) return []
   try {
     const rpc = await getRpc()
-    return (await rpc.invoke(
-      'ComputerUse.getTools',
-    )) as readonly ComputerUseTool[]
+    return (await rpc.invoke('ComputerUse.getTools')) as readonly ComputerUseTool[]
   } catch (error) {
     return [
       {
@@ -63,16 +57,11 @@ export const getTools = async (): Promise<readonly ComputerUseTool[]> => {
   }
 }
 
-export const callTool = async (
-  name: string,
-  argumentsValue: Readonly<Record<string, unknown>>,
-): Promise<unknown> => {
+export const callTool = async (name: string, argumentsValue: Readonly<Record<string, unknown>>): Promise<unknown> => {
   if (!(await isEnabled())) {
     const rpc = await getRpc()
     await rpc.invoke('ComputerUse.stop')
-    throw new Error(
-      `Computer-use access is disabled. Enable ${computerUseLinuxEnabledPreference} to allow desktop control.`,
-    )
+    throw new Error(`Computer-use access is disabled. Enable ${computerUseLinuxEnabledPreference} to allow desktop control.`)
   }
   const rpc = await getRpc()
   return rpc.invoke('ComputerUse.callTool', name, argumentsValue)

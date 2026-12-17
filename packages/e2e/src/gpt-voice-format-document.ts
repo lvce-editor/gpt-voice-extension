@@ -69,17 +69,8 @@ const fixture = {
 
 export const name = 'gpt-voice-format-document'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  Extension,
-  FileSystem,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
-  const formatterUri = import.meta
-    .resolve('../fixtures/format-document/formatter')
+export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main, SideBar, Workspace }) => {
+  const formatterUri = import.meta.resolve('../fixtures/format-document/formatter')
   await Extension.addWebExtension(formatterUri)
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.xyz`, 'const value=1')

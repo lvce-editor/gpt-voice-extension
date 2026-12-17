@@ -10,9 +10,7 @@ import {
   waitForFundedSessionCreated,
 } from '../src/parts/FundedVoice/FundedVoice.ts'
 
-const normalizeProtocols = (
-  protocols: string | readonly string[] | undefined,
-): readonly string[] => {
+const normalizeProtocols = (protocols: string | readonly string[] | undefined): readonly string[] => {
   if (Array.isArray(protocols)) {
     return protocols
   }
@@ -61,23 +59,15 @@ class ClosedWebSocket extends FakeWebSocket {
 
 describe('FundedVoice', () => {
   it('builds the authenticated backend websocket URL', () => {
-    expect(getFundedVoiceUrl('https://lvce.example/backend/')).toBe(
-      'wss://lvce.example/backend/v1/realtime/voice',
-    )
-    expect(getFundedVoiceUrl('http://localhost:3000')).toBe(
-      'ws://localhost:3000/v1/realtime/voice',
-    )
-    expect(getFundedVoiceUrl('https://lvce.example/backend')).toBe(
-      'wss://lvce.example/backend/v1/realtime/voice',
-    )
+    expect(getFundedVoiceUrl('https://lvce.example/backend/')).toBe('wss://lvce.example/backend/v1/realtime/voice')
+    expect(getFundedVoiceUrl('http://localhost:3000')).toBe('ws://localhost:3000/v1/realtime/voice')
+    expect(getFundedVoiceUrl('https://lvce.example/backend')).toBe('wss://lvce.example/backend/v1/realtime/voice')
   })
 
   it('opens with the LVCE protocol and access token', async () => {
     const socket = (await openFundedVoiceSocket(
       { accessToken: 'token-1', baseUrl: 'https://lvce.example' },
-      FakeWebSocket as unknown as NonNullable<
-        Parameters<typeof openFundedVoiceSocket>[1]
-      >,
+      FakeWebSocket as unknown as NonNullable<Parameters<typeof openFundedVoiceSocket>[1]>,
     )) as unknown as FakeWebSocket
 
     expect(socket.url).toBe('wss://lvce.example/v1/realtime/voice')
@@ -125,11 +115,7 @@ describe('FundedVoice', () => {
   })
 
   it('explains that the legacy access-token error is ambiguous', () => {
-    const error = new FundedVoiceError(
-      'The access token is invalid, expired, or belongs to a deleted account',
-      'invalid_access_token',
-      401,
-    )
+    const error = new FundedVoiceError('The access token is invalid, expired, or belongs to a deleted account', 'invalid_access_token', 401)
 
     expect(formatFundedVoiceError(error)).toBe(
       'Authentication failed, but the server did not identify whether your LVCE session or its OpenAI credential was rejected. Please try signing in again; if the error remains, the voice backend needs attention. (Error code: invalid_access_token; HTTP status: 401)',
@@ -167,30 +153,20 @@ describe('FundedVoice', () => {
     await expect(
       openFundedVoiceSocket(
         { accessToken: 'token', baseUrl: 'https://lvce.example' },
-        ErrorWebSocket as unknown as NonNullable<
-          Parameters<typeof openFundedVoiceSocket>[1]
-        >,
+        ErrorWebSocket as unknown as NonNullable<Parameters<typeof openFundedVoiceSocket>[1]>,
       ),
     ).rejects.toThrow('Backend-funded voice is unavailable.')
     await expect(
       openFundedVoiceSocket(
         { accessToken: 'token', baseUrl: 'https://lvce.example' },
-        ClosedWebSocket as unknown as NonNullable<
-          Parameters<typeof openFundedVoiceSocket>[1]
-        >,
+        ClosedWebSocket as unknown as NonNullable<Parameters<typeof openFundedVoiceSocket>[1]>,
       ),
-    ).rejects.toThrow(
-      'The LVCE voice backend closed its WebSocket connection to the editor unexpectedly.',
-    )
+    ).rejects.toThrow('The LVCE voice backend closed its WebSocket connection to the editor unexpectedly.')
   })
 
   it('sends session creation and waits for answer SDP', async () => {
     const socket = new FakeWebSocket('ws://localhost')
-    const created = waitForFundedSessionCreated(
-      socket as unknown as WebSocket,
-      'offer-sdp',
-      { model: 'gpt-realtime-2.1-mini' },
-    )
+    const created = waitForFundedSessionCreated(socket as unknown as WebSocket, 'offer-sdp', { model: 'gpt-realtime-2.1-mini' })
     socket.dispatchEvent(
       new MessageEvent('message', {
         data: JSON.stringify({
@@ -216,11 +192,7 @@ describe('FundedVoice', () => {
 
   it('ignores unrelated events before session creation completes', async () => {
     const socket = new FakeWebSocket('ws://localhost')
-    const created = waitForFundedSessionCreated(
-      socket as unknown as WebSocket,
-      'offer',
-      {},
-    )
+    const created = waitForFundedSessionCreated(socket as unknown as WebSocket, 'offer', {})
     socket.dispatchEvent(new MessageEvent('message', { data: 'null' }))
     socket.dispatchEvent(
       new MessageEvent('message', {
@@ -246,22 +218,12 @@ describe('FundedVoice', () => {
 
   it('reports invalid JSON, backend errors, and early session closes', async () => {
     const invalidJsonSocket = new FakeWebSocket('ws://localhost')
-    const invalidJson = waitForFundedSessionCreated(
-      invalidJsonSocket as unknown as WebSocket,
-      'offer',
-      {},
-    )
+    const invalidJson = waitForFundedSessionCreated(invalidJsonSocket as unknown as WebSocket, 'offer', {})
     invalidJsonSocket.dispatchEvent(new MessageEvent('message', { data: '{' }))
-    await expect(invalidJson).rejects.toThrow(
-      'Backend-funded voice returned invalid JSON.',
-    )
+    await expect(invalidJson).rejects.toThrow('Backend-funded voice returned invalid JSON.')
 
     const errorSocket = new FakeWebSocket('ws://localhost')
-    const backendError = waitForFundedSessionCreated(
-      errorSocket as unknown as WebSocket,
-      'offer',
-      {},
-    )
+    const backendError = waitForFundedSessionCreated(errorSocket as unknown as WebSocket, 'offer', {})
     errorSocket.dispatchEvent(
       new MessageEvent('message', {
         data: JSON.stringify({
@@ -281,29 +243,17 @@ describe('FundedVoice', () => {
     })
 
     const genericErrorSocket = new FakeWebSocket('ws://localhost')
-    const genericError = waitForFundedSessionCreated(
-      genericErrorSocket as unknown as WebSocket,
-      'offer',
-      {},
-    )
+    const genericError = waitForFundedSessionCreated(genericErrorSocket as unknown as WebSocket, 'offer', {})
     genericErrorSocket.dispatchEvent(
       new MessageEvent('message', {
         data: JSON.stringify({ type: 'error' }),
       }),
     )
-    await expect(genericError).rejects.toThrow(
-      'Backend-funded voice session failed.',
-    )
+    await expect(genericError).rejects.toThrow('Backend-funded voice session failed.')
 
     const closedSocket = new FakeWebSocket('ws://localhost')
-    const closed = waitForFundedSessionCreated(
-      closedSocket as unknown as WebSocket,
-      'offer',
-      {},
-    )
+    const closed = waitForFundedSessionCreated(closedSocket as unknown as WebSocket, 'offer', {})
     closedSocket.close()
-    await expect(closed).rejects.toThrow(
-      'Backend-funded voice closed while creating a session.',
-    )
+    await expect(closed).rejects.toThrow('Backend-funded voice closed while creating a session.')
   })
 })

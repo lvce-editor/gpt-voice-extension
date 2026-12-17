@@ -25,100 +25,42 @@ test.each([
   ['file:///workspace', 'src/index.ts', 'file:///workspace/src/index.ts'],
   ['file:///workspace/', './src/index.ts', 'file:///workspace/src/index.ts'],
   ['github://owner/repo', 'src\\index.ts', 'github://owner/repo/src/index.ts'],
-  [
-    'file:///C:/workspace',
-    'folder name/file.txt',
-    'file:///C:/workspace/folder%20name/file.txt',
-  ],
-])(
-  'resolveWorkspaceFileUri - resolves %s and %s',
-  (workspaceUri, relativePath, expected) => {
-    expect(resolveWorkspaceFileUri(workspaceUri, relativePath)).toBe(expected)
-  },
-)
+  ['file:///C:/workspace', 'folder name/file.txt', 'file:///C:/workspace/folder%20name/file.txt'],
+])('resolveWorkspaceFileUri - resolves %s and %s', (workspaceUri, relativePath, expected) => {
+  expect(resolveWorkspaceFileUri(workspaceUri, relativePath)).toBe(expected)
+})
 
 test.each([
   ['file:///workspace', '.', 'file:///workspace'],
   ['file:///workspace/', 'src', 'file:///workspace/src'],
   ['memfs:///workspace', '.', 'memfs:///workspace'],
-  [
-    'remote-ssh://host/workspace',
-    'src/lib',
-    'remote-ssh://host/workspace/src/lib',
-  ],
-])(
-  'resolveWorkspaceDirectoryUri - resolves %s and %s',
-  (workspaceUri, relativePath, expected) => {
-    expect(resolveWorkspaceDirectoryUri(workspaceUri, relativePath)).toBe(
-      expected,
-    )
-  },
-)
+  ['remote-ssh://host/workspace', 'src/lib', 'remote-ssh://host/workspace/src/lib'],
+])('resolveWorkspaceDirectoryUri - resolves %s and %s', (workspaceUri, relativePath, expected) => {
+  expect(resolveWorkspaceDirectoryUri(workspaceUri, relativePath)).toBe(expected)
+})
 
 test.each([
   ['', 'file.txt', 'No workspace folder is currently open.'],
-  [
-    '/workspace',
-    'file.txt',
-    'The opened workspace does not provide a valid filesystem URI.',
-  ],
+  ['/workspace', 'file.txt', 'The opened workspace does not provide a valid filesystem URI.'],
   ['file:///workspace', '', 'Workspace file path is required.'],
   ['file:///workspace', '.', 'Workspace file path is required.'],
-  [
-    'file:///workspace',
-    '/tmp/file.txt',
-    'Workspace file path must be relative.',
-  ],
-  [
-    'file:///workspace',
-    '\\tmp\\file.txt',
-    'Workspace file path must be relative.',
-  ],
-  [
-    'file:///workspace',
-    'C:\\tmp\\file.txt',
-    'Workspace file path must be relative.',
-  ],
-  [
-    'file:///workspace',
-    'file:///tmp/file.txt',
-    'Workspace file path must be relative.',
-  ],
-  [
-    'file:///workspace',
-    '../outside.txt',
-    'Workspace file path cannot leave the opened workspace.',
-  ],
-  [
-    'file:///workspace',
-    'src\\..\\..\\outside.txt',
-    'Workspace file path cannot leave the opened workspace.',
-  ],
-])(
-  'resolveWorkspaceFileUri - rejects unsafe path %#',
-  (workspaceUri, relativePath, message) => {
-    expect(() => resolveWorkspaceFileUri(workspaceUri, relativePath)).toThrow(
-      message,
-    )
-  },
-)
+  ['file:///workspace', '/tmp/file.txt', 'Workspace file path must be relative.'],
+  ['file:///workspace', '\\tmp\\file.txt', 'Workspace file path must be relative.'],
+  ['file:///workspace', 'C:\\tmp\\file.txt', 'Workspace file path must be relative.'],
+  ['file:///workspace', 'file:///tmp/file.txt', 'Workspace file path must be relative.'],
+  ['file:///workspace', '../outside.txt', 'Workspace file path cannot leave the opened workspace.'],
+  ['file:///workspace', 'src\\..\\..\\outside.txt', 'Workspace file path cannot leave the opened workspace.'],
+])('resolveWorkspaceFileUri - rejects unsafe path %#', (workspaceUri, relativePath, message) => {
+  expect(() => resolveWorkspaceFileUri(workspaceUri, relativePath)).toThrow(message)
+})
 
 test.each([
   ['file:///workspace', '', 'Workspace directory path is required.'],
   ['file:///workspace', '/tmp', 'Workspace directory path must be relative.'],
-  [
-    'file:///workspace',
-    '../outside',
-    'Workspace directory path cannot leave the opened workspace.',
-  ],
-])(
-  'resolveWorkspaceDirectoryUri - rejects unsafe path %#',
-  (workspaceUri, relativePath, message) => {
-    expect(() =>
-      resolveWorkspaceDirectoryUri(workspaceUri, relativePath),
-    ).toThrow(message)
-  },
-)
+  ['file:///workspace', '../outside', 'Workspace directory path cannot leave the opened workspace.'],
+])('resolveWorkspaceDirectoryUri - rejects unsafe path %#', (workspaceUri, relativePath, message) => {
+  expect(() => resolveWorkspaceDirectoryUri(workspaceUri, relativePath)).toThrow(message)
+})
 
 test('listWorkspaceDirectory - lists sorted workspace entries', async () => {
   const api = createApi()
@@ -152,51 +94,39 @@ test('searchWorkspaceFiles - finds a file in a hidden nested directory', async (
     }
   })
 
-  await expect(searchWorkspaceFiles('devcontainer json', api)).resolves.toEqual(
-    {
-      matches: ['.devcontainer/devcontainer.json'],
-      query: 'devcontainer json',
-      truncated: false,
-    },
-  )
-  expect(api.readDirWithFileTypes).not.toHaveBeenCalledWith(
-    'file:///workspace/node_modules',
-  )
+  await expect(searchWorkspaceFiles('devcontainer json', api)).resolves.toEqual({
+    matches: ['.devcontainer/devcontainer.json'],
+    query: 'devcontainer json',
+    truncated: false,
+  })
+  expect(api.readDirWithFileTypes).not.toHaveBeenCalledWith('file:///workspace/node_modules')
 })
 
 test.each([
   ['release.yaml', 'release.yml'],
   ['release.yml', 'release.yaml'],
-])(
-  'searchWorkspaceFiles - treats YAML extensions as equivalent for %s',
-  async (query, fileName) => {
-    const api = createApi()
-    jest
-      .mocked(api.readDirWithFileTypes)
-      .mockResolvedValue([{ name: fileName, type: 7 }])
+])('searchWorkspaceFiles - treats YAML extensions as equivalent for %s', async (query, fileName) => {
+  const api = createApi()
+  jest.mocked(api.readDirWithFileTypes).mockResolvedValue([{ name: fileName, type: 7 }])
 
-    await expect(searchWorkspaceFiles(query, api)).resolves.toEqual({
-      matches: [fileName],
-      query,
-      truncated: false,
-    })
-  },
-)
+  await expect(searchWorkspaceFiles(query, api)).resolves.toEqual({
+    matches: [fileName],
+    query,
+    truncated: false,
+  })
+})
 
-test.each(['eslintrc', '.eslintrc.js', 'eslint rc'])(
-  'searchWorkspaceFiles - suggests the modern ESLint config for %s',
-  async (query) => {
-    const api = createApi()
-    jest.mocked(api.readDirWithFileTypes).mockResolvedValue([])
+test.each(['eslintrc', '.eslintrc.js', 'eslint rc'])('searchWorkspaceFiles - suggests the modern ESLint config for %s', async (query) => {
+  const api = createApi()
+  jest.mocked(api.readDirWithFileTypes).mockResolvedValue([])
 
-    await expect(searchWorkspaceFiles(query, api)).resolves.toEqual({
-      hint: 'No files matched. Double-check whether the filename was heard or read correctly, then search again with a likely correction or a shorter distinctive part of the filename before giving up. If the user asked for the ESLint config, search for "eslint.config.js", the modern flat-config filename.',
-      matches: [],
-      query,
-      truncated: false,
-    })
-  },
-)
+  await expect(searchWorkspaceFiles(query, api)).resolves.toEqual({
+    hint: 'No files matched. Double-check whether the filename was heard or read correctly, then search again with a likely correction or a shorter distinctive part of the filename before giving up. If the user asked for the ESLint config, search for "eslint.config.js", the modern flat-config filename.',
+    matches: [],
+    query,
+    truncated: false,
+  })
+})
 
 test('searchWorkspaceFiles - excludes gitignored build output', async () => {
   const api = createApi()
@@ -235,22 +165,15 @@ test('searchWorkspaceFiles - excludes gitignored build output', async () => {
     query: 'extension json',
     truncated: false,
   })
-  expect(api.readDirWithFileTypes).not.toHaveBeenCalledWith(
-    'file:///workspace/dist',
-  )
+  expect(api.readDirWithFileTypes).not.toHaveBeenCalledWith('file:///workspace/dist')
 })
 
-test.each(['', '...'])(
-  'searchWorkspaceFiles - rejects invalid query %s',
-  async (query) => {
-    const api = createApi()
+test.each(['', '...'])('searchWorkspaceFiles - rejects invalid query %s', async (query) => {
+  const api = createApi()
 
-    await expect(searchWorkspaceFiles(query, api)).rejects.toThrow(
-      query ? 'must contain a letter or number' : 'query is required',
-    )
-    expect(api.getWorkspaceUri).not.toHaveBeenCalled()
-  },
-)
+  await expect(searchWorkspaceFiles(query, api)).rejects.toThrow(query ? 'must contain a letter or number' : 'query is required')
+  expect(api.getWorkspaceUri).not.toHaveBeenCalled()
+})
 
 test('searchWorkspaceFiles - ignores unreadable nested directories', async () => {
   const api = createApi()
@@ -272,9 +195,7 @@ test('searchWorkspaceFiles - ignores unreadable nested directories', async () =>
 test('ensureWorkspaceFileExists - verifies the resolved file URI', async () => {
   const api = createApi()
 
-  await expect(
-    ensureWorkspaceFileExists('file:///workspace', 'src/index.ts', api),
-  ).resolves.toBeUndefined()
+  await expect(ensureWorkspaceFileExists('file:///workspace', 'src/index.ts', api)).resolves.toBeUndefined()
   expect(api.exists).toHaveBeenCalledWith('file:///workspace/src/index.ts')
 })
 
@@ -282,9 +203,7 @@ test('ensureWorkspaceFileExists - rejects a missing file', async () => {
   const api = createApi()
   jest.mocked(api.exists).mockResolvedValue(false)
 
-  await expect(
-    ensureWorkspaceFileExists('file:///workspace', 'missing.ts', api),
-  ).rejects.toThrow('Workspace file "missing.ts" was not found.')
+  await expect(ensureWorkspaceFileExists('file:///workspace', 'missing.ts', api)).rejects.toThrow('Workspace file "missing.ts" was not found.')
 })
 
 test.each([
@@ -298,20 +217,15 @@ test.each([
   [10, 'file'],
   [11, 'directory'],
   [12, 'unknown'],
-])(
-  'listWorkspaceDirectory - maps file type %s to %s',
-  async (type, expected) => {
-    const api = createApi()
-    jest
-      .mocked(api.readDirWithFileTypes)
-      .mockResolvedValue([{ name: 'entry', type }])
+])('listWorkspaceDirectory - maps file type %s to %s', async (type, expected) => {
+  const api = createApi()
+  jest.mocked(api.readDirWithFileTypes).mockResolvedValue([{ name: 'entry', type }])
 
-    await expect(listWorkspaceDirectory('src', api)).resolves.toEqual({
-      entries: [{ name: 'entry', type: expected }],
-      path: 'src',
-    })
-  },
-)
+  await expect(listWorkspaceDirectory('src', api)).resolves.toEqual({
+    entries: [{ name: 'entry', type: expected }],
+    path: 'src',
+  })
+})
 
 test('readWorkspaceFile - reads resolved workspace file', async () => {
   const api = createApi()
@@ -326,43 +240,30 @@ test('readWorkspaceFile - reads resolved workspace file', async () => {
 test('writeWorkspaceFile - writes resolved workspace file', async () => {
   const api = createApi()
 
-  await expect(
-    writeWorkspaceFile('src/index.ts', 'new content', api),
-  ).resolves.toEqual({
+  await expect(writeWorkspaceFile('src/index.ts', 'new content', api)).resolves.toEqual({
     path: 'src/index.ts',
     written: true,
   })
-  expect(api.writeFile).toHaveBeenCalledWith(
-    'file:///workspace/src/index.ts',
-    'new content',
-  )
+  expect(api.writeFile).toHaveBeenCalledWith('file:///workspace/src/index.ts', 'new content')
 })
 
 test('listWorkspaceDirectory - adds operation context to errors', async () => {
   const api = createApi()
-  jest
-    .mocked(api.readDirWithFileTypes)
-    .mockRejectedValue(new TypeError('URI is unavailable'))
+  jest.mocked(api.readDirWithFileTypes).mockRejectedValue(new TypeError('URI is unavailable'))
 
-  await expect(listWorkspaceDirectory('.', api)).rejects.toThrow(
-    'Failed to list workspace directory ".": URI is unavailable',
-  )
+  await expect(listWorkspaceDirectory('.', api)).rejects.toThrow('Failed to list workspace directory ".": URI is unavailable')
 })
 
 test('readWorkspaceFile - adds operation context to errors', async () => {
   const api = createApi()
   jest.mocked(api.readFile).mockRejectedValue(new Error('Not found'))
 
-  await expect(readWorkspaceFile('missing.txt', api)).rejects.toThrow(
-    'Failed to read workspace file "missing.txt": Not found',
-  )
+  await expect(readWorkspaceFile('missing.txt', api)).rejects.toThrow('Failed to read workspace file "missing.txt": Not found')
 })
 
 test('writeWorkspaceFile - adds operation context to errors', async () => {
   const api = createApi()
   jest.mocked(api.writeFile).mockRejectedValue('Read only')
 
-  await expect(writeWorkspaceFile('file.txt', 'content', api)).rejects.toThrow(
-    'Failed to write workspace file "file.txt": Read only',
-  )
+  await expect(writeWorkspaceFile('file.txt', 'content', api)).rejects.toThrow('Failed to write workspace file "file.txt": Read only')
 })

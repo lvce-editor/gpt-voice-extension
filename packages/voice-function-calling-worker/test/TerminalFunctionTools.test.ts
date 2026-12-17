@@ -1,8 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import {
-  executeTerminalFunctionToolCall,
-  terminalFunctionTools,
-} from '../src/parts/TerminalFunctionTools/TerminalFunctionTools.ts'
+import { executeTerminalFunctionToolCall, terminalFunctionTools } from '../src/parts/TerminalFunctionTools/TerminalFunctionTools.ts'
 
 const getOutput = (messages: readonly string[]): unknown => {
   const message = JSON.parse(messages[0] || '{}')
@@ -15,9 +12,7 @@ test('declares background and integrated terminal command tools', () => {
     expect.objectContaining({ name: 'run_in_terminal', type: 'function' }),
   ])
   const executeBashDefinition = terminalFunctionTools[0]
-  expect(executeBashDefinition?.parameters).toEqual(
-    expect.objectContaining({ required: ['command'] }),
-  )
+  expect(executeBashDefinition?.parameters).toEqual(expect.objectContaining({ required: ['command'] }))
 })
 
 test('executes a Bash function call and returns its result', async () => {
@@ -27,12 +22,8 @@ test('executes a Bash function call and returns its result', async () => {
     stdout: 'ok\n',
     timedOut: false,
   }
-  const executeBash = jest.fn<(command: string) => Promise<typeof result>>(
-    async () => result,
-  )
-  const runInTerminal = jest.fn<(command: string) => Promise<undefined>>(
-    async () => undefined,
-  )
+  const executeBash = jest.fn<(command: string) => Promise<typeof result>>(async () => result)
+  const runInTerminal = jest.fn<(command: string) => Promise<undefined>>(async () => undefined)
 
   const messages = await executeTerminalFunctionToolCall(
     {
@@ -50,13 +41,9 @@ test('executes a Bash function call and returns its result', async () => {
 })
 
 test('runs a command in the integrated terminal', async () => {
-  const executeBash = jest.fn<(command: string) => Promise<undefined>>(
-    async () => undefined,
-  )
+  const executeBash = jest.fn<(command: string) => Promise<undefined>>(async () => undefined)
   const result = { command: 'echo hello world', success: true }
-  const runInTerminal = jest.fn<(command: string) => Promise<typeof result>>(
-    async () => result,
-  )
+  const runInTerminal = jest.fn<(command: string) => Promise<typeof result>>(async () => result)
 
   const messages = await executeTerminalFunctionToolCall(
     {
@@ -74,12 +61,8 @@ test('runs a command in the integrated terminal', async () => {
 })
 
 test('returns a useful error for invalid arguments', async () => {
-  const executeBash = jest.fn<(command: string) => Promise<undefined>>(
-    async () => undefined,
-  )
-  const runInTerminal = jest.fn<(command: string) => Promise<undefined>>(
-    async () => undefined,
-  )
+  const executeBash = jest.fn<(command: string) => Promise<undefined>>(async () => undefined)
+  const runInTerminal = jest.fn<(command: string) => Promise<undefined>>(async () => undefined)
 
   const messages = await executeTerminalFunctionToolCall(
     {

@@ -1,8 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import {
-  executePreviewFunctionToolCall,
-  previewFunctionTools,
-} from '../src/parts/PreviewFunctionTools/PreviewFunctionTools.ts'
+import { executePreviewFunctionToolCall, previewFunctionTools } from '../src/parts/PreviewFunctionTools/PreviewFunctionTools.ts'
 
 interface TestApi {
   readonly close: () => Promise<void>
@@ -21,10 +18,7 @@ const createApi = (uris: readonly string[] = []): TestApi => ({
 const execute = (
   argumentsValue: string,
   api: TestApi,
-  name:
-    | 'close_html_preview'
-    | 'get_preview_runtime_diagnostics'
-    | 'open_html_preview' = 'open_html_preview',
+  name: 'close_html_preview' | 'get_preview_runtime_diagnostics' | 'open_html_preview' = 'open_html_preview',
 ): Promise<readonly string[] | undefined> => {
   return executePreviewFunctionToolCall(
     {
@@ -52,8 +46,7 @@ test('defines the HTML preview tool', () => {
         additionalProperties: false,
         properties: {
           uri: {
-            description:
-              'Optional full URI of an open .html or .htm editor tab to preview.',
+            description: 'Optional full URI of an open .html or .htm editor tab to preview.',
             type: 'string',
           },
         },
@@ -62,8 +55,7 @@ test('defines the HTML preview tool', () => {
       type: 'function',
     },
     {
-      description:
-        'Close and hide the active LVCE Editor HTML preview area. Use this when the user asks to close, hide, or dismiss the preview.',
+      description: 'Close and hide the active LVCE Editor HTML preview area. Use this when the user asks to close, hide, or dismiss the preview.',
       name: 'close_html_preview',
       parameters: {
         additionalProperties: false,
@@ -97,9 +89,7 @@ test('closes the active HTML preview', async () => {
 
 test('returns a useful error when closing the preview fails', async () => {
   const api = createApi()
-  jest
-    .mocked(api.close)
-    .mockRejectedValue(new Error('Preview is still loading'))
+  jest.mocked(api.close).mockRejectedValue(new Error('Preview is still loading'))
 
   const messages = await execute('{}', api, 'close_html_preview')
 
@@ -113,11 +103,7 @@ test('returns a useful error when closing the preview fails', async () => {
 test('rejects close preview arguments', async () => {
   const api = createApi()
 
-  const messages = await execute(
-    '{"uri":"file:///workspace/index.html"}',
-    api,
-    'close_html_preview',
-  )
+  const messages = await execute('{"uri":"file:///workspace/index.html"}', api, 'close_html_preview')
 
   expect(api.close).not.toHaveBeenCalled()
   expect(parseOutput(messages)).toEqual({
@@ -149,9 +135,7 @@ test('gets runtime diagnostics from the active preview', async () => {
 
 test('returns a useful error when no preview is active', async () => {
   const api = createApi()
-  jest
-    .mocked(api.getRuntimeDiagnostics)
-    .mockRejectedValue(new Error('No active Preview instance'))
+  jest.mocked(api.getRuntimeDiagnostics).mockRejectedValue(new Error('No active Preview instance'))
 
   const messages = await execute('{}', api, 'get_preview_runtime_diagnostics')
 
@@ -163,10 +147,7 @@ test('returns a useful error when no preview is active', async () => {
 })
 
 test('opens the only HTML editor in the preview area', async () => {
-  const api = createApi([
-    'file:///workspace/readme.md',
-    'file:///workspace/index.html',
-  ])
+  const api = createApi(['file:///workspace/readme.md', 'file:///workspace/index.html'])
 
   const messages = await execute('{}', api)
 
@@ -187,10 +168,7 @@ test('opens an explicitly selected HTML editor URI', async () => {
 
 test.each([
   [[], 'No open HTML editor tab was found.'],
-  [
-    ['file:///workspace/index.html', 'file:///workspace/about.html'],
-    'Multiple HTML editor tabs are open. Pass the URI of the file to preview.',
-  ],
+  [['file:///workspace/index.html', 'file:///workspace/about.html'], 'Multiple HTML editor tabs are open. Pass the URI of the file to preview.'],
 ] as const)('returns a useful selection error for %#', async (uris, error) => {
   const api = createApi(uris)
 
@@ -208,10 +186,7 @@ test.each([
   ['{', 'Function tool arguments must be valid JSON.'],
   ['[]', 'Function tool arguments must be a JSON object.'],
   ['{"uri":""}', 'Function tool argument "uri" must be a string.'],
-  [
-    '{"uri":"file:///workspace/readme.md"}',
-    'The preview URI must reference an .html or .htm file.',
-  ],
+  ['{"uri":"file:///workspace/readme.md"}', 'The preview URI must reference an .html or .htm file.'],
 ])('returns a tool error for invalid arguments: %s', async (value, error) => {
   const api = createApi()
 
@@ -253,11 +228,6 @@ test.each([
     name: 'other',
     type: 'response.function_call_arguments.done',
   },
-] as const)(
-  'ignores unrelated events %#',
-  async (
-    event: Readonly<Record<string, unknown>> | null | undefined,
-  ): Promise<void> => {
-    await expect(executePreviewFunctionToolCall(event)).resolves.toBeUndefined()
-  },
-)
+] as const)('ignores unrelated events %#', async (event: Readonly<Record<string, unknown>> | null | undefined): Promise<void> => {
+  await expect(executePreviewFunctionToolCall(event)).resolves.toBeUndefined()
+})

@@ -25,11 +25,7 @@ const writeWavHeader = (
   buffer.writeUInt32LE(pcmByteLength, 40)
 }
 
-export const createInputWav = (
-  pcm: Uint8Array,
-  leadingSilenceMs = 2000,
-  trailingSilenceMs = 1500,
-): Buffer => {
+export const createInputWav = (pcm: Uint8Array, leadingSilenceMs = 2000, trailingSilenceMs = 1500): Buffer => {
   if (pcm.byteLength % bytesPerSample !== 0) {
     throw new TypeError('PCM input must contain complete 16-bit samples')
   }
@@ -50,31 +46,24 @@ interface GenerateSpeechOptions {
   readonly voice?: string
 }
 
-export const generateSpeechPcm = async (
-  options: GenerateSpeechOptions,
-): Promise<Uint8Array> => {
+export const generateSpeechPcm = async (options: GenerateSpeechOptions): Promise<Uint8Array> => {
   const fetchImplementation = options.fetchImplementation ?? fetch
-  const response = await fetchImplementation(
-    'https://api.openai.com/v1/audio/speech',
-    {
-      body: JSON.stringify({
-        input: options.text,
-        model: options.model ?? 'gpt-4o-mini-tts',
-        response_format: 'pcm',
-        voice: options.voice ?? 'marin',
-      }),
-      headers: {
-        Authorization: `Bearer ${options.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      method: 'POST',
+  const response = await fetchImplementation('https://api.openai.com/v1/audio/speech', {
+    body: JSON.stringify({
+      input: options.text,
+      model: options.model ?? 'gpt-4o-mini-tts',
+      response_format: 'pcm',
+      voice: options.voice ?? 'marin',
+    }),
+    headers: {
+      Authorization: `Bearer ${options.apiKey}`,
+      'Content-Type': 'application/json',
     },
-  )
+    method: 'POST',
+  })
   if (!response.ok) {
     const details = await response.text()
-    throw new Error(
-      `OpenAI speech generation failed (${response.status}): ${details}`,
-    )
+    throw new Error(`OpenAI speech generation failed (${response.status}): ${details}`)
   }
   return new Uint8Array(await response.arrayBuffer())
 }

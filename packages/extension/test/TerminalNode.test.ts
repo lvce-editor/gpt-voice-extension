@@ -1,11 +1,8 @@
 import type * as Api from '@lvce-editor/api'
 import { beforeEach, expect, jest, test } from '@jest/globals'
 
-const invoke =
-  jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-const createNodeRpc = jest.fn<typeof Api.createNodeRpc>(
-  async () => ({ invoke }) as never,
-)
+const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
+const createNodeRpc = jest.fn<typeof Api.createNodeRpc>(async () => ({ invoke }) as never)
 const executeCommand = jest.fn<typeof Api.executeCommand>()
 const getPreference = jest.fn<() => Promise<unknown>>(async () => false)
 const getWorkspaceUri = jest.fn(async () => 'file:///workspace')
@@ -39,9 +36,7 @@ test('is disabled unless the preference is exactly true', async () => {
 })
 
 test('refuses command execution while disabled', async () => {
-  await expect(TerminalNode.executeBash('pwd')).rejects.toThrow(
-    'Terminal tool access is disabled',
-  )
+  await expect(TerminalNode.executeBash('pwd')).rejects.toThrow('Terminal tool access is disabled')
   expect(createNodeRpc).not.toHaveBeenCalled()
   expect(getWorkspaceUri).not.toHaveBeenCalled()
 })
@@ -61,49 +56,31 @@ test('executes in the opened workspace when enabled', async () => {
   expect(createNodeRpc).toHaveBeenCalledWith({
     id: 'builtin.gpt-voice.terminal-node',
   })
-  expect(invoke).toHaveBeenCalledWith(
-    'Terminal.executeBash',
-    'pwd',
-    'file:///workspace',
-  )
+  expect(invoke).toHaveBeenCalledWith('Terminal.executeBash', 'pwd', 'file:///workspace')
 })
 
 test('requires an opened workspace before starting the node process', async () => {
   getPreference.mockResolvedValue(true)
   getWorkspaceUri.mockResolvedValue('')
 
-  await expect(TerminalNode.executeBash('pwd')).rejects.toThrow(
-    'Open a local workspace',
-  )
+  await expect(TerminalNode.executeBash('pwd')).rejects.toThrow('Open a local workspace')
   expect(createNodeRpc).not.toHaveBeenCalled()
 })
 
 test('runs a command in the visible integrated terminal', async () => {
   getPreference.mockResolvedValue(true)
 
-  await expect(TerminalNode.runInTerminal('echo hello world')).resolves.toEqual(
-    {
-      command: 'echo hello world',
-      success: true,
-    },
-  )
+  await expect(TerminalNode.runInTerminal('echo hello world')).resolves.toEqual({
+    command: 'echo hello world',
+    success: true,
+  })
 
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    1,
-    'Layout.showPanel',
-    'Terminals',
-  )
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    2,
-    'Terminals.sendText',
-    'echo hello world\r',
-  )
+  expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.showPanel', 'Terminals')
+  expect(executeCommand).toHaveBeenNthCalledWith(2, 'Terminals.sendText', 'echo hello world\r')
   expect(createNodeRpc).not.toHaveBeenCalled()
 })
 
 test('refuses integrated terminal command execution while disabled', async () => {
-  await expect(TerminalNode.runInTerminal('echo hello world')).rejects.toThrow(
-    'Terminal tool access is disabled',
-  )
+  await expect(TerminalNode.runInTerminal('echo hello world')).rejects.toThrow('Terminal tool access is disabled')
   expect(executeCommand).not.toHaveBeenCalled()
 })

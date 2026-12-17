@@ -73,14 +73,7 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-close-all-editors'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
   await Main.closeAllEditors()
   const tmpDir = await FileSystem.getTmpDir()
   const firstFile = `${tmpDir}/first.txt`

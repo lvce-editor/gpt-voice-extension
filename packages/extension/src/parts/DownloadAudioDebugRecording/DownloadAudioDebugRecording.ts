@@ -3,10 +3,7 @@ import { executeCommand } from '@lvce-editor/api'
 
 interface DownloadAudioDebugRecordingDependencies {
   readonly createObjectUrl: (blob: Blob) => string
-  readonly executeCommand: (
-    id: string,
-    ...args: readonly unknown[]
-  ) => Promise<unknown>
+  readonly executeCommand: (id: string, ...args: readonly unknown[]) => Promise<unknown>
   readonly revokeObjectUrl: (url: string) => void
   readonly waitForDownload: () => Promise<void>
 }
@@ -42,15 +39,6 @@ export const downloadAudioDebugRecordingWithDependencies = async (
   }
 }
 
-export const downloadAudioDebugRecording = (
-  storage: AudioDebugStorage,
-  uri: string,
-  name: string,
-): Promise<void> => {
-  return downloadAudioDebugRecordingWithDependencies(
-    storage,
-    uri,
-    name,
-    defaultDependencies,
-  )
+export const downloadAudioDebugRecording = (storage: AudioDebugStorage, uri: string, name: string): Promise<void> => {
+  return downloadAudioDebugRecordingWithDependencies(storage, uri, name, defaultDependencies)
 }

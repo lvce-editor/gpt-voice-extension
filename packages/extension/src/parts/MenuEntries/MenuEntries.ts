@@ -10,9 +10,6 @@ export interface MenuEntry {
   readonly label: string
 }
 
-export const getMenuEntries = (
-  state: unknown,
-  menuId: string,
-): readonly MenuEntry[] => {
+export const getMenuEntries = (state: unknown, menuId: string): readonly MenuEntry[] => {
   return []
 }

@@ -124,9 +124,7 @@ test('render - returns welcome form when API key is missing', () => {
       className: 'GptVoiceWelcomeDescription',
       type: VirtualDomElements.Div,
     },
-    text(
-      'Your key is stored in extension secret storage. Press Save to continue.',
-    ),
+    text('Your key is stored in extension secret storage. Press Save to continue.'),
     {
       childCount: 0,
       className: 'GptVoiceApiKeyInput',
@@ -183,8 +181,7 @@ test('render - directs an exhausted funded user to LVCE plans', () => {
     createRenderState({
       allowanceExceeded: true,
       fundedAvailable: true,
-      fundedError:
-        'Monthly virtual token allowance exceeded. (Error code: E_LVCE_USAGE_EXCEEDED; HTTP status: 402)',
+      fundedError: 'Monthly virtual token allowance exceeded. (Error code: E_LVCE_USAGE_EXCEEDED; HTTP status: 402)',
       fundedErrorDetails: {
         code: 'E_LVCE_USAGE_EXCEEDED',
         description: 'Monthly virtual token allowance exceeded.',
@@ -196,11 +193,7 @@ test('render - directs an exhausted funded user to LVCE plans', () => {
   )
 
   expect(result).toContainEqual(text('Monthly AI allowance reached'))
-  expect(result).toContainEqual(
-    text(
-      "You've used the AI included with your current plan. Upgrade to continue using voice.",
-    ),
-  )
+  expect(result).toContainEqual(text("You've used the AI included with your current plan. Upgrade to continue using voice."))
   expect(result).toContainEqual(text('402'))
   expect(result).toContainEqual(text('E_LVCE_USAGE_EXCEEDED'))
   expect(result).toContainEqual(text('Monthly allowance exceeded.'))
@@ -265,13 +258,9 @@ test('render - displays a clear retryable offline experience', () => {
     }),
   )
 
-  expect(result).toContainEqual(
-    expect.objectContaining({ className: 'GptVoiceOfflineIllustration' }),
-  )
+  expect(result).toContainEqual(expect.objectContaining({ className: 'GptVoiceOfflineIllustration' }))
   expect(result).toContainEqual(text("You're offline."))
-  expect(result).toContainEqual(
-    text('Voice needs an internet connection. Reconnect, then try again.'),
-  )
+  expect(result).toContainEqual(text('Voice needs an internet connection. Reconnect, then try again.'))
   expect(result).toContainEqual(text('Error code: ERR_INTERNET_DISCONNECTED'))
   expect(result).toContainEqual(text('Try again'))
   expect(result).not.toContainEqual(text('Use your own API key'))
@@ -370,10 +359,7 @@ test('render - returns in-progress standard state for active conversation', () =
     },
     {
       childCount: 1,
-      className: mergeClassNames(
-        'GptVoiceTranscriptItem',
-        'GptVoiceTranscriptItemUser',
-      ),
+      className: mergeClassNames('GptVoiceTranscriptItem', 'GptVoiceTranscriptItemUser'),
       type: VirtualDomElements.Div,
     },
     text('Hello'),

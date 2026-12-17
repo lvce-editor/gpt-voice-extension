@@ -10,10 +10,6 @@ test('exposes the voice work worker RPC interface', () => {
 })
 
 test('returns the work tool definition over RPC', () => {
-  const getToolDefinition = commandMap[
-    'VoiceWork.getToolDefinition'
-  ] as () => unknown
-  expect(getToolDefinition()).toEqual(
-    expect.objectContaining({ name: 'do_work' }),
-  )
+  const getToolDefinition = commandMap['VoiceWork.getToolDefinition'] as () => unknown
+  expect(getToolDefinition()).toEqual(expect.objectContaining({ name: 'do_work' }))
 })

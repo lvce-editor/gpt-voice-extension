@@ -11,10 +11,7 @@ const escapedSpaceRegex = /%20/
 test('returns the path of a local workspace URI', () => {
   const workspacePath = path.join(process.cwd(), 'workspace', 'example')
 
-  assert.equal(
-    getWorkspacePath(pathToFileURL(workspacePath).href),
-    workspacePath,
-  )
+  assert.equal(getWorkspacePath(pathToFileURL(workspacePath).href), workspacePath)
 })
 
 test('decodes escaped path characters', () => {
@@ -26,15 +23,9 @@ test('decodes escaped path characters', () => {
 })
 
 test('rejects an invalid workspace URI', () => {
-  assert.throws(
-    () => getWorkspacePath('invalid uri'),
-    invalidWorkspaceErrorRegex,
-  )
+  assert.throws(() => getWorkspacePath('invalid uri'), invalidWorkspaceErrorRegex)
 })
 
 test('rejects a non-local workspace URI', () => {
-  assert.throws(
-    () => getWorkspacePath('remote-ssh://host/workspace'),
-    localWorkspaceErrorRegex,
-  )
+  assert.throws(() => getWorkspacePath('remote-ssh://host/workspace'), localWorkspaceErrorRegex)
 })

@@ -1,8 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-const waitForAssertion = async (
-  assertion: () => Promise<void>,
-): Promise<void> => {
+const waitForAssertion = async (assertion: () => Promise<void>): Promise<void> => {
   let lastError: unknown = new Error('Assertion did not pass')
   for (let attempt = 0; attempt < 1000; attempt++) {
     try {
@@ -26,16 +24,12 @@ export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.handleClickStart')
   await Command.executeExtensionCommand('GptVoice.setAnimation', true, 2.1)
   const bubble = Locator('.GptVoiceBubble')
-  await waitForAssertion(() =>
-    expect(bubble).toHaveCSS(`transform`, `matrix(2.1, 0, 0, 2.1, 0, 0)`),
-  )
+  await waitForAssertion(() => expect(bubble).toHaveCSS(`transform`, `matrix(2.1, 0, 0, 2.1, 0, 0)`))
 
   // act
   await Command.executeExtensionCommand('GptVoice.setAnimation', false, 1)
 
   // assert
   await expect(bubble).toBeVisible()
-  await waitForAssertion(() =>
-    expect(bubble).toHaveCSS(`transform`, `matrix(1, 0, 0, 1, 0, 0)`),
-  )
+  await waitForAssertion(() => expect(bubble).toHaveCSS(`transform`, `matrix(1, 0, 0, 1, 0, 0)`))
 }

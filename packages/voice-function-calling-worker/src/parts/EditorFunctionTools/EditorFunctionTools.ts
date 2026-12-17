@@ -5,9 +5,7 @@ interface EditorApi {
   readonly formatDocument: () => Promise<void>
   readonly getDiagnostics: () => Promise<readonly unknown[]>
   readonly getEditorSelections: () => Promise<readonly EditorSelection[]>
-  readonly setEditorSelections: (
-    selections: readonly EditorSelection[],
-  ) => Promise<void>
+  readonly setEditorSelections: (selections: readonly EditorSelection[]) => Promise<void>
   readonly showCompletions: () => Promise<void>
 }
 
@@ -28,20 +26,12 @@ interface ToolSelection {
 const defaultApi: EditorApi = {
   formatDocument: () => Rpc.invoke<void>('Editor.formatDocument'),
   getDiagnostics: () => Rpc.invoke<readonly unknown[]>('Editor.getDiagnostics'),
-  getEditorSelections: () =>
-    Rpc.invoke<readonly EditorSelection[]>('Editor.getSelections'),
-  setEditorSelections: (selections) =>
-    Rpc.invoke<void>('Editor.setSelections', selections),
+  getEditorSelections: () => Rpc.invoke<readonly EditorSelection[]>('Editor.getSelections'),
+  setEditorSelections: (selections) => Rpc.invoke<void>('Editor.setSelections', selections),
   showCompletions: () => Rpc.invoke<void>('Editor.showCompletions'),
 }
 
-const editorToolNames = [
-  'format_document',
-  'get_editor_diagnostics',
-  'get_editor_selections',
-  'set_editor_selections',
-  'show_completions',
-] as const
+const editorToolNames = ['format_document', 'get_editor_diagnostics', 'get_editor_selections', 'set_editor_selections', 'show_completions'] as const
 type EditorToolName = (typeof editorToolNames)[number]
 
 interface FunctionCallArguments {
@@ -52,8 +42,7 @@ interface FunctionCallArguments {
 
 export const editorFunctionTools: readonly FunctionToolDefinition[] = [
   {
-    description:
-      'Format the document in the currently active editor using its registered formatter.',
+    description: 'Format the document in the currently active editor using its registered formatter.',
     name: 'format_document',
     parameters: {
       additionalProperties: false,
@@ -74,8 +63,7 @@ export const editorFunctionTools: readonly FunctionToolDefinition[] = [
     type: 'function',
   },
   {
-    description:
-      'Get every cursor and highlighted range in the active editor. Returned line and column numbers are 1-based.',
+    description: 'Get every cursor and highlighted range in the active editor. Returned line and column numbers are 1-based.',
     name: 'get_editor_selections',
     parameters: {
       additionalProperties: false,
@@ -97,8 +85,7 @@ export const editorFunctionTools: readonly FunctionToolDefinition[] = [
             additionalProperties: false,
             properties: {
               endColumn: {
-                description:
-                  '1-based column immediately after the highlighted range.',
+                description: '1-based column immediately after the highlighted range.',
                 minimum: 1,
                 type: 'integer',
               },
@@ -108,8 +95,7 @@ export const editorFunctionTools: readonly FunctionToolDefinition[] = [
                 type: 'integer',
               },
               startColumn: {
-                description:
-                  '1-based column where the highlighted range starts.',
+                description: '1-based column where the highlighted range starts.',
                 minimum: 1,
                 type: 'integer',
               },
@@ -132,8 +118,7 @@ export const editorFunctionTools: readonly FunctionToolDefinition[] = [
     type: 'function',
   },
   {
-    description:
-      'Show smart completion suggestions at the current cursor position in the active editor.',
+    description: 'Show smart completion suggestions at the current cursor position in the active editor.',
     name: 'show_completions',
     parameters: {
       additionalProperties: false,
@@ -145,29 +130,17 @@ export const editorFunctionTools: readonly FunctionToolDefinition[] = [
 ]
 
 const isEditorToolName = (value: unknown): value is EditorToolName => {
-  return (
-    typeof value === 'string' &&
-    editorToolNames.includes(value as EditorToolName)
-  )
+  return typeof value === 'string' && editorToolNames.includes(value as EditorToolName)
 }
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
   let item: unknown
-  if (
-    'type' in parsed &&
-    parsed.type === 'response.function_call_arguments.done'
-  ) {
+  if ('type' in parsed && parsed.type === 'response.function_call_arguments.done') {
     item = parsed
-  } else if (
-    'type' in parsed &&
-    parsed.type === 'response.output_item.done' &&
-    'item' in parsed
-  ) {
+  } else if ('type' in parsed && parsed.type === 'response.output_item.done' && 'item' in parsed) {
     const { item: outputItem } = parsed
     item = outputItem
   } else {
@@ -206,35 +179,21 @@ const parseArguments = (value: string): Readonly<Record<string, unknown>> => {
   return parsed as Readonly<Record<string, unknown>>
 }
 
-const getPositiveInteger = (
-  selection: Readonly<Record<string, unknown>>,
-  key: keyof ToolSelection,
-  index: number,
-): number => {
+const getPositiveInteger = (selection: Readonly<Record<string, unknown>>, key: keyof ToolSelection, index: number): number => {
   const value = selection[key]
   if (!Number.isSafeInteger(value) || (value as number) < 1) {
-    throw new TypeError(
-      `Function tool selection ${index} property "${key}" must be a positive integer.`,
-    )
+    throw new TypeError(`Function tool selection ${index} property "${key}" must be a positive integer.`)
   }
   return value as number
 }
 
-const parseSelections = (
-  argumentsValue: Readonly<Record<string, unknown>>,
-): readonly ToolSelection[] => {
+const parseSelections = (argumentsValue: Readonly<Record<string, unknown>>): readonly ToolSelection[] => {
   const { selections } = argumentsValue
   if (!Array.isArray(selections) || selections.length === 0) {
-    throw new TypeError(
-      'Function tool argument "selections" must be a non-empty array.',
-    )
+    throw new TypeError('Function tool argument "selections" must be a non-empty array.')
   }
   return selections.map((selection, index) => {
-    if (
-      !selection ||
-      typeof selection !== 'object' ||
-      Array.isArray(selection)
-    ) {
+    if (!selection || typeof selection !== 'object' || Array.isArray(selection)) {
       throw new TypeError(`Function tool selection ${index} must be an object.`)
     }
     const selectionValue = selection as Readonly<Record<string, unknown>>
@@ -261,11 +220,7 @@ const toToolSelection = (selection: EditorSelection): ToolSelection => ({
   startLine: selection.startRowIndex + 1,
 })
 
-const execute = async (
-  name: EditorToolName,
-  argumentsValue: Readonly<Record<string, unknown>>,
-  api: EditorApi,
-): Promise<unknown> => {
+const execute = async (name: EditorToolName, argumentsValue: Readonly<Record<string, unknown>>, api: EditorApi): Promise<unknown> => {
   if (name === 'format_document') {
     await api.formatDocument()
     return { formatted: true }
@@ -325,8 +280,5 @@ export const executeEditorFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, JSON.stringify(output)),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, JSON.stringify(output)), JSON.stringify({ type: 'response.create' })]
 }

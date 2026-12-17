@@ -3,9 +3,7 @@ import type { AudioDebugStorage } from 'voice-shared'
 import { audioDebugScheme } from '../AudioDebugConstants/AudioDebugConstants.ts'
 import { audioDebugStorage } from '../VoiceSessionWorker/VoiceSessionWorker.ts'
 
-export const createAudioDebugFileSystemProvider = (
-  storage: Readonly<AudioDebugStorage> = audioDebugStorage,
-): FileSystemProvider => {
+export const createAudioDebugFileSystemProvider = (storage: Readonly<AudioDebugStorage> = audioDebugStorage): FileSystemProvider => {
   return {
     id: audioDebugScheme,
     isReadonly: () => true,

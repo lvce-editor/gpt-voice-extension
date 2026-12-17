@@ -1,15 +1,7 @@
-import {
-  createNodeRpc,
-  executeCommand,
-  getPreference,
-  getWorkspaceUri,
-} from '@lvce-editor/api'
+import { createNodeRpc, executeCommand, getPreference, getWorkspaceUri } from '@lvce-editor/api'
 
 interface Rpc {
-  readonly invoke: (
-    method: string,
-    ...params: readonly unknown[]
-  ) => Promise<unknown>
+  readonly invoke: (method: string, ...params: readonly unknown[]) => Promise<unknown>
 }
 
 type CreateNodeRpc = (options: { readonly id: string }) => Promise<Rpc>
@@ -57,13 +49,9 @@ const getRpc = (): Promise<Rpc> => {
   return newRpcPromise
 }
 
-export const executeBash = async (
-  command: string,
-): Promise<TerminalCommandResult> => {
+export const executeBash = async (command: string): Promise<TerminalCommandResult> => {
   if (!(await isEnabled())) {
-    throw new Error(
-      `Terminal tool access is disabled. Enable ${terminalToolEnabledPreference} to allow Bash command execution.`,
-    )
+    throw new Error(`Terminal tool access is disabled. Enable ${terminalToolEnabledPreference} to allow Bash command execution.`)
   }
   const { getWorkspaceUri } = state
   const workspaceUri = await getWorkspaceUri()
@@ -71,20 +59,12 @@ export const executeBash = async (
     throw new Error('Open a local workspace before executing a Bash command.')
   }
   const rpc = await getRpc()
-  return rpc.invoke(
-    'Terminal.executeBash',
-    command,
-    workspaceUri,
-  ) as Promise<TerminalCommandResult>
+  return rpc.invoke('Terminal.executeBash', command, workspaceUri) as Promise<TerminalCommandResult>
 }
 
-export const runInTerminal = async (
-  command: string,
-): Promise<IntegratedTerminalCommandResult> => {
+export const runInTerminal = async (command: string): Promise<IntegratedTerminalCommandResult> => {
   if (!(await isEnabled())) {
-    throw new Error(
-      `Terminal tool access is disabled. Enable ${terminalToolEnabledPreference} to allow terminal command execution.`,
-    )
+    throw new Error(`Terminal tool access is disabled. Enable ${terminalToolEnabledPreference} to allow terminal command execution.`)
   }
   if (typeof command !== 'string' || !command.trim()) {
     throw new TypeError('Terminal command must be a non-empty string.')

@@ -19,11 +19,9 @@ const registerCommand = jest.fn(
     dispose: jest.fn(),
   }),
 )
-const registerFileSystemProvider = jest.fn<(provider: unknown) => unknown>(
-  () => ({
-    dispose: jest.fn(),
-  }),
-)
+const registerFileSystemProvider = jest.fn<(provider: unknown) => unknown>(() => ({
+  dispose: jest.fn(),
+}))
 const registerView = jest.fn(() => ({
   dispose: jest.fn(),
 }))
@@ -53,32 +51,26 @@ const voiceState = {
   voiceProvider: 'byok',
 } as unknown as IState
 const setRefreshAudioDebugViews = jest.fn()
-const createVoiceSession = jest.fn(
-  async (
-    _isTest: boolean,
-    provider: 'byok' | 'funded',
-    listener: (state: unknown, scroll: boolean) => void,
-  ) => {
-    let currentState: IState = {
-      ...voiceState,
-      fundedAvailable: provider === 'funded',
-      voiceProvider: provider,
-    }
-    return {
-      session: {
-        async dispatch(action: string): Promise<IState> {
-          if (action === 'start') {
-            currentState = { ...currentState, inProgress: true }
-            listener(currentState, false)
-          }
-          return currentState
-        },
-        async dispose(): Promise<void> {},
+const createVoiceSession = jest.fn(async (_isTest: boolean, provider: 'byok' | 'funded', listener: (state: unknown, scroll: boolean) => void) => {
+  let currentState: IState = {
+    ...voiceState,
+    fundedAvailable: provider === 'funded',
+    voiceProvider: provider,
+  }
+  return {
+    session: {
+      async dispatch(action: string): Promise<IState> {
+        if (action === 'start') {
+          currentState = { ...currentState, inProgress: true }
+          listener(currentState, false)
+        }
+        return currentState
       },
-      voiceState: currentState,
-    }
-  },
-)
+      async dispose(): Promise<void> {},
+    },
+    voiceState: currentState,
+  }
+})
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
 jest.unstable_mockModule('@lvce-editor/api', () => {
@@ -101,19 +93,16 @@ jest.unstable_mockModule('@lvce-editor/api', () => {
 })
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
-jest.unstable_mockModule(
-  '../src/parts/VoiceSessionWorker/VoiceSessionWorker.ts',
-  () => ({
-    audioDebugStorage: {
-      clearAll: jest.fn(async () => undefined),
-      list: jest.fn(async () => []),
-      read: jest.fn(),
-      save: jest.fn(),
-    },
-    create: createVoiceSession,
-    setRefreshAudioDebugViews,
-  }),
-)
+jest.unstable_mockModule('../src/parts/VoiceSessionWorker/VoiceSessionWorker.ts', () => ({
+  audioDebugStorage: {
+    clearAll: jest.fn(async () => undefined),
+    list: jest.fn(async () => []),
+    read: jest.fn(),
+    save: jest.fn(),
+  },
+  create: createVoiceSession,
+  setRefreshAudioDebugViews,
+}))
 
 const Main = await import('../src/parts/Main/Main.ts')
 const { view } = await import('../src/parts/View/View.ts')
@@ -133,20 +122,10 @@ test('gpt-voice.show opens the voice extension view in Simple Browser', async ()
   expect(showVoiceCommand.id).toBe('gpt-voice.show')
   await showVoiceCommand.execute()
 
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    1,
-    'Layout.showPreview',
-    'simple-browser://',
-  )
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    2,
-    'SimpleBrowser.openOrRevealTab',
-    'extension-view:///gpt-voice.views.default',
-  )
+  expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.showPreview', 'simple-browser://')
+  expect(executeCommand).toHaveBeenNthCalledWith(2, 'SimpleBrowser.openOrRevealTab', 'extension-view:///gpt-voice.views.default')
   expect(registerView).toHaveBeenCalledTimes(2)
-  expect(registerFileSystemProvider).toHaveBeenCalledWith(
-    expect.objectContaining({ id: 'gpt-voice-audio' }),
-  )
+  expect(registerFileSystemProvider).toHaveBeenCalledWith(expect.objectContaining({ id: 'gpt-voice-audio' }))
   expect(activateExtensionApi).toHaveBeenCalledTimes(1)
 })
 

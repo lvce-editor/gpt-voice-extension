@@ -12,12 +12,7 @@ export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
 
   // act
   const id = 'abcdef'
-  await Command.executeExtensionCommand(
-    'GptVoice.addTranscript',
-    id,
-    'hello world',
-    'user',
-  )
+  await Command.executeExtensionCommand('GptVoice.addTranscript', id, 'hello world', 'user')
 
   // assert
   const transcript = Locator('.GptVoiceTranscript')

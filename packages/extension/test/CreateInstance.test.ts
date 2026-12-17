@@ -4,8 +4,7 @@ import { text } from '@lvce-editor/virtual-dom-worker'
 import type { IState } from '../src/parts/CreateInstance/CreateInstance.ts'
 import { createRenderState } from '../src/parts/RenderTestHelpers.ts'
 
-const dispatch =
-  jest.fn<(action: string, ...params: readonly unknown[]) => Promise<IState>>()
+const dispatch = jest.fn<(action: string, ...params: readonly unknown[]) => Promise<IState>>()
 const dispose = jest.fn<() => Promise<void>>()
 const readMicLevels = jest.fn<
   (options: Readonly<{ uid: number }>) => Promise<
@@ -27,11 +26,7 @@ const testState: {
 }
 
 const createVoiceSession = jest.fn(
-  async (
-    _isTest: boolean,
-    _provider: 'byok' | 'funded',
-    update: (state: IState, transcriptScroll: boolean) => void,
-  ) => {
+  async (_isTest: boolean, _provider: 'byok' | 'funded', update: (state: IState, transcriptScroll: boolean) => void) => {
     testState.listener = update
     return {
       session: {
@@ -57,13 +52,9 @@ jest.unstable_mockModule('@lvce-editor/api', () => {
 })
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
-jest.unstable_mockModule(
-  '../src/parts/VoiceSessionWorker/VoiceSessionWorker.ts',
-  () => ({ create: createVoiceSession }),
-)
+jest.unstable_mockModule('../src/parts/VoiceSessionWorker/VoiceSessionWorker.ts', () => ({ create: createVoiceSession }))
 
-const { createInstance } =
-  await import('../src/parts/CreateInstance/CreateInstance.ts')
+const { createInstance } = await import('../src/parts/CreateInstance/CreateInstance.ts')
 
 beforeEach(() => {
   testState.current = createRenderState()
@@ -112,11 +103,7 @@ test('view adapter renders worker state and forwards view events', async () => {
     requestRerender,
   } as unknown as Api.ViewContext)
 
-  expect(createVoiceSession).toHaveBeenCalledWith(
-    false,
-    'byok',
-    expect.any(Function),
-  )
+  expect(createVoiceSession).toHaveBeenCalledWith(false, 'byok', expect.any(Function))
   expect(instance.render()).toContainEqual(text('Start talking'))
 
   await instance.handleOpenAiApiKeyInput('sk-test-key')
@@ -142,10 +129,7 @@ test('view adapter owns render helpers and transcript scrolling', async () => {
 
   await instance.addTranscript('one', 'Hello', 'user')
   expect(instance.render()).toContainEqual(text('Hello'))
-  expect(instance.renderScrollPosition()).toEqual([
-    '.GptVoiceTranscript',
-    9_999_999,
-  ])
+  expect(instance.renderScrollPosition()).toEqual(['.GptVoiceTranscript', 9_999_999])
   expect(instance.renderScrollPosition()).toEqual([])
 
   await instance.handleClearChat()
@@ -198,19 +182,13 @@ test('view adapter owns microphone animation and ignores updates after disposal'
   Object.defineProperty(globalThis, 'requestAnimationFrame', {
     configurable: true,
     value(callback: FrameRequestCallback): number {
-      testState.listener?.(
-        createRenderState({ animationEnabled: false }),
-        false,
-      )
+      testState.listener?.(createRenderState({ animationEnabled: false }), false)
       callback(0)
       return 1
     },
   })
 
-  testState.listener?.(
-    createRenderState({ animationEnabled: true, uid: 9 }),
-    false,
-  )
+  testState.listener?.(createRenderState({ animationEnabled: true, uid: 9 }), false)
   await Promise.resolve()
   await Promise.resolve()
   expect(readMicLevels).toHaveBeenCalledWith({ uid: 9 })
@@ -252,10 +230,7 @@ test('view adapter renders live microphone levels', async () => {
       remoteAnalyzerData: new Uint8Array([255]),
     })
     .mockImplementationOnce(async () => {
-      testState.listener?.(
-        createRenderState({ animationEnabled: false }),
-        false,
-      )
+      testState.listener?.(createRenderState({ animationEnabled: false }), false)
       return {
         micAnalyzerData: new Uint8Array([128]),
         remoteAnalyzerData: new Uint8Array([128]),

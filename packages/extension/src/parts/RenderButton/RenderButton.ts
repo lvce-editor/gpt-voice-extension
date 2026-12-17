@@ -1,8 +1,4 @@
-import {
-  text,
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { text, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
@@ -27,18 +23,8 @@ export const renderButton = (state: {
   readonly isSavingApiKey: boolean
   readonly voiceProvider: 'byok' | 'funded'
 }): readonly VirtualDomNode[] => {
-  const {
-    hasOpenAiApiKey,
-    inProgress,
-    isCreatingToken,
-    isSavingApiKey,
-    voiceProvider,
-  } = state
-  if (
-    isCreatingToken ||
-    isSavingApiKey ||
-    (voiceProvider === 'byok' && !hasOpenAiApiKey)
-  ) {
+  const { hasOpenAiApiKey, inProgress, isCreatingToken, isSavingApiKey, voiceProvider } = state
+  if (isCreatingToken || isSavingApiKey || (voiceProvider === 'byok' && !hasOpenAiApiKey)) {
     let label = GptVoiceStrings.startTalking()
     if (isCreatingToken) {
       label = GptVoiceStrings.creatingToken()

@@ -1,8 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import {
-  executeSettingsFunctionToolCall,
-  settingsFunctionTools,
-} from '../src/parts/SettingsFunctionTools/SettingsFunctionTools.ts'
+import { executeSettingsFunctionToolCall, settingsFunctionTools } from '../src/parts/SettingsFunctionTools/SettingsFunctionTools.ts'
 
 interface TestApi {
   readonly openSettings: () => Promise<void>
@@ -11,16 +8,13 @@ interface TestApi {
 
 const createApi = (): TestApi => ({
   openSettings: jest.fn<() => Promise<void>>(async () => undefined),
-  setSettingsSearchValue: jest.fn<(value: string) => Promise<void>>(
-    async () => undefined,
-  ),
+  setSettingsSearchValue: jest.fn<(value: string) => Promise<void>>(async () => undefined),
 })
 
 test('defines the settings tools', () => {
   expect(settingsFunctionTools).toEqual([
     {
-      description:
-        'Open the LVCE Editor settings UI when the user asks to open or show settings.',
+      description: 'Open the LVCE Editor settings UI when the user asks to open or show settings.',
       name: 'open_settings',
       parameters: {
         additionalProperties: false,
@@ -30,8 +24,7 @@ test('defines the settings tools', () => {
       type: 'function',
     },
     {
-      description:
-        'Set the search input in the open LVCE Editor settings UI so the user does not need to type the query.',
+      description: 'Set the search input in the open LVCE Editor settings UI so the user does not need to type the query.',
       name: 'set_settings_search_value',
       parameters: {
         additionalProperties: false,
@@ -132,14 +125,9 @@ test.each([
     name: 'other',
     type: 'response.function_call_arguments.done',
   },
-] as const)(
-  'ignores unrelated events',
-  async (event: Readonly<Record<string, unknown>> | null | undefined) => {
-    await expect(
-      executeSettingsFunctionToolCall(event),
-    ).resolves.toBeUndefined()
-  },
-)
+] as const)('ignores unrelated events', async (event: Readonly<Record<string, unknown>> | null | undefined) => {
+  await expect(executeSettingsFunctionToolCall(event)).resolves.toBeUndefined()
+})
 
 test.each([
   ['{', 'Function tool arguments must be valid JSON.'],
@@ -156,18 +144,13 @@ test.each([
   ).rejects.toThrow(message)
 })
 
-test.each(['{}', '{"value":1}', '{"value":"font","extra":true}'])(
-  'rejects invalid search value arguments: %s',
-  async (argumentsValue) => {
-    await expect(
-      executeSettingsFunctionToolCall({
-        arguments: argumentsValue,
-        call_id: 'settings-search-call',
-        name: 'set_settings_search_value',
-        type: 'response.function_call_arguments.done',
-      }),
-    ).rejects.toThrow(
-      'The set_settings_search_value tool requires only a string value.',
-    )
-  },
-)
+test.each(['{}', '{"value":1}', '{"value":"font","extra":true}'])('rejects invalid search value arguments: %s', async (argumentsValue) => {
+  await expect(
+    executeSettingsFunctionToolCall({
+      arguments: argumentsValue,
+      call_id: 'settings-search-call',
+      name: 'set_settings_search_value',
+      type: 'response.function_call_arguments.done',
+    }),
+  ).rejects.toThrow('The set_settings_search_value tool requires only a string value.')
+})

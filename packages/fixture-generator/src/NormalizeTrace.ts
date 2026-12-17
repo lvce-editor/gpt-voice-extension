@@ -33,9 +33,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-const parseJsonObject = (
-  value: unknown,
-): Record<string, unknown> | undefined => {
+const parseJsonObject = (value: unknown): Record<string, unknown> | undefined => {
   if (typeof value !== 'string') {
     return undefined
   }
@@ -55,11 +53,7 @@ class RecordingNormalizer {
   private readonly trace: TraceEntry[] = []
   private readonly userText: string[] = []
 
-  private addToolCall(
-    callId: unknown,
-    name: string,
-    argumentsValue: string,
-  ): void {
+  private addToolCall(callId: unknown, name: string, argumentsValue: string): void {
     if (this.toolCalls.some((toolCall) => toolCall.callId === callId)) {
       return
     }
@@ -92,9 +86,7 @@ class RecordingNormalizer {
         type: 'conversation.item.create',
       },
     })
-    const toolCallIndex = this.toolCalls.findIndex(
-      (toolCall) => toolCall.callId === callId,
-    )
+    const toolCallIndex = this.toolCalls.findIndex((toolCall) => toolCall.callId === callId)
     const toolCall = this.toolCalls[toolCallIndex]
     if (toolCall) {
       this.toolCalls[toolCallIndex] = {
@@ -178,8 +170,7 @@ class RecordingNormalizer {
     const { event } = entry
     if (
       entry.direction !== 'server' ||
-      (event.type !== 'conversation.item.input_audio_transcription.delta' &&
-        event.type !== 'response.output_audio_transcript.delta') ||
+      (event.type !== 'conversation.item.input_audio_transcription.delta' && event.type !== 'response.output_audio_transcript.delta') ||
       typeof event.delta !== 'string'
     ) {
       return false
@@ -192,10 +183,7 @@ class RecordingNormalizer {
         type: event.type,
       },
     })
-    const transcript =
-      event.type === 'conversation.item.input_audio_transcription.delta'
-        ? this.userText
-        : this.assistantText
+    const transcript = event.type === 'conversation.item.input_audio_transcription.delta' ? this.userText : this.assistantText
     transcript.push(event.delta)
     return true
   }
@@ -209,10 +197,7 @@ class RecordingNormalizer {
     ) {
       return
     }
-    if (
-      entry.direction === 'client' &&
-      entry.event.type === 'response.create'
-    ) {
+    if (entry.direction === 'client' && entry.event.type === 'response.create') {
       this.trace.push({ ...entry, event: { type: 'response.create' } })
     }
   }
@@ -235,9 +220,7 @@ class RecordingNormalizer {
   }
 }
 
-export const normalizeRecording = (
-  recording: RawRecording,
-): NormalizedRecording => {
+export const normalizeRecording = (recording: RawRecording): NormalizedRecording => {
   if (recording.error) {
     throw new Error(`Voice fixture recording failed: ${recording.error}`)
   }

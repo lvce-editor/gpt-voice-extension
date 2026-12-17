@@ -69,19 +69,10 @@ const fixture = {
 
 export const name = 'gpt-voice-open-html-preview'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
   await Main.closeAllEditors()
   const workspaceUri = await FileSystem.getTmpDir()
-  const html =
-    '<!doctype html><html><body><h1>Hello Voice Preview</h1></body></html>'
+  const html = '<!doctype html><html><body><h1>Hello Voice Preview</h1></body></html>'
   const htmlUri = `${workspaceUri}/index.html`
   await FileSystem.writeFile(htmlUri, html)
   await Workspace.setUri(workspaceUri)

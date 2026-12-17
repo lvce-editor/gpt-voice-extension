@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 
-const invoke =
-  jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
+const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
 jest.unstable_mockModule('../src/parts/Rpc/Rpc.ts', () => ({ invoke }))
@@ -14,9 +13,7 @@ const backendConfigurationState = {
   values: [] as unknown[],
 }
 
-const normalizeProtocols = (
-  protocols: string | readonly string[] | undefined,
-): readonly string[] => {
+const normalizeProtocols = (protocols: string | readonly string[] | undefined): readonly string[] => {
   if (Array.isArray(protocols)) {
     return protocols
   }
@@ -128,17 +125,8 @@ test('owns view state and common voice actions behind dispatch', async () => {
     text: 'Hello',
     type: 'user',
   })
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceHost.storeSecret',
-    'builtin.gpt-voice.openai-api-key',
-    'sk-replacement-key',
-  )
-  expect(invoke).not.toHaveBeenCalledWith(
-    'VoiceHost.startWebRtc',
-    expect.anything(),
-    expect.anything(),
-    expect.anything(),
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceHost.storeSecret', 'builtin.gpt-voice.openai-api-key', 'sk-replacement-key')
+  expect(invoke).not.toHaveBeenCalledWith('VoiceHost.startWebRtc', expect.anything(), expect.anything(), expect.anything())
 
   const stopped = await VoiceSession.dispatch(1, 'stop')
   expect(stopped.inProgress).toBe(false)
@@ -179,10 +167,7 @@ test('processes transcript and tool events inside the worker', async () => {
       type: 'tool',
     }),
   )
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceHost.executeFunctionToolCall',
-    expect.objectContaining({ call_id: 'call-1' }),
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceHost.executeFunctionToolCall', expect.objectContaining({ call_id: 'call-1' }))
   expect(updatedStates.length).toBeGreaterThan(0)
   await VoiceSession.dispose(2)
 })
@@ -200,22 +185,15 @@ test('delegates substantive work with the personal API key', async () => {
     }),
   )
 
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceHost.executeWorkTask',
-    20,
-    'work-call-1',
-    'Create a mountain scene',
-    {
-      accessToken: 'sk-abcdefghijk',
-      endpoint: 'https://api.openai.com/v1/responses',
-    },
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceHost.executeWorkTask', 20, 'work-call-1', 'Create a mountain scene', {
+    accessToken: 'sk-abcdefghijk',
+    endpoint: 'https://api.openai.com/v1/responses',
+  })
   const { messages } = state
   expect(messages).toContainEqual(
     expect.objectContaining({
       id: 'work-call-1',
-      output:
-        '{"success":true,"summary":"Created the requested mountain scene."}',
+      output: '{"success":true,"summary":"Created the requested mountain scene."}',
       status: 'completed',
     }),
   )
@@ -225,17 +203,12 @@ test('delegates substantive work with the personal API key', async () => {
 test('renders delegated worker tool calls as live transcript entries', async () => {
   await VoiceSession.create(23, true, 'byok')
 
-  let state = await VoiceSession.dispatch(
-    23,
-    'reportWorkToolCall',
-    'work-call',
-    {
-      argumentsValue: '{"path":"city.html"}',
-      callId: 'read-call',
-      name: 'read_workspace_file',
-      type: 'started',
-    },
-  )
+  let state = await VoiceSession.dispatch(23, 'reportWorkToolCall', 'work-call', {
+    argumentsValue: '{"path":"city.html"}',
+    callId: 'read-call',
+    name: 'read_workspace_file',
+    type: 'started',
+  })
   const { messages: runningMessages } = state
   expect(runningMessages).toContainEqual({
     argumentsValue: '{"path":"city.html"}',
@@ -282,16 +255,10 @@ test('refreshes funded authentication before delegated work', async () => {
     }),
   )
 
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceHost.executeWorkTask',
-    21,
-    'work-call-2',
-    'Run the tests',
-    {
-      accessToken: 'fresh-access-token',
-      endpoint: 'https://lvce.example/backend/v1/responses',
-    },
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceHost.executeWorkTask', 21, 'work-call-2', 'Run the tests', {
+    accessToken: 'fresh-access-token',
+    endpoint: 'https://lvce.example/backend/v1/responses',
+  })
   await VoiceSession.dispose(21)
 })
 
@@ -310,8 +277,7 @@ test('returns malformed delegated work requests as failed tool results', async (
   expect(messages).toContainEqual(
     expect.objectContaining({
       id: 'work-call-3',
-      output:
-        '{"success":false,"summary":"do_work requires a non-empty task."}',
+      output: '{"success":false,"summary":"do_work requires a non-empty task."}',
       status: 'failed',
     }),
   )
@@ -324,13 +290,9 @@ test('handles API key validation and rejects unknown actions', async () => {
   const invalid = await VoiceSession.dispatch(3, 'saveApiKey')
   expect(invalid.apiKeyError).toBe('OpenAI API key format looks invalid.')
 
-  await expect(VoiceSession.dispatch(3, 'unknown')).rejects.toThrow(
-    'Unknown voice session action: unknown',
-  )
+  await expect(VoiceSession.dispatch(3, 'unknown')).rejects.toThrow('Unknown voice session action: unknown')
   await VoiceSession.dispose(3)
-  await expect(VoiceSession.dispatch(3, 'start')).rejects.toThrow(
-    'Voice session not found: 3',
-  )
+  await expect(VoiceSession.dispatch(3, 'start')).rejects.toThrow('Voice session not found: 3')
 })
 
 test('refreshes backend authentication before starting funded voice', async () => {
@@ -354,10 +316,7 @@ test('refreshes backend authentication before starting funded voice', async () =
 
     expect(started.inProgress).toBe(true)
     expect(FakeWebSocket.sockets).toHaveLength(1)
-    expect(FakeWebSocket.sockets[0]?.protocols).toEqual([
-      'lvce.realtime.voice.v1',
-      'refreshed-access-token',
-    ])
+    expect(FakeWebSocket.sockets[0]?.protocols).toEqual(['lvce.realtime.voice.v1', 'refreshed-access-token'])
     expect(backendConfigurationState.requests).toBe(2)
   } finally {
     await VoiceSession.dispose(4)
@@ -367,26 +326,20 @@ test('refreshes backend authentication before starting funded voice', async () =
 
 test('surfaces funded WebSocket errors with their source', async () => {
   await VoiceSession.create(5, true, 'funded')
-  const { fundedError, fundedErrorDetails } = await VoiceSession.dispatch(
-    5,
-    'setFundedError',
-    {
-      error: {
-        code: 'E_OPENAI_CLOSED_WEBSOCKET',
-        message:
-          'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly.',
-      },
-      status: 502,
-      type: 'error',
+  const { fundedError, fundedErrorDetails } = await VoiceSession.dispatch(5, 'setFundedError', {
+    error: {
+      code: 'E_OPENAI_CLOSED_WEBSOCKET',
+      message: 'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly.',
     },
-  )
+    status: 502,
+    type: 'error',
+  })
   expect(fundedError).toBe(
     'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly. (Error code: E_OPENAI_CLOSED_WEBSOCKET; HTTP status: 502)',
   )
   expect(fundedErrorDetails).toEqual({
     code: 'E_OPENAI_CLOSED_WEBSOCKET',
-    description:
-      'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly.',
+    description: 'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly.',
     statusCode: 502,
   })
   await VoiceSession.dispose(5)
@@ -394,18 +347,14 @@ test('surfaces funded WebSocket errors with their source', async () => {
 
 test('recognizes an allowance error by its stable error code', async () => {
   await VoiceSession.create(6, true, 'funded')
-  const { allowanceExceeded, fundedErrorDetails } = await VoiceSession.dispatch(
-    6,
-    'setFundedError',
-    {
-      error: {
-        code: 'E_LVCE_USAGE_EXCEEDED',
-        message: 'Monthly virtual token allowance exceeded for your Free plan.',
-        statusCode: 402,
-      },
-      type: 'error',
+  const { allowanceExceeded, fundedErrorDetails } = await VoiceSession.dispatch(6, 'setFundedError', {
+    error: {
+      code: 'E_LVCE_USAGE_EXCEEDED',
+      message: 'Monthly virtual token allowance exceeded for your Free plan.',
+      statusCode: 402,
     },
-  )
+    type: 'error',
+  })
   expect(allowanceExceeded).toBe(true)
   expect(fundedErrorDetails).toEqual({
     code: 'E_LVCE_USAGE_EXCEEDED',
@@ -425,13 +374,7 @@ test('component edits update the owning session and survive subsequent dispatch'
       tokenError: 'Inspector error',
       uid: 999,
     })
-    const state = await VoiceSession.dispatch(
-      901,
-      'addTranscript',
-      'message',
-      'Hello',
-      'ai',
-    )
+    const state = await VoiceSession.dispatch(901, 'addTranscript', 'message', 'Hello', 'ai')
     expect(state).toMatchObject({
       isTest: true,
       tokenError: 'Inspector error',
@@ -443,7 +386,5 @@ test('component edits update the owning session and survive subsequent dispatch'
     await VoiceSession.dispose(901)
     await VoiceSession.dispose(902)
   }
-  expect(() => VoiceSession.getComponentState(901)).toThrow(
-    'Voice session not found',
-  )
+  expect(() => VoiceSession.getComponentState(901)).toThrow('Voice session not found')
 })

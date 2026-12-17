@@ -1,21 +1,12 @@
 import { expect, test } from '@jest/globals'
 import { readFileSync } from 'node:fs'
 
-const extensionManifest = JSON.parse(
-  readFileSync(new URL('../extension.json', import.meta.url), 'utf8'),
-)
+const extensionManifest = JSON.parse(readFileSync(new URL('../extension.json', import.meta.url), 'utf8'))
 
 test('isolates network access in the voice session worker', () => {
-  expect(extensionManifest.contentSecurityPolicy).toEqual([
-    "default-src 'none'",
-    "script-src 'self'",
-  ])
+  expect(extensionManifest.contentSecurityPolicy).toEqual(["default-src 'none'", "script-src 'self'"])
   expect(extensionManifest.rpc).toContainEqual({
-    contentSecurityPolicy: [
-      "default-src 'none'",
-      "script-src 'self'",
-      "connect-src 'self' https://api.openai.com wss://lvce-editor.dev",
-    ],
+    contentSecurityPolicy: ["default-src 'none'", "script-src 'self'", "connect-src 'self' https://api.openai.com wss://lvce-editor.dev"],
     id: 'builtin.gpt-voice.voice-session-worker',
     name: 'Voice Session Worker',
     type: 'web-worker',
@@ -35,11 +26,7 @@ test('declares the voice function calling web worker', () => {
 
 test('isolates coding model network access in the voice work worker', () => {
   expect(extensionManifest.rpc).toContainEqual({
-    contentSecurityPolicy: [
-      "default-src 'none'",
-      "script-src 'self'",
-      "connect-src 'self' https://api.openai.com https://lvce-editor.dev",
-    ],
+    contentSecurityPolicy: ["default-src 'none'", "script-src 'self'", "connect-src 'self' https://api.openai.com https://lvce-editor.dev"],
     id: 'builtin.gpt-voice.voice-work-worker',
     name: 'Voice Work Worker',
     type: 'web-worker',
@@ -55,9 +42,7 @@ test('uses the voice chat view icon', () => {
       preferredLocation: 'preview',
     }),
   )
-  expect(
-    readFileSync(new URL('../media/voice-chat.svg', import.meta.url), 'utf8'),
-  ).toContain('aria-label="Voice chat"')
+  expect(readFileSync(new URL('../media/voice-chat.svg', import.meta.url), 'utf8')).toContain('aria-label="Voice chat"')
   expect(extensionManifest.views).toContainEqual(
     expect.objectContaining({
       id: 'gpt-voice-audio.views.recordings',
@@ -73,12 +58,7 @@ test('uses a distinct audio recordings view icon', () => {
       id: 'gpt-voice-audio.views.recordings',
     }),
   )
-  expect(
-    readFileSync(
-      new URL('../media/audio-recordings.svg', import.meta.url),
-      'utf8',
-    ),
-  ).toContain('aria-label="Audio recordings"')
+  expect(readFileSync(new URL('../media/audio-recordings.svg', import.meta.url), 'utf8')).toContain('aria-label="Audio recordings"')
 })
 
 test('contributes internal audio debug view commands', () => {
@@ -110,14 +90,12 @@ test('declares audio processing settings and the opt-in terminal tool', () => {
     },
     'gptvoice.audio.echoCancellation': {
       default: true,
-      description:
-        'Remove audio playing through speakers from microphone input. Changes apply to new voice sessions.',
+      description: 'Remove audio playing through speakers from microphone input. Changes apply to new voice sessions.',
       type: 'boolean',
     },
     'gptvoice.audio.noiseSuppression': {
       default: true,
-      description:
-        'Reduce steady background noise. Disable this if quiet speech is being removed. Changes apply to new voice sessions.',
+      description: 'Reduce steady background noise. Disable this if quiet speech is being removed. Changes apply to new voice sessions.',
       type: 'boolean',
     },
     'gptvoice.audioDebug.enabled': {

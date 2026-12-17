@@ -109,10 +109,7 @@ const fixture = {
     },
   ],
 } as const
-const expectedToolCallLabels = [
-  'Ran open_settings',
-  'Ran set_settings_search_value',
-] as const
+const expectedToolCallLabels = ['Ran open_settings', 'Ran set_settings_search_value'] as const
 
 export const name = 'gpt-voice-fixture-open-settings'
 
@@ -133,9 +130,6 @@ export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   const settings = Locator('.Settings')
   const settingsSearchInput = Locator('.SettingsSearchInput')
   await expect(settings).toBeVisible()
-  await expect(settingsSearchInput).toHaveAttribute(
-    'placeholder',
-    'Search Settings',
-  )
+  await expect(settingsSearchInput).toHaveAttribute('placeholder', 'Search Settings')
   await expect(settingsSearchInput).toHaveValue('font size')
 }

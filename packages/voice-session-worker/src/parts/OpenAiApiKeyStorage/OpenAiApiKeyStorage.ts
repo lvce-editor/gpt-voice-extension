@@ -19,11 +19,9 @@ const isSecretStorageUnsupported = (error: unknown): boolean => {
   if (!(error instanceof Error)) {
     return false
   }
-  return [
-    'Extensions.deleteSecret',
-    'Extensions.getSecret',
-    'Extensions.storeSecret',
-  ].some((command) => error.message.includes(`Command not found ${command}`))
+  return ['Extensions.deleteSecret', 'Extensions.getSecret', 'Extensions.storeSecret'].some((command) =>
+    error.message.includes(`Command not found ${command}`),
+  )
 }
 
 const createLegacyStorage = (): OpenAiApiKeyStorage => {

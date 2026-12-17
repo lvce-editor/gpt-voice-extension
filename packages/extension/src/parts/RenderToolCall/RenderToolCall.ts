@@ -1,8 +1,4 @@
-import {
-  type VirtualDomNode,
-  text,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { type VirtualDomNode, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { IToolCallMessage } from '../CreateInstance/CreateInstance.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
@@ -11,16 +7,11 @@ import { getToolCallSummary } from '../GetToolCallSummary/GetToolCallSummary.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
 import { renderToolCallDetails } from '../RenderToolCallDetails/RenderToolCallDetails.ts'
 
-export const renderToolCall = (
-  item: IToolCallMessage,
-): readonly VirtualDomNode[] => {
+export const renderToolCall = (item: IToolCallMessage): readonly VirtualDomNode[] => {
   return [
     {
       childCount: item.expanded ? 2 : 1,
-      className: MergeClassNames.mergeClassNames(
-        ClassNames.GptVoiceToolCall,
-        item.status,
-      ),
+      className: MergeClassNames.mergeClassNames(ClassNames.GptVoiceToolCall, item.status),
       type: VirtualDomElements.Div,
     },
     {

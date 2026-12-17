@@ -55,20 +55,13 @@ const runInTerminalTool: FunctionToolDefinition = {
   type: 'function',
 }
 
-export const terminalFunctionTools: readonly FunctionToolDefinition[] = [
-  executeBashTool,
-  runInTerminalTool,
-]
+export const terminalFunctionTools: readonly FunctionToolDefinition[] = [executeBashTool, runInTerminalTool]
 
-const isTerminalFunctionToolName = (
-  value: unknown,
-): value is TerminalFunctionToolName => {
+const isTerminalFunctionToolName = (value: unknown): value is TerminalFunctionToolName => {
   return value === 'execute_bash' || value === 'run_in_terminal'
 }
 
-const parseFunctionCall = (
-  value: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (value: unknown): FunctionCallArguments | undefined => {
   if (!value || typeof value !== 'object') {
     return undefined
   }
@@ -124,9 +117,7 @@ const parseCommand = (value: string): string => {
   }
   const { command } = parsed as Readonly<Record<string, unknown>>
   if (typeof command !== 'string' || !command.trim()) {
-    throw new TypeError(
-      'Function tool argument "command" must be a non-empty string.',
-    )
+    throw new TypeError('Function tool argument "command" must be a non-empty string.')
   }
   return command
 }
@@ -157,10 +148,7 @@ export const executeTerminalFunctionToolCall = async (
   let output: unknown
   try {
     const command = parseCommand(functionCall.argumentsValue)
-    output =
-      functionCall.name === 'run_in_terminal'
-        ? await api.runInTerminal(command)
-        : await api.executeBash(command)
+    output = functionCall.name === 'run_in_terminal' ? await api.runInTerminal(command) : await api.executeBash(command)
   } catch (error) {
     output = {
       error: getErrorMessage(error),
@@ -168,8 +156,5 @@ export const executeTerminalFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, output),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, output), JSON.stringify({ type: 'response.create' })]
 }

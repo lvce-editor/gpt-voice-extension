@@ -46,10 +46,7 @@ export const parseToolCall = (value: unknown): ParsedToolCall | undefined => {
   return undefined
 }
 
-export const getToolCallOutput = (
-  messages: readonly string[],
-  callId: string,
-): string => {
+export const getToolCallOutput = (messages: readonly string[], callId: string): string => {
   for (const message of messages) {
     let parsed: unknown
     try {
@@ -84,8 +81,7 @@ export const isToolCallErrorOutput = (value: string): boolean => {
     return (
       parsed !== null &&
       typeof parsed === 'object' &&
-      (('error' in parsed && typeof parsed.error === 'string') ||
-        ('success' in parsed && parsed.success === false))
+      (('error' in parsed && typeof parsed.error === 'string') || ('success' in parsed && parsed.success === false))
     )
   } catch {
     return false

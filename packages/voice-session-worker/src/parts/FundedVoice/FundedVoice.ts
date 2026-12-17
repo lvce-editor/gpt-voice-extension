@@ -1,11 +1,7 @@
-import type {
-  BackendVoiceConfiguration,
-  FundedVoiceErrorDetails,
-} from 'voice-shared'
+import type { BackendVoiceConfiguration, FundedVoiceErrorDetails } from 'voice-shared'
 
 export const fundedVoiceProtocol = 'lvce.realtime.voice.v1'
-export const ourBackendClosedWebSocketErrorCode =
-  'E_OUR_BACKEND_CLOSED_WEBSOCKET'
+export const ourBackendClosedWebSocketErrorCode = 'E_OUR_BACKEND_CLOSED_WEBSOCKET'
 
 export interface FundedSessionCreatedEvent {
   readonly answerSdp: string
@@ -33,19 +29,10 @@ interface WebSocketFactory {
   new (url: string | URL, protocols?: string | string[]): WebSocket
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
-const getStatusCode = (
-  event: Readonly<Record<string, unknown>>,
-  error: Readonly<Record<string, unknown>>,
-): number | undefined => {
-  for (const value of [
-    error.statusCode,
-    error.status,
-    event.statusCode,
-    event.status,
-  ]) {
+const getStatusCode = (event: Readonly<Record<string, unknown>>, error: Readonly<Record<string, unknown>>): number | undefined => {
+  for (const value of [error.statusCode, error.status, event.statusCode, event.status]) {
     if (typeof value === 'number' && Number.isSafeInteger(value)) {
       return value
     }
@@ -53,27 +40,15 @@ const getStatusCode = (
   return undefined
 }
 
-export const getFundedVoiceError = (
-  event: unknown,
-  fallbackMessage: string,
-  fallbackCode: string,
-): FundedVoiceError => {
+export const getFundedVoiceError = (event: unknown, fallbackMessage: string, fallbackCode: string): FundedVoiceError => {
   const value = isRecord(event) ? event : {}
   const error = isRecord(value.error) ? value.error : {}
-  const message =
-    (typeof error.message === 'string' && error.message) ||
-    (typeof value.message === 'string' && value.message) ||
-    fallbackMessage
-  const code =
-    (typeof error.code === 'string' && error.code) ||
-    (typeof value.code === 'string' && value.code) ||
-    fallbackCode
+  const message = (typeof error.message === 'string' && error.message) || (typeof value.message === 'string' && value.message) || fallbackMessage
+  const code = (typeof error.code === 'string' && error.code) || (typeof value.code === 'string' && value.code) || fallbackCode
   return new FundedVoiceError(message, code, getStatusCode(value, error))
 }
 
-const getFundedVoiceErrorMessage = (
-  error: Readonly<FundedVoiceError>,
-): string => {
+const getFundedVoiceErrorMessage = (error: Readonly<FundedVoiceError>): string => {
   if (error.code === 'lvce_access_token_invalid') {
     return 'Your LVCE sign-in session is no longer valid. Sign out and sign in again.'
   }
@@ -86,29 +61,20 @@ const getFundedVoiceErrorMessage = (
   return error.message
 }
 
-export const getFundedVoiceErrorDetails = (
-  error: Readonly<FundedVoiceError>,
-): FundedVoiceErrorDetails => ({
+export const getFundedVoiceErrorDetails = (error: Readonly<FundedVoiceError>): FundedVoiceErrorDetails => ({
   code: error.code,
   description: getFundedVoiceErrorMessage(error),
   statusCode: error.statusCode,
 })
 
-export const formatFundedVoiceError = (
-  error: Readonly<FundedVoiceError>,
-): string => {
+export const formatFundedVoiceError = (error: Readonly<FundedVoiceError>): string => {
   const message = getFundedVoiceErrorMessage(error)
   const status = error.statusCode ? `; HTTP status: ${error.statusCode}` : ''
   return `${message} (Error code: ${error.code}${status})`
 }
 
-export const getFundedVoiceCloseError = (
-  event: Readonly<Pick<CloseEvent, 'code' | 'reason'>>,
-): FundedVoiceError => {
-  const closeCode =
-    typeof event.code === 'number' && event.code > 0
-      ? ` WebSocket close code: ${event.code}`
-      : ''
+export const getFundedVoiceCloseError = (event: Readonly<Pick<CloseEvent, 'code' | 'reason'>>): FundedVoiceError => {
+  const closeCode = typeof event.code === 'number' && event.code > 0 ? ` WebSocket close code: ${event.code}` : ''
   const closeReason = event.reason ? `; reason: ${event.reason}` : ''
   const closeDetails = closeCode ? `${closeCode}${closeReason}.` : ''
   return new FundedVoiceError(
@@ -120,9 +86,7 @@ export const getFundedVoiceCloseError = (
 export const getFundedVoiceUrl = (baseUrl: string): string => {
   const url = new URL(baseUrl)
   url.protocol = url.protocol === 'http:' ? 'ws:' : 'wss:'
-  const path = url.pathname.endsWith('/')
-    ? url.pathname.slice(0, -1)
-    : url.pathname
+  const path = url.pathname.endsWith('/') ? url.pathname.slice(0, -1) : url.pathname
   url.pathname = `${path}/v1/realtime/voice`
   url.search = ''
   url.hash = ''
@@ -133,23 +97,10 @@ export const openFundedVoiceSocket = async (
   configuration: Readonly<BackendVoiceConfiguration>,
   WebSocketConstructor: WebSocketFactory = WebSocket,
 ): Promise<WebSocket> => {
-  const socket = new WebSocketConstructor(
-    getFundedVoiceUrl(configuration.baseUrl),
-    [fundedVoiceProtocol, configuration.accessToken],
-  )
+  const socket = new WebSocketConstructor(getFundedVoiceUrl(configuration.baseUrl), [fundedVoiceProtocol, configuration.accessToken])
   await new Promise<void>((resolve, reject) => {
     socket.addEventListener('open', () => resolve(), { once: true })
-    socket.addEventListener(
-      'error',
-      () =>
-        reject(
-          new FundedVoiceError(
-            'Backend-funded voice is unavailable.',
-            'connection_error',
-          ),
-        ),
-      { once: true },
-    )
+    socket.addEventListener('error', () => reject(new FundedVoiceError('Backend-funded voice is unavailable.', 'connection_error')), { once: true })
     socket.addEventListener(
       'close',
       // The DOM WebSocket listener exposes a mutable CloseEvent.
@@ -166,48 +117,28 @@ export const waitForFundedSessionCreated = async (
   offerSdp: string,
   session: Readonly<Record<string, unknown>>,
 ): Promise<FundedSessionCreatedEvent> => {
-  const { promise, reject, resolve } =
-    Promise.withResolvers<FundedSessionCreatedEvent>()
+  const { promise, reject, resolve } = Promise.withResolvers<FundedSessionCreatedEvent>()
   const handleMessage = (event: { readonly data: unknown }): void => {
     let parsed: unknown
     try {
       parsed = JSON.parse(String(event.data))
     } catch {
-      reject(
-        new FundedVoiceError(
-          'Backend-funded voice returned invalid JSON.',
-          'invalid_server_response',
-        ),
-      )
+      reject(new FundedVoiceError('Backend-funded voice returned invalid JSON.', 'invalid_server_response'))
       return
     }
     if (!isRecord(parsed)) {
       return
     }
     if (parsed.type === 'error') {
-      reject(
-        getFundedVoiceError(
-          parsed,
-          'Backend-funded voice session failed.',
-          'unknown_server_error',
-        ),
-      )
+      reject(getFundedVoiceError(parsed, 'Backend-funded voice session failed.', 'unknown_server_error'))
       return
     }
-    if (
-      parsed.type === 'lvce.session.created' &&
-      typeof parsed.answerSdp === 'string'
-    ) {
+    if (parsed.type === 'lvce.session.created' && typeof parsed.answerSdp === 'string') {
       resolve(parsed as unknown as FundedSessionCreatedEvent)
     }
   }
   const handleClose = (): void => {
-    reject(
-      new FundedVoiceError(
-        'Backend-funded voice closed while creating a session.',
-        'connection_closed',
-      ),
-    )
+    reject(new FundedVoiceError('Backend-funded voice closed while creating a session.', 'connection_closed'))
   }
   socket.addEventListener('message', handleMessage)
   socket.addEventListener('close', handleClose, { once: true })

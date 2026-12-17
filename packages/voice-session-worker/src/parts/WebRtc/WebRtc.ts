@@ -1,7 +1,4 @@
-import type {
-  FunctionToolDefinition,
-  RealtimeModelPreset as RealtimeModelPresetType,
-} from 'voice-shared'
+import type { FunctionToolDefinition, RealtimeModelPreset as RealtimeModelPresetType } from 'voice-shared'
 
 export const RealtimeModelPreset = {
   Mini: 'gpt-realtime-2.1-mini',
@@ -49,9 +46,7 @@ const developerVocabularyText = developerVocabulary.join(', ')
 // Keep this content-free so it guides the language without leaking vocabulary.
 const transcriptionPrompt = 'English speech.'
 
-const getTranscriptionModel = (
-  sessionModel: RealtimeModelPreset,
-): TranscriptionModel => {
+const getTranscriptionModel = (sessionModel: RealtimeModelPreset): TranscriptionModel => {
   if (sessionModel === RealtimeModelPreset.Mini) {
     return 'gpt-4o-mini-transcribe'
   }
@@ -87,10 +82,7 @@ type SessionConfig = {
   }
 }
 
-export const createSessionConfig = (
-  sessionModel: RealtimeModelPreset,
-  tools: readonly FunctionToolDefinition[] = [],
-): SessionConfig => {
+export const createSessionConfig = (sessionModel: RealtimeModelPreset, tools: readonly FunctionToolDefinition[] = []): SessionConfig => {
   return {
     session: {
       audio: {
@@ -130,24 +122,13 @@ export const createSessionConfig = (
 
 export const defaultSessionConfig = createSessionConfig(defaultSessionModel)
 
-export const getOpenAiErrorMessage = (
-  errorData: unknown,
-  fallbackMessage: string,
-): string => {
-  if (
-    !errorData ||
-    typeof errorData !== 'object' ||
-    !('error' in errorData) ||
-    !errorData.error ||
-    typeof errorData.error !== 'object'
-  ) {
+export const getOpenAiErrorMessage = (errorData: unknown, fallbackMessage: string): string => {
+  if (!errorData || typeof errorData !== 'object' || !('error' in errorData) || !errorData.error || typeof errorData.error !== 'object') {
     return fallbackMessage
   }
   const { error } = errorData
-  const code =
-    'code' in error && typeof error.code === 'string' ? error.code : ''
-  const message =
-    'message' in error && typeof error.message === 'string' ? error.message : ''
+  const code = 'code' in error && typeof error.code === 'string' ? error.code : ''
+  const message = 'message' in error && typeof error.message === 'string' ? error.message : ''
   if (code && message) {
     return `${code}: ${message}`
   }
@@ -160,21 +141,15 @@ export const getOpenAiErrorMessage = (
   return fallbackMessage
 }
 
-export const getEphemeralKey = async (
-  apiKey: string,
-  sessionConfig: unknown = defaultSessionConfig,
-): Promise<string> => {
-  const tokenRes = await fetch(
-    'https://api.openai.com/v1/realtime/client_secrets',
-    {
-      body: JSON.stringify(sessionConfig),
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      method: 'POST',
+export const getEphemeralKey = async (apiKey: string, sessionConfig: unknown = defaultSessionConfig): Promise<string> => {
+  const tokenRes = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
+    body: JSON.stringify(sessionConfig),
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
     },
-  )
+    method: 'POST',
+  })
   if (!tokenRes.ok) {
     let tokenErrorData: unknown
     try {
@@ -182,10 +157,7 @@ export const getEphemeralKey = async (
     } catch {
       tokenErrorData = null
     }
-    const tokenErrorMessage = getOpenAiErrorMessage(
-      tokenErrorData,
-      `Failed to create ephemeral token (${tokenRes.status})`,
-    )
+    const tokenErrorMessage = getOpenAiErrorMessage(tokenErrorData, `Failed to create ephemeral token (${tokenRes.status})`)
     throw new Error(tokenErrorMessage)
   }
   const tokenData = await tokenRes.json()
@@ -196,10 +168,7 @@ export const getEphemeralKey = async (
   return ephemeralKey
 }
 
-export const getSdp = async (
-  offerSdp: string,
-  ephemeralKey: string,
-): Promise<string> => {
+export const getSdp = async (offerSdp: string, ephemeralKey: string): Promise<string> => {
   const sdpResponse = await fetch('https://api.openai.com/v1/realtime/calls', {
     body: offerSdp,
     headers: {
@@ -216,12 +185,7 @@ export const getSdp = async (
     } catch {
       errorData = null
     }
-    throw new Error(
-      getOpenAiErrorMessage(
-        errorData,
-        `Failed to create realtime session (${sdpResponse.status})`,
-      ),
-    )
+    throw new Error(getOpenAiErrorMessage(errorData, `Failed to create realtime session (${sdpResponse.status})`))
   }
   return answerSdp
 }

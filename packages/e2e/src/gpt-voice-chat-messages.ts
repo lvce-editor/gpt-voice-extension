@@ -6,18 +6,8 @@ export const test: Test = async ({ Command, expect, Locator, SideBar }) => {
   await Command.executeExtensionCommand('GptVoice.setIsTest')
   await SideBar.open('gpt-voice.views.default')
 
-  await Command.executeExtensionCommand(
-    'GptVoice.addTranscript',
-    'user-message',
-    'How is the weather today?',
-    'user',
-  )
-  await Command.executeExtensionCommand(
-    'GptVoice.addTranscript',
-    'assistant-message',
-    'It is sunny and warm.',
-    'ai',
-  )
+  await Command.executeExtensionCommand('GptVoice.addTranscript', 'user-message', 'How is the weather today?', 'user')
+  await Command.executeExtensionCommand('GptVoice.addTranscript', 'assistant-message', 'It is sunny and warm.', 'ai')
 
   const userMessage = Locator('.GptVoiceTranscriptItemUser')
   const assistantMessage = Locator('.GptVoiceTranscriptItemAi')

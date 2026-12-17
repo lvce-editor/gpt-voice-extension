@@ -1,30 +1,17 @@
 import type { InstanceView } from '@lvce-editor/api'
 import type { IState } from '../CreateInstance/CreateInstance.ts'
-import {
-  type ActiveGptVoiceViewInstance,
-  createInstance,
-} from '../CreateInstance/CreateInstance.ts'
+import { type ActiveGptVoiceViewInstance, createInstance } from '../CreateInstance/CreateInstance.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
 import { renderEventListeners } from '../RenderEventListeners/RenderEventListeners.ts'
 
-type GptVoiceView = Omit<
-  InstanceView<ActiveGptVoiceViewInstance, IState>,
-  'commands'
-> & {
-  readonly commands: NonNullable<
-    InstanceView<ActiveGptVoiceViewInstance, IState>['commands']
-  >
+type GptVoiceView = Omit<InstanceView<ActiveGptVoiceViewInstance, IState>, 'commands'> & {
+  readonly commands: NonNullable<InstanceView<ActiveGptVoiceViewInstance, IState>['commands']>
   readonly eventListeners?: ReturnType<typeof renderEventListeners>
 }
 
 export const view: GptVoiceView = {
   commands: {
-    async 'GptVoice.addTranscript'(
-      context,
-      id: string,
-      value: string,
-      type: 'user' | 'ai' = 'ai',
-    ) {
+    async 'GptVoice.addTranscript'(context, id: string, value: string, type: 'user' | 'ai' = 'ai') {
       await context.addTranscript(id, value, type)
       return context
     },

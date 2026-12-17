@@ -1,15 +1,6 @@
-import {
-  activate as activateExtensionApi,
-  executeCommand,
-  registerCommand,
-  registerFileSystemProvider,
-  registerView,
-} from '@lvce-editor/api'
+import { activate as activateExtensionApi, executeCommand, registerCommand, registerFileSystemProvider, registerView } from '@lvce-editor/api'
 import { createAudioDebugFileSystemProvider } from '../AudioDebugFileSystemProvider/AudioDebugFileSystemProvider.ts'
-import {
-  audioDebugView,
-  refreshActiveAudioDebugViewInstances,
-} from '../AudioDebugView/AudioDebugView.ts'
+import { audioDebugView, refreshActiveAudioDebugViewInstances } from '../AudioDebugView/AudioDebugView.ts'
 import { enableTestMode } from '../TestMode/TestMode.ts'
 import { view } from '../View/View.ts'
 import { setRefreshAudioDebugViews } from '../VoiceSessionWorker/VoiceSessionWorker.ts'
@@ -34,10 +25,7 @@ export const activate = async (): Promise<void> => {
   registerCommand({
     async execute() {
       await executeCommand('Layout.showPreview', 'simple-browser://')
-      await executeCommand(
-        'SimpleBrowser.openOrRevealTab',
-        voiceExtensionViewUrl,
-      )
+      await executeCommand('SimpleBrowser.openOrRevealTab', voiceExtensionViewUrl)
     },
     id: 'gpt-voice.show',
   })

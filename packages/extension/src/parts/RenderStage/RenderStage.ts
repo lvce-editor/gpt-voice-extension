@@ -1,7 +1,4 @@
-import {
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { IState } from '../CreateInstance/CreateInstance.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
@@ -12,10 +9,7 @@ const stageNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-const listeningBubbleClassName = MergeClassNames.mergeClassNames(
-  ClassNames.GptVoiceBubble,
-  ClassNames.Listening,
-)
+const listeningBubbleClassName = MergeClassNames.mergeClassNames(ClassNames.GptVoiceBubble, ClassNames.Listening)
 
 const getBubbleClassName = (inProgress: boolean): string => {
   if (inProgress) {

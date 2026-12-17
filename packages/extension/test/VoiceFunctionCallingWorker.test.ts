@@ -1,16 +1,14 @@
 import type * as Api from '@lvce-editor/api'
 import { beforeEach, expect, jest, test } from '@jest/globals'
 
-const invoke =
-  jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
+const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
 const createRpc = jest.fn<typeof Api.createRpc>(
   async () =>
     ({
       invoke,
     }) as never,
 )
-const nodeInvoke =
-  jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
+const nodeInvoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
 const createNodeRpc = jest.fn<typeof Api.createNodeRpc>(
   async () =>
     ({
@@ -19,53 +17,29 @@ const createNodeRpc = jest.fn<typeof Api.createNodeRpc>(
 )
 const closeUri = jest.fn<(uri: string) => Promise<void>>(async () => undefined)
 const openUri = jest.fn<(uri: string) => Promise<void>>(async () => undefined)
-const openDebugConsole = jest.fn<typeof Api.openDebugConsole>(
-  async () => undefined,
-)
+const openDebugConsole = jest.fn<typeof Api.openDebugConsole>(async () => undefined)
 const openOutputView = jest.fn<typeof Api.openOutputView>(async () => undefined)
-const openProblemsView = jest.fn<typeof Api.openProblemsView>(
-  async () => undefined,
-)
-const openProcessExplorer = jest.fn<typeof Api.openProcessExplorer>(
-  async () => undefined,
-)
+const openProblemsView = jest.fn<typeof Api.openProblemsView>(async () => undefined)
+const openProcessExplorer = jest.fn<typeof Api.openProcessExplorer>(async () => undefined)
 const openSettings = jest.fn<typeof Api.openSettings>(async () => undefined)
-const setSettingsSearchValue = jest.fn<typeof Api.setSettingsSearchValue>(
-  async () => undefined,
-)
+const setSettingsSearchValue = jest.fn<typeof Api.setSettingsSearchValue>(async () => undefined)
 const executeCommand = jest.fn<typeof Api.executeCommand>(async () => undefined)
 const exists = jest.fn<typeof Api.exists>(async () => true)
 const focusNextTab = jest.fn<() => Promise<void>>(async () => undefined)
 const focusPreviousTab = jest.fn<() => Promise<void>>(async () => undefined)
 const formatDocument = jest.fn<() => Promise<void>>(async () => undefined)
-const getDiagnostics = jest.fn<() => Promise<readonly Api.Diagnostic[]>>(
-  async () => [],
-)
-const getEditorSelections = jest.fn<typeof Api.getEditorSelections>(
-  async () => [],
-)
-const getRecentlyOpenedWorkspaceUris = jest.fn<
-  typeof Api.getRecentlyOpenedWorkspaceUris
->(async () => [])
+const getDiagnostics = jest.fn<() => Promise<readonly Api.Diagnostic[]>>(async () => [])
+const getEditorSelections = jest.fn<typeof Api.getEditorSelections>(async () => [])
+const getRecentlyOpenedWorkspaceUris = jest.fn<typeof Api.getRecentlyOpenedWorkspaceUris>(async () => [])
 const getWorkspaceUri = jest.fn(async () => 'file:///workspace')
 const getPreference = jest.fn<() => Promise<unknown>>(async () => false)
-const readDirWithFileTypes = jest.fn(async () => [
-  { name: 'package.json', type: 7 },
-])
-const readFile = jest.fn<(uri: string) => Promise<string>>(
-  async () => 'workspace content',
-)
-const setWorkspaceUri = jest.fn<(uri: string) => Promise<void>>(
-  async () => undefined,
-)
-const setEditorSelections = jest.fn<typeof Api.setEditorSelections>(
-  async () => undefined,
-)
+const readDirWithFileTypes = jest.fn(async () => [{ name: 'package.json', type: 7 }])
+const readFile = jest.fn<(uri: string) => Promise<string>>(async () => 'workspace content')
+const setWorkspaceUri = jest.fn<(uri: string) => Promise<void>>(async () => undefined)
+const setEditorSelections = jest.fn<typeof Api.setEditorSelections>(async () => undefined)
 const showCompletions = jest.fn<() => Promise<void>>(async () => undefined)
 const showFileQuickPick = jest.fn(async () => undefined)
-const writeFile = jest.fn<(uri: string, content: string) => Promise<void>>(
-  async () => undefined,
-)
+const writeFile = jest.fn<(uri: string, content: string) => Promise<void>>(async () => undefined)
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
 jest.unstable_mockModule('@lvce-editor/api', () => {
@@ -102,10 +76,8 @@ jest.unstable_mockModule('@lvce-editor/api', () => {
   }
 })
 
-const VoiceFunctionCallingWorker =
-  await import('../src/parts/VoiceFunctionCallingWorker/VoiceFunctionCallingWorker.ts')
-const ComputerUseNode =
-  await import('../src/parts/ComputerUseNode/ComputerUseNode.ts')
+const VoiceFunctionCallingWorker = await import('../src/parts/VoiceFunctionCallingWorker/VoiceFunctionCallingWorker.ts')
+const ComputerUseNode = await import('../src/parts/ComputerUseNode/ComputerUseNode.ts')
 
 beforeEach(() => {
   createRpc.mockClear()
@@ -154,9 +126,7 @@ test('creates a web worker RPC and queries registered tools', async () => {
   ]
   invoke.mockResolvedValue(tools)
 
-  await expect(VoiceFunctionCallingWorker.getRegisteredTools()).resolves.toBe(
-    tools,
-  )
+  await expect(VoiceFunctionCallingWorker.getRegisteredTools()).resolves.toBe(tools)
 
   expect(createRpc).toHaveBeenCalledWith({
     commandMap: {
@@ -187,8 +157,7 @@ test('creates a web worker RPC and queries registered tools', async () => {
       'Settings.setSearchValue': setSettingsSearchValue,
       'Terminal.executeBash': expect.any(Function),
       'Terminal.runInTerminal': expect.any(Function),
-      'Workspace.getRecentlyOpenedWorkspaceUris':
-        getRecentlyOpenedWorkspaceUris,
+      'Workspace.getRecentlyOpenedWorkspaceUris': getRecentlyOpenedWorkspaceUris,
       'Workspace.setWorkspaceUri': setWorkspaceUri,
       'WorkspaceFileSystem.exists': exists,
       'WorkspaceFileSystem.getWorkspaceUri': getWorkspaceUri,
@@ -206,15 +175,9 @@ test('creates a web worker RPC and queries registered tools', async () => {
     },
     contentSecurityPolicy: "default-src 'none'; script-src 'self'",
     name: 'Voice Function Calling Worker',
-    url: new URL(
-      'voiceFunctionCallingWorkerMain.js',
-      import.meta.url,
-    ).href.replace('/test/', '/src/parts/VoiceFunctionCallingWorker/'),
+    url: new URL('voiceFunctionCallingWorkerMain.js', import.meta.url).href.replace('/test/', '/src/parts/VoiceFunctionCallingWorker/'),
   })
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceFunctionCalling.getRegisteredTools',
-    false,
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.getRegisteredTools', false)
 })
 
 test('bridges process explorer commands from the function calling worker', async () => {
@@ -222,9 +185,7 @@ test('bridges process explorer commands from the function calling worker', async
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['ProcessExplorer.open']?.()
 
   expect(openProcessExplorer).toHaveBeenCalledWith()
@@ -235,9 +196,7 @@ test('bridges the recent folders quick pick command from the function calling wo
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['WorkspaceMainArea.showRecentFoldersQuickPick']?.()
 
   expect(executeCommand).toHaveBeenCalledWith('QuickPick.showRecent')
@@ -249,27 +208,18 @@ test('registers the terminal tool only when its setting is enabled', async () =>
 
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceFunctionCalling.getRegisteredTools',
-    true,
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.getRegisteredTools', true)
 })
 
 test('exposes separate realtime and delegated work tool sets', async () => {
   invoke.mockResolvedValue([])
 
-  await expect(VoiceFunctionCallingWorker.getRealtimeTools()).resolves.toEqual(
-    [],
-  )
+  await expect(VoiceFunctionCallingWorker.getRealtimeTools()).resolves.toEqual([])
   expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.getRealtimeTools')
 
   getPreference.mockResolvedValue(true)
   await expect(VoiceFunctionCallingWorker.getWorkTools()).resolves.toEqual([])
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceFunctionCalling.getWorkTools',
-    true,
-    [],
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.getWorkTools', true, [])
 })
 
 test('discovers computer-use tools only after the opt-in setting is enabled', async () => {
@@ -285,11 +235,9 @@ test('discovers computer-use tools only after the opt-in setting is enabled', as
   await VoiceFunctionCallingWorker.getWorkTools()
 
   expect(nodeInvoke).toHaveBeenCalledWith('ComputerUse.getTools')
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceFunctionCalling.getWorkTools',
-    true,
-    [{ inputSchema: { properties: {}, type: 'object' }, name: 'list_windows' }],
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.getWorkTools', true, [
+    { inputSchema: { properties: {}, type: 'object' }, name: 'list_windows' },
+  ])
 })
 
 test('does not start the Node backend while computer use is disabled', async () => {
@@ -313,44 +261,27 @@ test('forwards enabled computer-use tool calls to the Node backend', async () =>
   getPreference.mockResolvedValue(true)
   nodeInvoke.mockResolvedValue({ content: [{ text: 'clicked' }] })
 
-  await expect(
-    ComputerUseNode.callTool('click', { x: 1, y: 2 }),
-  ).resolves.toEqual({ content: [{ text: 'clicked' }] })
+  await expect(ComputerUseNode.callTool('click', { x: 1, y: 2 })).resolves.toEqual({ content: [{ text: 'clicked' }] })
   expect(nodeInvoke).toHaveBeenCalledWith('ComputerUse.callTool', 'click', {
     x: 1,
     y: 2,
   })
-  nodeInvoke.mockResolvedValue([
-    { inputSchema: { properties: {}, type: 'object' }, name: 'click' },
-  ])
-  await expect(ComputerUseNode.getTools()).resolves.toEqual([
-    { inputSchema: { properties: {}, type: 'object' }, name: 'click' },
-  ])
+  nodeInvoke.mockResolvedValue([{ inputSchema: { properties: {}, type: 'object' }, name: 'click' }])
+  await expect(ComputerUseNode.getTools()).resolves.toEqual([{ inputSchema: { properties: {}, type: 'object' }, name: 'click' }])
 })
 
 test('rejects a direct computer-use call after access is disabled', async () => {
   nodeInvoke.mockResolvedValue(undefined)
 
-  await expect(
-    ComputerUseNode.callTool('click', { x: 1, y: 2 }),
-  ).rejects.toThrow('Computer-use access is disabled.')
+  await expect(ComputerUseNode.callTool('click', { x: 1, y: 2 })).rejects.toThrow('Computer-use access is disabled.')
   expect(nodeInvoke).toHaveBeenCalledWith('ComputerUse.stop')
 })
 
 test('executes one delegated work tool and returns its raw output', async () => {
   invoke.mockResolvedValue('{"content":"hello"}')
 
-  await expect(
-    VoiceFunctionCallingWorker.executeFunctionTool(
-      'read_workspace_file',
-      '{"path":"README.md"}',
-    ),
-  ).resolves.toBe('{"content":"hello"}')
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceFunctionCalling.executeFunctionTool',
-    'read_workspace_file',
-    '{"path":"README.md"}',
-  )
+  await expect(VoiceFunctionCallingWorker.executeFunctionTool('read_workspace_file', '{"path":"README.md"}')).resolves.toBe('{"content":"hello"}')
+  expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.executeFunctionTool', 'read_workspace_file', '{"path":"README.md"}')
 })
 
 test('bridges panel commands from the function calling worker', async () => {
@@ -358,18 +289,12 @@ test('bridges panel commands from the function calling worker', async () => {
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['Panel.open']?.('Terminals')
   await commandMap['Panel.open']?.()
   await commandMap['Panel.close']?.()
 
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    1,
-    'Layout.showPanel',
-    'Terminals',
-  )
+  expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.showPanel', 'Terminals')
   expect(executeCommand).toHaveBeenNthCalledWith(2, 'Layout.showPanel')
   expect(executeCommand).toHaveBeenNthCalledWith(3, 'Layout.hidePanel')
 })
@@ -379,28 +304,16 @@ test('bridges sidebar commands from the function calling worker', async () => {
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['Layout.closeSideBar']?.()
   await commandMap['Layout.hideSecondarySideBar']?.()
   await commandMap['Layout.openSideBarView']?.('Explorer')
   await commandMap['Layout.toggleSideBarPosition']?.()
 
   expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.hideSideBar')
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    2,
-    'Layout.hideSecondarySideBar',
-  )
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    3,
-    'Layout.showSideBar',
-    'Explorer',
-  )
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    4,
-    'Layout.toggleSideBarPosition',
-  )
+  expect(executeCommand).toHaveBeenNthCalledWith(2, 'Layout.hideSecondarySideBar')
+  expect(executeCommand).toHaveBeenNthCalledWith(3, 'Layout.showSideBar', 'Explorer')
+  expect(executeCommand).toHaveBeenNthCalledWith(4, 'Layout.toggleSideBarPosition')
 })
 
 test('bridges HTML preview commands from the function calling worker', async () => {
@@ -408,17 +321,11 @@ test('bridges HTML preview commands from the function calling worker', async () 
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['Preview.open']?.('file:///workspace/index.html')
   await commandMap['Preview.close']?.()
 
-  expect(executeCommand).toHaveBeenNthCalledWith(
-    1,
-    'Layout.showPreview',
-    'file:///workspace/index.html',
-  )
+  expect(executeCommand).toHaveBeenNthCalledWith(1, 'Layout.showPreview', 'file:///workspace/index.html')
   expect(executeCommand).toHaveBeenNthCalledWith(2, 'Layout.hidePreview')
 })
 
@@ -429,12 +336,8 @@ test('bridges preview runtime diagnostic queries from the function calling worke
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<unknown>>
-  >
-  await expect(commandMap['Preview.getRuntimeDiagnostics']?.()).resolves.toBe(
-    diagnostics,
-  )
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
+  await expect(commandMap['Preview.getRuntimeDiagnostics']?.()).resolves.toBe(diagnostics)
 
   expect(executeCommand).toHaveBeenCalledWith('Preview.getRuntimeDiagnostics')
 })
@@ -446,14 +349,10 @@ test('bridges open editor queries from the function calling worker', async () =>
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<unknown>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
   await expect(commandMap['MainArea.getOpenEditorUris']?.()).resolves.toBe(uris)
 
-  expect(executeCommand).toHaveBeenCalledWith(
-    'GetActiveEditor.getOpenEditorUris',
-  )
+  expect(executeCommand).toHaveBeenCalledWith('GetActiveEditor.getOpenEditorUris')
 })
 
 test('bridges close all editors commands from the function calling worker', async () => {
@@ -461,9 +360,7 @@ test('bridges close all editors commands from the function calling worker', asyn
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<unknown>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
   await commandMap['MainArea.closeAllEditors']?.()
 
   expect(executeCommand).toHaveBeenCalledWith('Main.closeAllEditors')
@@ -474,9 +371,7 @@ test('bridges editor tab focus commands from the function calling worker', async
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['MainArea.focusNextTab']?.()
   await commandMap['MainArea.focusPreviousTab']?.()
 
@@ -489,9 +384,7 @@ test('bridges editor commands from the function calling worker', async () => {
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<unknown>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<unknown>>>
   await commandMap['Editor.formatDocument']?.()
   await commandMap['Editor.getDiagnostics']?.()
   await commandMap['Editor.getSelections']?.()
@@ -524,9 +417,7 @@ test('bridges panel view commands from the function calling worker', async () =>
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['PanelView.openProblemsView']?.({ filter: 'typescript' })
   await commandMap['PanelView.openOutputView']?.({ channel: 'Window' })
   await commandMap['PanelView.openDebugConsole']?.({ input: 'process.version' })
@@ -541,9 +432,7 @@ test('bridges opening settings from the function calling worker', async () => {
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['Settings.openSettings']?.()
 
   expect(openSettings).toHaveBeenCalledWith()
@@ -554,9 +443,7 @@ test('bridges settings search input from the function calling worker', async () 
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['Settings.setSearchValue']?.('font size')
 
   expect(setSettingsSearchValue).toHaveBeenCalledWith('font size')
@@ -567,9 +454,7 @@ test('bridges quick pick input from the function calling worker', async () => {
   await VoiceFunctionCallingWorker.getRegisteredTools()
 
   const options = createRpc.mock.calls[0]?.[0]
-  const commandMap = options?.commandMap as Readonly<
-    Record<string, (...args: readonly unknown[]) => Promise<void>>
-  >
+  const commandMap = options?.commandMap as Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>>
   await commandMap['WorkspaceMainArea.setQuickPickValue']?.('ci.yaml')
 
   expect(executeCommand).toHaveBeenCalledWith('QuickPick.setValue', 'ci.yaml')
@@ -586,14 +471,9 @@ test('invokes a workspace file tool on the worker', async () => {
   const result = ['output', 'response']
   invoke.mockResolvedValue(result)
 
-  await expect(
-    VoiceFunctionCallingWorker.executeFunctionToolCall(functionCallEvent),
-  ).resolves.toBe(result)
+  await expect(VoiceFunctionCallingWorker.executeFunctionToolCall(functionCallEvent)).resolves.toBe(result)
 
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceFunctionCalling.executeFunctionToolCall',
-    functionCallEvent,
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.executeFunctionToolCall', functionCallEvent)
   expect(readFile).not.toHaveBeenCalled()
 })
 
@@ -607,14 +487,9 @@ test('invokes a function tool call on the worker', async () => {
   const result = ['output', 'response']
   invoke.mockResolvedValue(result)
 
-  await expect(
-    VoiceFunctionCallingWorker.executeFunctionToolCall(functionCallEvent),
-  ).resolves.toBe(result)
+  await expect(VoiceFunctionCallingWorker.executeFunctionToolCall(functionCallEvent)).resolves.toBe(result)
 
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceFunctionCalling.executeFunctionToolCall',
-    functionCallEvent,
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.executeFunctionToolCall', functionCallEvent)
 })
 
 test('reuses the worker RPC', async () => {

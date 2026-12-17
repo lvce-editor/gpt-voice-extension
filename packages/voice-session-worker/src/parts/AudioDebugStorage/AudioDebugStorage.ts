@@ -96,14 +96,10 @@ type StoredAudioDebugRecording = Omit<AudioDebugRecording, 'sequence'> & {
   readonly sequence: number | undefined
 }
 
-const assignSequences = (
-  recordings: readonly StoredAudioDebugRecording[],
-): readonly AudioDebugRecording[] => {
+const assignSequences = (recordings: readonly StoredAudioDebugRecording[]): readonly AudioDebugRecording[] => {
   let nextSequence = 1
   return recordings
-    .toSorted(
-      (a, b) => a.createdAt - b.createdAt || a.name.localeCompare(b.name),
-    )
+    .toSorted((a, b) => a.createdAt - b.createdAt || a.name.localeCompare(b.name))
     .map((recording) => {
       const sequence = recording.sequence ?? nextSequence
       nextSequence = Math.max(nextSequence, sequence + 1)
@@ -146,11 +142,9 @@ const listRecordings = async (
       },
     ),
   )
-  return assignSequences(
-    recordings.filter((recording): recording is StoredAudioDebugRecording =>
-      Boolean(recording),
-    ),
-  ).toSorted((a, b) => b.sequence - a.sequence || b.createdAt - a.createdAt)
+  return assignSequences(recordings.filter((recording): recording is StoredAudioDebugRecording => Boolean(recording))).toSorted(
+    (a, b) => b.sequence - a.sequence || b.createdAt - a.createdAt,
+  )
 }
 
 // CacheStorage and Blob are mutable DOM types, but this module only uses their

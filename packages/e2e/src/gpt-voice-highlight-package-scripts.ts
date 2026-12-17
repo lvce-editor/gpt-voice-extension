@@ -19,8 +19,7 @@ const selections = [
 
 const fixture = {
   expect: {
-    assistantText:
-      'The available scripts are build and test. I highlighted the scripts section in package.json.',
+    assistantText: 'The available scripts are build and test. I highlighted the scripts section in package.json.',
     toolCalls: [
       {
         arguments: { path: 'package.json' },
@@ -38,8 +37,7 @@ const fixture = {
         output: { count: 1, selected: true, selections },
       },
     ],
-    userText:
-      'What scripts are available in package.json? Open the file and highlight the scripts section.',
+    userText: 'What scripts are available in package.json? Open the file and highlight the scripts section.',
   },
   name: 'highlight-package-scripts',
   schemaVersion: 1,
@@ -52,8 +50,7 @@ const fixture = {
       atMs: 0,
       direction: 'server',
       event: {
-        delta:
-          'What scripts are available in package.json? Open the file and highlight the scripts section.',
+        delta: 'What scripts are available in package.json? Open the file and highlight the scripts section.',
         item_id: 'user_item_1',
         type: 'conversation.item.input_audio_transcription.delta',
       },
@@ -146,8 +143,7 @@ const fixture = {
       atMs: 800,
       direction: 'server',
       event: {
-        delta:
-          'The available scripts are build and test. I highlighted the scripts section in package.json.',
+        delta: 'The available scripts are build and test. I highlighted the scripts section in package.json.',
         item_id: 'assistant_item_1',
         type: 'response.output_audio_transcript.delta',
       },
@@ -157,14 +153,7 @@ const fixture = {
 
 export const name = 'gpt-voice-highlight-package-scripts'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  FileSystem,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, FileSystem, Main, SideBar, Workspace }) => {
   await Main.closeAllEditors()
   const workspaceUri = await FileSystem.getTmpDir({ scheme: 'file' })
   await FileSystem.writeFile(`${workspaceUri}/package.json`, packageJson)

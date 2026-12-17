@@ -3,9 +3,7 @@ const testModeState = {
   voiceProvider: 'byok' as 'byok' | 'funded',
 }
 
-export const enableTestMode = (
-  voiceProvider: 'byok' | 'funded' = 'byok',
-): void => {
+export const enableTestMode = (voiceProvider: 'byok' | 'funded' = 'byok'): void => {
   testModeState.isEnabled = true
   testModeState.voiceProvider = voiceProvider
 }

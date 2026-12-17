@@ -1,9 +1,6 @@
 import { test, expect } from '@jest/globals'
 import { text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
-import type {
-  IToolCallMessage,
-  ITranscript,
-} from '../src/parts/CreateInstance/CreateInstance.ts'
+import type { IToolCallMessage, ITranscript } from '../src/parts/CreateInstance/CreateInstance.ts'
 import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import { mergeClassNames } from '../src/parts/MergeClassNames/MergeClassNames.ts'
 import { createRenderState } from '../src/parts/RenderTestHelpers.ts'
@@ -41,10 +38,7 @@ test('renderTranscript - single user transcript', () => {
     },
     {
       childCount: 1,
-      className: mergeClassNames(
-        'GptVoiceTranscriptItem',
-        'GptVoiceTranscriptItemUser',
-      ),
+      className: mergeClassNames('GptVoiceTranscriptItem', 'GptVoiceTranscriptItemUser'),
       type: VirtualDomElements.Div,
     },
     text('Hello'),
@@ -76,28 +70,20 @@ test('renderTranscript - mixed transcript item types', () => {
     },
     {
       childCount: 1,
-      className: mergeClassNames(
-        'GptVoiceTranscriptItem',
-        'GptVoiceTranscriptItemUser',
-      ),
+      className: mergeClassNames('GptVoiceTranscriptItem', 'GptVoiceTranscriptItemUser'),
       type: VirtualDomElements.Div,
     },
     text('Hey'),
     {
       childCount: 1,
-      className: mergeClassNames(
-        'GptVoiceTranscriptItem',
-        'GptVoiceTranscriptItemAi',
-      ),
+      className: mergeClassNames('GptVoiceTranscriptItem', 'GptVoiceTranscriptItemAi'),
       type: VirtualDomElements.Div,
     },
     text('Hi there'),
   ])
 })
 
-const createToolCall = (
-  overrides: Partial<IToolCallMessage> = {},
-): IToolCallMessage => ({
+const createToolCall = (overrides: Partial<IToolCallMessage> = {}): IToolCallMessage => ({
   argumentsValue: '{"path":"src"}',
   expanded: false,
   id: 'call-1',
@@ -109,9 +95,7 @@ const createToolCall = (
 })
 
 test('renderTranscript - collapsed completed tool call', () => {
-  const result = renderTranscript(
-    createRenderState({ messages: [createToolCall()] }),
-  )
+  const result = renderTranscript(createRenderState({ messages: [createToolCall()] }))
 
   expect(result).toContainEqual({
     ariaExpanded: false,
@@ -143,10 +127,7 @@ test('renderTranscript - expanded completed tool call', () => {
 test('renderTranscript - in-progress and failed tool calls', () => {
   const result = renderTranscript(
     createRenderState({
-      messages: [
-        createToolCall({ expanded: true, status: 'in-progress' }),
-        createToolCall({ id: 'call-2', status: 'failed' }),
-      ],
+      messages: [createToolCall({ expanded: true, status: 'in-progress' }), createToolCall({ id: 'call-2', status: 'failed' })],
     }),
   )
 

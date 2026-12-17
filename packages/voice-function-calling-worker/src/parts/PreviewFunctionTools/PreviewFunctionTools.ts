@@ -16,19 +16,13 @@ interface PreviewApi {
 
 const defaultApi: PreviewApi = {
   close: () => Rpc.invoke<void>('Preview.close'),
-  getOpenEditorUris: () =>
-    Rpc.invoke<readonly string[]>('MainArea.getOpenEditorUris'),
-  getRuntimeDiagnostics: () =>
-    Rpc.invoke<unknown>('Preview.getRuntimeDiagnostics'),
+  getOpenEditorUris: () => Rpc.invoke<readonly string[]>('MainArea.getOpenEditorUris'),
+  getRuntimeDiagnostics: () => Rpc.invoke<unknown>('Preview.getRuntimeDiagnostics'),
   open: (uri) => Rpc.invoke<void>('Preview.open', uri),
 }
 
 const htmlUriRegex = /\.html?(?:[?#].*)?$/i
-const previewToolNames = [
-  'close_html_preview',
-  'get_preview_runtime_diagnostics',
-  'open_html_preview',
-] as const
+const previewToolNames = ['close_html_preview', 'get_preview_runtime_diagnostics', 'open_html_preview'] as const
 type PreviewToolName = (typeof previewToolNames)[number]
 
 export const previewFunctionTools: readonly FunctionToolDefinition[] = [
@@ -40,8 +34,7 @@ export const previewFunctionTools: readonly FunctionToolDefinition[] = [
       additionalProperties: false,
       properties: {
         uri: {
-          description:
-            'Optional full URI of an open .html or .htm editor tab to preview.',
+          description: 'Optional full URI of an open .html or .htm editor tab to preview.',
           type: 'string',
         },
       },
@@ -50,8 +43,7 @@ export const previewFunctionTools: readonly FunctionToolDefinition[] = [
     type: 'function',
   },
   {
-    description:
-      'Close and hide the active LVCE Editor HTML preview area. Use this when the user asks to close, hide, or dismiss the preview.',
+    description: 'Close and hide the active LVCE Editor HTML preview area. Use this when the user asks to close, hide, or dismiss the preview.',
     name: 'close_html_preview',
     parameters: {
       additionalProperties: false,
@@ -74,29 +66,17 @@ export const previewFunctionTools: readonly FunctionToolDefinition[] = [
 ]
 
 const isPreviewToolName = (value: unknown): value is PreviewToolName => {
-  return (
-    typeof value === 'string' &&
-    previewToolNames.includes(value as PreviewToolName)
-  )
+  return typeof value === 'string' && previewToolNames.includes(value as PreviewToolName)
 }
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
   let item: unknown
-  if (
-    'type' in parsed &&
-    parsed.type === 'response.function_call_arguments.done'
-  ) {
+  if ('type' in parsed && parsed.type === 'response.function_call_arguments.done') {
     item = parsed
-  } else if (
-    'type' in parsed &&
-    parsed.type === 'response.output_item.done' &&
-    'item' in parsed
-  ) {
+  } else if ('type' in parsed && parsed.type === 'response.output_item.done' && 'item' in parsed) {
     const { item: outputItem } = parsed
     item = outputItem
   } else {
@@ -139,9 +119,7 @@ const parseOpenArguments = (value: string): string | undefined => {
   const argumentsValue = parseArguments(value)
   const unexpectedKey = Object.keys(argumentsValue).find((key) => key !== 'uri')
   if (unexpectedKey) {
-    throw new TypeError(
-      `Function tool argument "${unexpectedKey}" is not supported.`,
-    )
+    throw new TypeError(`Function tool argument "${unexpectedKey}" is not supported.`)
   }
   const { uri } = argumentsValue
   if (uri === undefined) {
@@ -157,9 +135,7 @@ const parseEmptyArguments = (value: string): void => {
   const argumentsValue = parseArguments(value)
   const unexpectedKey = Object.keys(argumentsValue)[0]
   if (unexpectedKey) {
-    throw new TypeError(
-      `Function tool argument "${unexpectedKey}" is not supported.`,
-    )
+    throw new TypeError(`Function tool argument "${unexpectedKey}" is not supported.`)
   }
 }
 
@@ -167,15 +143,10 @@ const isHtmlUri = (uri: string): boolean => {
   return htmlUriRegex.test(uri)
 }
 
-const resolveHtmlUri = async (
-  requestedUri: string | undefined,
-  api: PreviewApi,
-): Promise<string> => {
+const resolveHtmlUri = async (requestedUri: string | undefined, api: PreviewApi): Promise<string> => {
   if (requestedUri !== undefined) {
     if (!isHtmlUri(requestedUri)) {
-      throw new TypeError(
-        'The preview URI must reference an .html or .htm file.',
-      )
+      throw new TypeError('The preview URI must reference an .html or .htm file.')
     }
     return requestedUri
   }
@@ -185,9 +156,7 @@ const resolveHtmlUri = async (
     throw new Error('No open HTML editor tab was found.')
   }
   if (htmlUris.length > 1) {
-    throw new Error(
-      'Multiple HTML editor tabs are open. Pass the URI of the file to preview.',
-    )
+    throw new Error('Multiple HTML editor tabs are open. Pass the URI of the file to preview.')
   }
   return htmlUris[0]
 }
@@ -247,8 +216,5 @@ export const executePreviewFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, output),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, output), JSON.stringify({ type: 'response.create' })]
 }

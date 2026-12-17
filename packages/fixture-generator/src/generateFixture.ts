@@ -27,40 +27,18 @@ const run = async (command: string, args: readonly string[]): Promise<void> => {
   }
 }
 
-const writeE2eTest = async (
-  e2eTestPath: string,
-  fixture: Parameters<typeof createE2eTestSource>[0],
-): Promise<void> => {
+const writeE2eTest = async (e2eTestPath: string, fixture: Parameters<typeof createE2eTestSource>[0]): Promise<void> => {
   await writeFile(e2eTestPath, createE2eTestSource(fixture))
-  await run(process.execPath, [
-    'node_modules/prettier/bin/prettier.cjs',
-    '--write',
-    e2eTestPath,
-  ])
+  await run(process.execPath, ['node_modules/prettier/bin/prettier.cjs', '--write', e2eTestPath])
 }
 
 const main = async (): Promise<void> => {
   const options = parseCliArgs(process.argv.slice(2))
-  const fixtureDir = path.join(
-    root,
-    'packages',
-    'e2e',
-    'fixtures',
-    options.name,
-  )
+  const fixtureDir = path.join(root, 'packages', 'e2e', 'fixtures', options.name)
   const temporaryDir = path.join(root, '.tmp', 'voice-fixtures', options.name)
-  const e2eTestPath = path.join(
-    root,
-    'packages',
-    'e2e',
-    'src',
-    `gpt-voice-fixture-${options.name}.ts`,
-  )
+  const e2eTestPath = path.join(root, 'packages', 'e2e', 'src', `gpt-voice-fixture-${options.name}.ts`)
   const fixturePath = path.join(fixtureDir, 'fixture.json')
-  const cachedFixture = await loadCachedFixture(
-    fixturePath,
-    options.regenerateExisting,
-  )
+  const cachedFixture = await loadCachedFixture(fixturePath, options.regenerateExisting)
   if (cachedFixture) {
     await writeE2eTest(e2eTestPath, cachedFixture)
     return

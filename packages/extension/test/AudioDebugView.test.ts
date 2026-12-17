@@ -2,11 +2,7 @@ import type * as Api from '@lvce-editor/api'
 import type { AudioDebugStorage } from 'voice-shared'
 import { expect, jest, test } from '@jest/globals'
 import { text } from '@lvce-editor/virtual-dom-worker'
-import {
-  audioDebugView,
-  createAudioDebugViewInstance,
-  refreshActiveAudioDebugViewInstances,
-} from '../src/parts/AudioDebugView/AudioDebugView.ts'
+import { audioDebugView, createAudioDebugViewInstance, refreshActiveAudioDebugViewInstances } from '../src/parts/AudioDebugView/AudioDebugView.ts'
 import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import { enableTestMode } from '../src/parts/TestMode/TestMode.ts'
 
@@ -37,11 +33,7 @@ const createStorage = (
 
 const createDependencies = (
   overrides: Readonly<Record<string, unknown>> = {},
-): NonNullable<
-  NonNullable<
-    Parameters<typeof createAudioDebugViewInstance>[0]
-  >['dependencies']
-> => ({
+): NonNullable<NonNullable<Parameters<typeof createAudioDebugViewInstance>[0]>['dependencies']> => ({
   executeCommand: jest.fn(async () => undefined),
   getPreference: jest.fn(async () => true),
   openUri: jest.fn<(uri: string) => Promise<void>>(),
@@ -59,11 +51,7 @@ test('explains how to enable audio debugging', async () => {
     },
   })
 
-  expect(instance.render()).toContainEqual(
-    text(
-      'Enable “Gpt Voice: Audio Debug” in settings, then start a new voice session to capture recordings.',
-    ),
-  )
+  expect(instance.render()).toContainEqual(text('Enable “Gpt Voice: Audio Debug” in settings, then start a new voice session to capture recordings.'))
   instance.dispose?.()
 })
 
@@ -83,9 +71,7 @@ test('lists cached recordings and opens a clicked provider uri', async () => {
   })
 
   expect(instance.render()).toContainEqual(text('Voice message 7'))
-  expect(instance.render()).toContainEqual(
-    text('2026-04-24T23:14:56.000Z · 2.0 KB'),
-  )
+  expect(instance.render()).toContainEqual(text('2026-04-24T23:14:56.000Z · 2.0 KB'))
   expect(instance.render()).toContainEqual(
     expect.objectContaining({
       className: 'GptVoiceAudioDebugRecording',
@@ -108,12 +94,8 @@ test('lists cached recordings and opens a clicked provider uri', async () => {
 })
 
 test('shows recording context menu entries', async () => {
-  const showContextMenu = jest.fn<
-    (menuId: string, x: number, y: number) => Promise<void>
-  >(async () => undefined)
-  const downloadRecording = jest.fn<
-    (storage: AudioDebugStorage, uri: string, name: string) => Promise<void>
-  >(async () => undefined)
+  const showContextMenu = jest.fn<(menuId: string, x: number, y: number) => Promise<void>>(async () => undefined)
+  const downloadRecording = jest.fn<(storage: AudioDebugStorage, uri: string, name: string) => Promise<void>>(async () => undefined)
   const storage = createStorage(async () => [recording])
   const instance = await createAudioDebugViewInstance({
     context: {
@@ -162,11 +144,7 @@ test('shows recording context menu entries', async () => {
   ])
   expect(instance.getMenuEntries('gpt-voice-audio:///missing.webm')).toEqual([])
   await instance.download(recording.uri, recording.name)
-  expect(downloadRecording).toHaveBeenCalledWith(
-    storage,
-    recording.uri,
-    recording.name,
-  )
+  expect(downloadRecording).toHaveBeenCalledWith(storage, recording.uri, recording.name)
   instance.dispose?.()
 })
 
@@ -203,9 +181,7 @@ test('clears all cached recordings and refreshes the view', async () => {
 })
 
 test('handles audio debug title action events', async () => {
-  const executeCommand = jest.fn<(command: string) => Promise<unknown>>(
-    async () => undefined,
-  )
+  const executeCommand = jest.fn<(command: string) => Promise<unknown>>(async () => undefined)
   const storage = createStorage(async () => [recording])
   const requestRerender = jest.fn(async () => undefined)
   const instance = await createAudioDebugViewInstance({
@@ -232,9 +208,7 @@ test('seeds an audio recording only in test mode', async () => {
     dependencies: createDependencies({ storage }),
   })
 
-  await expect(instance.saveForTest()).rejects.toThrow(
-    'Audio debug test recordings require test mode',
-  )
+  await expect(instance.saveForTest()).rejects.toThrow('Audio debug test recordings require test mode')
   enableTestMode()
   await instance.saveForTest()
 
@@ -247,19 +221,15 @@ test('seeds an audio recording only in test mode', async () => {
 
 test('runs recording menu commands', async () => {
   const storage = createStorage(async () => [recording])
-  const downloadRecording = jest.fn<
-    (storage: AudioDebugStorage, uri: string, name: string) => Promise<void>
-  >(async () => undefined)
+  const downloadRecording = jest.fn<(storage: AudioDebugStorage, uri: string, name: string) => Promise<void>>(async () => undefined)
   const instance = await createAudioDebugViewInstance({
     dependencies: createDependencies({
       downloadRecording,
       storage,
     }),
   })
-  const downloadCommand =
-    audioDebugView.commands?.['GptVoice.downloadAudioDebugRecording']
-  const removeCommand =
-    audioDebugView.commands?.['GptVoice.removeAudioDebugRecording']
+  const downloadCommand = audioDebugView.commands?.['GptVoice.downloadAudioDebugRecording']
+  const removeCommand = audioDebugView.commands?.['GptVoice.removeAudioDebugRecording']
 
   await instance.handleEvent?.({
     name: recording.uri,
@@ -285,9 +255,7 @@ test('shows an empty enabled view and formats byte-sized recordings', async () =
       storage: createStorage(),
     },
   })
-  expect(emptyInstance.render()).toContainEqual(
-    text('No voice audio recordings have been captured yet.'),
-  )
+  expect(emptyInstance.render()).toContainEqual(text('No voice audio recordings have been captured yet.'))
   emptyInstance.dispose?.()
 
   const smallInstance = await createAudioDebugViewInstance({
@@ -298,9 +266,7 @@ test('shows an empty enabled view and formats byte-sized recordings', async () =
       storage: createStorage(async () => [{ ...recording, size: 5 }]),
     },
   })
-  expect(smallInstance.render()).toContainEqual(
-    text('2026-04-24T23:14:56.000Z · 5 B'),
-  )
+  expect(smallInstance.render()).toContainEqual(text('2026-04-24T23:14:56.000Z · 5 B'))
   smallInstance.dispose?.()
 })
 
@@ -339,9 +305,7 @@ test('renders non-error cache failures', async () => {
 })
 
 test('renders actions and opens settings', async () => {
-  const executeCommand = jest.fn<(command: string) => Promise<unknown>>(
-    async () => undefined,
-  )
+  const executeCommand = jest.fn<(command: string) => Promise<unknown>>(async () => undefined)
   const instance = await createAudioDebugViewInstance({
     dependencies: createDependencies({ executeCommand }),
   })
@@ -372,18 +336,10 @@ test('executes audio debug view commands', async () => {
   const saveForTest = jest.fn(async () => undefined)
   const instance = { clearAll, openSettings, refresh, saveForTest } as never
 
-  await expect(
-    audioDebugView.commands['GptVoiceAudioDebug.clearAll'](instance),
-  ).resolves.toBe(instance)
-  await expect(
-    audioDebugView.commands['GptVoiceAudioDebug.openSettings'](instance),
-  ).resolves.toBe(instance)
-  await expect(
-    audioDebugView.commands['GptVoiceAudioDebug.refresh'](instance),
-  ).resolves.toBe(instance)
-  await expect(
-    audioDebugView.commands['GptVoiceAudioDebug.saveForTest'](instance),
-  ).resolves.toBe(instance)
+  await expect(audioDebugView.commands['GptVoiceAudioDebug.clearAll'](instance)).resolves.toBe(instance)
+  await expect(audioDebugView.commands['GptVoiceAudioDebug.openSettings'](instance)).resolves.toBe(instance)
+  await expect(audioDebugView.commands['GptVoiceAudioDebug.refresh'](instance)).resolves.toBe(instance)
+  await expect(audioDebugView.commands['GptVoiceAudioDebug.saveForTest'](instance)).resolves.toBe(instance)
 
   expect(clearAll).toHaveBeenCalledTimes(1)
   expect(openSettings).toHaveBeenCalledTimes(1)

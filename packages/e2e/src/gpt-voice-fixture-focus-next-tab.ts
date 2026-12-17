@@ -73,31 +73,16 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-focus-next-tab'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
   await Main.closeAllEditors()
   const tmpDir = await FileSystem.getTmpDir()
-  const files = [
-    `${tmpDir}/focus-next-1.txt`,
-    `${tmpDir}/focus-next-2.txt`,
-    `${tmpDir}/focus-next-3.txt`,
-  ]
-  await FileSystem.setFiles(
-    files.map((uri, index) => ({ content: `tab ${index + 1}`, uri })),
-  )
+  const files = [`${tmpDir}/focus-next-1.txt`, `${tmpDir}/focus-next-2.txt`, `${tmpDir}/focus-next-3.txt`]
+  await FileSystem.setFiles(files.map((uri, index) => ({ content: `tab ${index + 1}`, uri })))
   for (const file of files) {
     await Main.openUri(file)
   }
 
-  const initiallySelectedTab = Locator(
-    '.MainTabSelected[title$="focus-next-3.txt"]',
-  )
+  const initiallySelectedTab = Locator('.MainTabSelected[title$="focus-next-3.txt"]')
   await expect(initiallySelectedTab).toBeVisible()
   await Command.executeExtensionCommand('GptVoice.setIsTest')
   await SideBar.open('gpt-voice.views.default')

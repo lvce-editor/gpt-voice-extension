@@ -8,8 +8,6 @@ test('provides cached audio as a readonly file system', async () => {
 
   expect(provider.id).toBe('gpt-voice-audio')
   expect(provider.isReadonly?.()).toBe(true)
-  await expect(
-    provider.readFile('gpt-voice-audio:///recording.webm'),
-  ).resolves.toBe(audio)
+  await expect(provider.readFile('gpt-voice-audio:///recording.webm')).resolves.toBe(audio)
   expect(read).toHaveBeenCalledWith('gpt-voice-audio:///recording.webm')
 })

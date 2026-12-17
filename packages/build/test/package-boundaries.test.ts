@@ -16,9 +16,7 @@ const getPackageNames = (): ReadonlyMap<string, string> => {
     if (!fs.existsSync(packageJsonPath)) {
       continue
     }
-    const packageJson = JSON.parse(
-      fs.readFileSync(packageJsonPath, 'utf8'),
-    ) as Readonly<{ name?: unknown }>
+    const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as Readonly<{ name?: unknown }>
     if (typeof packageJson.name === 'string') {
       names.set(packageJson.name, entry.name)
     }
@@ -44,11 +42,7 @@ const getTypeScriptFiles = (directory: string): readonly string[] => {
   return files
 }
 
-const getTargetPackage = (
-  sourceFile: string,
-  specifier: string,
-  packageNames: ReadonlyMap<string, string>,
-): string | undefined => {
+const getTargetPackage = (sourceFile: string, specifier: string, packageNames: ReadonlyMap<string, string>): string | undefined => {
   const barePackage = packageNames.get(specifier)
   if (barePackage) {
     return barePackage
@@ -71,12 +65,7 @@ interface PackageImport {
 }
 
 const getPackageImports = (file: string): readonly PackageImport[] => {
-  const source = ts.createSourceFile(
-    file,
-    fs.readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  )
+  const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
   const imports: PackageImport[] = []
   for (const statement of source.statements) {
     if (ts.isImportDeclaration(statement)) {
@@ -103,23 +92,15 @@ test('workspace packages only share type contracts', () => {
     const packageDirectory = path.join(packagesRoot, sourcePackage)
     for (const file of getTypeScriptFiles(packageDirectory)) {
       for (const packageImport of getPackageImports(file)) {
-        const targetPackage = getTargetPackage(
-          file,
-          packageImport.specifier,
-          packageNames,
-        )
+        const targetPackage = getTargetPackage(file, packageImport.specifier, packageNames)
         if (!targetPackage || targetPackage === sourcePackage) {
           continue
         }
         const relativeFile = path.relative(packagesRoot, file)
         if (targetPackage !== 'shared') {
-          violations.push(
-            `${relativeFile} imports executable code from ${targetPackage}`,
-          )
+          violations.push(`${relativeFile} imports executable code from ${targetPackage}`)
         } else if (!packageImport.isTypeOnly) {
-          violations.push(
-            `${relativeFile} must use a type-only import from voice-shared`,
-          )
+          violations.push(`${relativeFile} must use a type-only import from voice-shared`)
         }
       }
     }

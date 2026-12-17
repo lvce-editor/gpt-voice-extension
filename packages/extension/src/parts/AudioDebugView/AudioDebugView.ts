@@ -10,18 +10,11 @@ import {
   type ViewEvent,
   type VirtualDomViewInstance,
 } from '@lvce-editor/api'
-import {
-  audioDebugPreference,
-  audioDebugScheme,
-  audioDebugViewId,
-} from '../AudioDebugConstants/AudioDebugConstants.ts'
+import { audioDebugPreference, audioDebugScheme, audioDebugViewId } from '../AudioDebugConstants/AudioDebugConstants.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import { downloadAudioDebugRecording } from '../DownloadAudioDebugRecording/DownloadAudioDebugRecording.ts'
 import { renderAudioDebugActionsDom } from '../RenderAudioDebugActionsDom/RenderAudioDebugActionsDom.ts'
-import {
-  renderAudioDebugView,
-  type AudioDebugViewState,
-} from '../RenderAudioDebugView/RenderAudioDebugView.ts'
+import { renderAudioDebugView, type AudioDebugViewState } from '../RenderAudioDebugView/RenderAudioDebugView.ts'
 import { isInTestMode } from '../TestMode/TestMode.ts'
 import { audioDebugStorage } from '../VoiceSessionWorker/VoiceSessionWorker.ts'
 
@@ -58,9 +51,7 @@ export interface ActiveAudioDebugViewInstance extends VirtualDomViewInstance {
 const activeInstances = new Set<ActiveAudioDebugViewInstance>()
 
 export const refreshActiveAudioDebugViewInstances = async (): Promise<void> => {
-  await Promise.all(
-    Array.from(activeInstances, (instance) => instance.refresh()),
-  )
+  await Promise.all(Array.from(activeInstances, (instance) => instance.refresh()))
 }
 
 export const createAudioDebugViewInstance = async ({
@@ -77,8 +68,7 @@ export const createAudioDebugViewInstance = async ({
   }
 
   const refresh = async (): Promise<void> => {
-    const enabled =
-      (await dependencies.getPreference(audioDebugPreference)) === true
+    const enabled = (await dependencies.getPreference(audioDebugPreference)) === true
     try {
       state = {
         enabled,
@@ -104,11 +94,7 @@ export const createAudioDebugViewInstance = async ({
       activeInstances.delete(instance)
     },
     async download(uri: string, name: string): Promise<void> {
-      await (dependencies.downloadRecording ?? downloadAudioDebugRecording)(
-        dependencies.storage,
-        uri,
-        name,
-      )
+      await (dependencies.downloadRecording ?? downloadAudioDebugRecording)(dependencies.storage, uri, name)
     },
     getComponentState(): AudioDebugViewState {
       return state
@@ -156,16 +142,8 @@ export const createAudioDebugViewInstance = async ({
       const { recordings } = state
       if (event.type === 'click' && event.name) {
         await instance.handleClick(event.name)
-      } else if (
-        event.type === 'contextmenu' &&
-        event.name &&
-        recordings.some((recording) => recording.uri === event.name)
-      ) {
-        await context?.showContextMenu(
-          event.name,
-          typeof event.x === 'number' ? event.x : 0,
-          typeof event.y === 'number' ? event.y : 0,
-        )
+      } else if (event.type === 'contextmenu' && event.name && recordings.some((recording) => recording.uri === event.name)) {
+        await context?.showContextMenu(event.name, typeof event.x === 'number' ? event.x : 0, typeof event.y === 'number' ? event.y : 0)
       }
     },
     async openSettings(): Promise<void> {
@@ -188,9 +166,7 @@ export const createAudioDebugViewInstance = async ({
       if (!isInTestMode()) {
         throw new Error('Audio debug test recordings require test mode')
       }
-      await dependencies.storage.save(
-        new Blob(['test audio'], { type: 'audio/webm' }),
-      )
+      await dependencies.storage.save(new Blob(['test audio'], { type: 'audio/webm' }))
       await refreshActiveAudioDebugViewInstances()
     },
     setComponentState(newState: AudioDebugViewState): void {
@@ -202,13 +178,8 @@ export const createAudioDebugViewInstance = async ({
   return instance
 }
 
-type AudioDebugView = Omit<
-  InstanceView<ActiveAudioDebugViewInstance, AudioDebugViewState>,
-  'commands'
-> & {
-  readonly commands: NonNullable<
-    InstanceView<ActiveAudioDebugViewInstance, AudioDebugViewState>['commands']
-  >
+type AudioDebugView = Omit<InstanceView<ActiveAudioDebugViewInstance, AudioDebugViewState>, 'commands'> & {
+  readonly commands: NonNullable<InstanceView<ActiveAudioDebugViewInstance, AudioDebugViewState>['commands']>
 }
 
 export const audioDebugView: AudioDebugView = {

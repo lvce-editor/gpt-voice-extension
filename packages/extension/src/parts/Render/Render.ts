@@ -1,8 +1,4 @@
-import {
-  text,
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { text, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { IState } from '../CreateInstance/CreateInstance.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
@@ -41,10 +37,7 @@ const apiKeyActionsNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-const renderApiKeyActions = (
-  voiceProvider: IState['voiceProvider'],
-  inProgress: boolean,
-): readonly VirtualDomNode[] => {
+const renderApiKeyActions = (voiceProvider: IState['voiceProvider'], inProgress: boolean): readonly VirtualDomNode[] => {
   if (voiceProvider !== 'byok') {
     return []
   }
@@ -62,15 +55,7 @@ const renderApiKeyActions = (
 }
 
 export const render = (state: IState): readonly VirtualDomNode[] => {
-  const {
-    allowanceExceeded,
-    fundedError,
-    fundedErrorDetails,
-    hasOpenAiApiKey,
-    inProgress,
-    offlineError,
-    voiceProvider,
-  } = state
+  const { allowanceExceeded, fundedError, fundedErrorDetails, hasOpenAiApiKey, inProgress, offlineError, voiceProvider } = state
   if (offlineError) {
     return renderOfflineError()
   }
@@ -78,10 +63,7 @@ export const render = (state: IState): readonly VirtualDomNode[] => {
     if (allowanceExceeded) {
       return renderAllowanceExceeded(fundedErrorDetails)
     }
-    return renderFundedError(
-      GptVoiceStrings.fundedVoiceUnavailable(),
-      fundedError,
-    )
+    return renderFundedError(GptVoiceStrings.fundedVoiceUnavailable(), fundedError)
   }
   if (voiceProvider === 'byok' && !hasOpenAiApiKey) {
     return renderWelcome(state)

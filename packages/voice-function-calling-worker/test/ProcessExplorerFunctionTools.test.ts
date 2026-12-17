@@ -48,23 +48,18 @@ test.each([
     },
     type: 'response.output_item.done',
   },
-] as const)(
-  'opens the process explorer for completed function call %#',
-  async (event: Readonly<Record<string, unknown>>) => {
-    const api = createApi()
-    const messages = await executeProcessExplorerFunctionToolCall(event, api)
+] as const)('opens the process explorer for completed function call %#', async (event: Readonly<Record<string, unknown>>) => {
+  const api = createApi()
+  const messages = await executeProcessExplorerFunctionToolCall(event, api)
 
-    expect(api.openProcessExplorer).toHaveBeenCalledWith()
-    expect(getToolOutput(messages || [])).toEqual({ opened: true })
-    expect(messages?.[1]).toBe(JSON.stringify({ type: 'response.create' }))
-  },
-)
+  expect(api.openProcessExplorer).toHaveBeenCalledWith()
+  expect(getToolOutput(messages || [])).toEqual({ opened: true })
+  expect(messages?.[1]).toBe(JSON.stringify({ type: 'response.create' }))
+})
 
 test('returns API failures to the model', async () => {
   const api = createApi()
-  api.openProcessExplorer.mockRejectedValue(
-    new Error('Process explorer unavailable'),
-  )
+  api.openProcessExplorer.mockRejectedValue(new Error('Process explorer unavailable'))
   const messages = await executeProcessExplorerFunctionToolCall(
     {
       arguments: '{}',
@@ -101,11 +96,6 @@ test.each([
     },
     type: 'response.output_item.done',
   },
-] as const)(
-  'ignores non-process-explorer function call %#',
-  async (event: Readonly<Record<string, unknown>> | null | undefined) => {
-    await expect(
-      executeProcessExplorerFunctionToolCall(event),
-    ).resolves.toBeUndefined()
-  },
-)
+] as const)('ignores non-process-explorer function call %#', async (event: Readonly<Record<string, unknown>> | null | undefined) => {
+  await expect(executeProcessExplorerFunctionToolCall(event)).resolves.toBeUndefined()
+})

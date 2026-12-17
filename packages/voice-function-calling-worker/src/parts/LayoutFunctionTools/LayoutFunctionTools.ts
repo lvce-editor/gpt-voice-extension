@@ -32,12 +32,7 @@ const defaultApi: LayoutApi = {
   toggleSideBarPosition: () => Rpc.invoke<void>('Layout.toggleSideBarPosition'),
 }
 
-const layoutToolNames = [
-  'close_sidebar',
-  'hide_secondary_sidebar',
-  'open_sidebar_view',
-  'toggle_sidebar_position',
-] as const
+const layoutToolNames = ['close_sidebar', 'hide_secondary_sidebar', 'open_sidebar_view', 'toggle_sidebar_position'] as const
 
 type LayoutToolName = (typeof layoutToolNames)[number]
 
@@ -95,23 +90,14 @@ export const layoutFunctionTools: readonly FunctionToolDefinition[] = [
   },
 ]
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
   let item: unknown
-  if (
-    'type' in parsed &&
-    parsed.type === 'response.function_call_arguments.done'
-  ) {
+  if ('type' in parsed && parsed.type === 'response.function_call_arguments.done') {
     item = parsed
-  } else if (
-    'type' in parsed &&
-    parsed.type === 'response.output_item.done' &&
-    'item' in parsed
-  ) {
+  } else if ('type' in parsed && parsed.type === 'response.output_item.done' && 'item' in parsed) {
     const { item: outputItem } = parsed
     item = outputItem
   } else {
@@ -167,19 +153,11 @@ const validateArguments = (name: LayoutToolName, value: string): void => {
     throw new TypeError('Function tool arguments must be a JSON object.')
   }
   if (name === 'open_sidebar_view') {
-    if (
-      !('view' in parsed) ||
-      typeof parsed.view !== 'string' ||
-      !Object.hasOwn(sideBarViews, parsed.view)
-    ) {
-      throw new TypeError(
-        `The open_sidebar_view tool requires a supported view: ${Object.keys(sideBarViews).join(', ')}.`,
-      )
+    if (!('view' in parsed) || typeof parsed.view !== 'string' || !Object.hasOwn(sideBarViews, parsed.view)) {
+      throw new TypeError(`The open_sidebar_view tool requires a supported view: ${Object.keys(sideBarViews).join(', ')}.`)
     }
     if (Object.keys(parsed).length !== 1) {
-      throw new TypeError(
-        'The open_sidebar_view tool only accepts the view argument.',
-      )
+      throw new TypeError('The open_sidebar_view tool only accepts the view argument.')
     }
     return
   }
@@ -227,8 +205,5 @@ export const executeLayoutFunctionToolCall = async (
       output = { toggled: true }
       break
   }
-  return [
-    createToolOutputMessage(functionCall.callId, output),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, output), JSON.stringify({ type: 'response.create' })]
 }

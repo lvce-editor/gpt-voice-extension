@@ -50,31 +50,20 @@ const getExecutablePath = (): string => {
   const { executablePath } = state
   if (executablePath) {
     if (existsSync(executablePath)) return executablePath
-    throw new Error(
-      'The bundled computer-use-linux executable is missing. Rebuild or reinstall the gpt-voice extension on Linux.',
-    )
+    throw new Error('The bundled computer-use-linux executable is missing. Rebuild or reinstall the gpt-voice extension on Linux.')
   }
-  const arch = ({ arm64: 'arm64', x64: 'x64' } as const)[
-    process.arch as 'x64' | 'arm64'
-  ]
+  const arch = ({ arm64: 'arm64', x64: 'x64' } as const)[process.arch as 'x64' | 'arm64']
   if (!arch) {
-    throw new Error(
-      `Computer use is unavailable on Linux ${process.arch}; supported architectures are x64 and arm64.`,
-    )
+    throw new Error(`Computer use is unavailable on Linux ${process.arch}; supported architectures are x64 and arm64.`)
   }
   const binaryName = `computer-use-linux-linux-${arch}`
   const moduleDir = path.dirname(fileURLToPath(import.meta.url))
-  const assetDirectories = [
-    path.join(moduleDir, 'computer-use-linux'),
-    path.join(moduleDir, '..', 'computer-use-linux'),
-  ]
+  const assetDirectories = [path.join(moduleDir, 'computer-use-linux'), path.join(moduleDir, '..', 'computer-use-linux')]
   for (const assetDirectory of assetDirectories) {
     const binaryPath = path.join(assetDirectory, binaryName)
     if (existsSync(binaryPath)) return binaryPath
   }
-  throw new Error(
-    'The bundled computer-use-linux executable is missing. Rebuild or reinstall the gpt-voice extension on Linux.',
-  )
+  throw new Error('The bundled computer-use-linux executable is missing. Rebuild or reinstall the gpt-voice extension on Linux.')
 }
 
 // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- the pending map is cleared as part of rejecting all requests.
@@ -94,12 +83,7 @@ const handleLine = (client: Readonly<McpClient>, line: string): void => {
   } catch {
     return
   }
-  if (
-    !message ||
-    typeof message !== 'object' ||
-    !('id' in message) ||
-    typeof message.id !== 'number'
-  ) {
+  if (!message || typeof message !== 'object' || !('id' in message) || typeof message.id !== 'number') {
     return
   }
   const pending = client.pending.get(message.id)
@@ -108,19 +92,9 @@ const handleLine = (client: Readonly<McpClient>, line: string): void => {
   }
   clearTimeout(pending.timer)
   client.pending.delete(message.id)
-  if (
-    'error' in message &&
-    message.error &&
-    typeof message.error === 'object'
-  ) {
+  if ('error' in message && message.error && typeof message.error === 'object') {
     const error = message.error as { message?: unknown }
-    pending.reject(
-      new Error(
-        typeof error.message === 'string'
-          ? error.message
-          : 'Computer-use server request failed.',
-      ),
-    )
+    pending.reject(new Error(typeof error.message === 'string' ? error.message : 'Computer-use server request failed.'))
     return
   }
   pending.resolve('result' in message ? message.result : undefined)
@@ -138,15 +112,12 @@ const request = (
       reject(new Error(`Computer-use server timed out during ${method}.`))
     }, requestTimeout)
     client.pending.set(id, { reject, resolve, timer })
-    client.child.stdin.write(
-      `${JSON.stringify({ id, jsonrpc: '2.0', method, params })}\n`,
-      (error) => {
-        if (!error) return
-        clearTimeout(timer)
-        client.pending.delete(id)
-        reject(error)
-      },
-    )
+    client.child.stdin.write(`${JSON.stringify({ id, jsonrpc: '2.0', method, params })}\n`, (error) => {
+      if (!error) return
+      clearTimeout(timer)
+      client.pending.delete(id)
+      reject(error)
+    })
   })
 }
 
@@ -155,10 +126,7 @@ const createClient = async (): Promise<McpClient> => {
     throw new Error('Computer use is supported only on Linux.')
   }
   const executable = getExecutablePath()
-  const cosmicHelper = path.join(
-    path.dirname(executable),
-    'computer-use-linux-cosmic',
-  )
+  const cosmicHelper = path.join(path.dirname(executable), 'computer-use-linux-cosmic')
   const child = spawn(executable, ['mcp'], {
     env: { ...process.env, COMPUTER_USE_LINUX_COSMIC_HELPER: cosmicHelper },
     stdio: 'pipe',
@@ -184,10 +152,7 @@ const createClient = async (): Promise<McpClient> => {
   child.stdout.on('data', (chunk: string) => {
     client.io.buffer += chunk
     if (Buffer.byteLength(client.io.buffer) > maxResponseBytes) {
-      rejectPending(
-        client,
-        new Error('Computer-use server response exceeded the 4 MiB limit.'),
-      )
+      rejectPending(client, new Error('Computer-use server response exceeded the 4 MiB limit.'))
       child.kill()
       return
     }
@@ -198,19 +163,9 @@ const createClient = async (): Promise<McpClient> => {
       newline = client.io.buffer.indexOf('\n')
     }
   })
-  child.on('error', (error) =>
-    rejectPending(
-      client,
-      new Error(`Could not start bundled computer-use-linux: ${error.message}`),
-    ),
-  )
+  child.on('error', (error) => rejectPending(client, new Error(`Could not start bundled computer-use-linux: ${error.message}`)))
   child.on('exit', (code, signal) => {
-    rejectPending(
-      client,
-      new Error(
-        `Computer-use server stopped (${signal ?? code ?? 'unknown'}).`,
-      ),
-    )
+    rejectPending(client, new Error(`Computer-use server stopped (${signal ?? code ?? 'unknown'}).`))
     const { runningClient } = state
     if (runningClient !== client) return
     state.runningClient = undefined
@@ -225,16 +180,11 @@ const createClient = async (): Promise<McpClient> => {
       clientInfo: { name: 'gpt-voice', version: '0.0.0' },
       protocolVersion: '2024-11-05',
     })
-    child.stdin.write(
-      `${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} })}\n`,
-    )
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} })}\n`)
     const result = (await request(client, 'tools/list')) as {
       tools?: readonly McpTool[]
     }
-    if (!result || !Array.isArray(result.tools))
-      throw new Error(
-        'Computer-use server returned an invalid tools/list response.',
-      )
+    if (!result || !Array.isArray(result.tools)) throw new Error('Computer-use server returned an invalid tools/list response.')
     return { ...client, tools: result.tools }
   } catch (error) {
     child.kill()
@@ -268,23 +218,14 @@ export const getTools = async (): Promise<readonly McpTool[]> => {
   return client.tools
 }
 
-export const callTool = async (
-  name: string,
-  argumentsValue: unknown,
-): Promise<Readonly<{ content: readonly McpContent[] }>> => {
+export const callTool = async (name: string, argumentsValue: unknown): Promise<Readonly<{ content: readonly McpContent[] }>> => {
   const client = await getClient()
-  if (client.tools.every((tool) => tool.name !== name))
-    throw new Error(`Unknown computer-use tool: ${name}`)
+  if (client.tools.every((tool) => tool.name !== name)) throw new Error(`Unknown computer-use tool: ${name}`)
   const result = await request(client, 'tools/call', {
     arguments: argumentsValue,
     name,
   })
-  if (
-    !result ||
-    typeof result !== 'object' ||
-    !('content' in result) ||
-    !Array.isArray(result.content)
-  ) {
+  if (!result || typeof result !== 'object' || !('content' in result) || !Array.isArray(result.content)) {
     throw new Error('Computer-use server returned an invalid tool result.')
   }
   return result as { content: readonly McpContent[] }

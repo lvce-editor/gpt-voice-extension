@@ -82,9 +82,7 @@ test('normalizeRecording - rejects failed and unusable recordings', () => {
       trace: [],
     }),
   ).toThrow('timeout')
-  expect(() => normalizeRecording({ source: {}, trace: [] })).toThrow(
-    'usable voice turn',
-  )
+  expect(() => normalizeRecording({ source: {}, trace: [] })).toThrow('usable voice turn')
 })
 
 test('normalizeRecording - supports output item function call events', () => {

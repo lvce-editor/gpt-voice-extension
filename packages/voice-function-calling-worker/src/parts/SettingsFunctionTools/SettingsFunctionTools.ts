@@ -14,14 +14,12 @@ interface SettingsApi {
 
 const defaultApi: SettingsApi = {
   openSettings: () => Rpc.invoke<void>('Settings.openSettings'),
-  setSettingsSearchValue: (value) =>
-    Rpc.invoke<void>('Settings.setSearchValue', value),
+  setSettingsSearchValue: (value) => Rpc.invoke<void>('Settings.setSearchValue', value),
 }
 
 export const settingsFunctionTools: readonly FunctionToolDefinition[] = [
   {
-    description:
-      'Open the LVCE Editor settings UI when the user asks to open or show settings.',
+    description: 'Open the LVCE Editor settings UI when the user asks to open or show settings.',
     name: 'open_settings',
     parameters: {
       additionalProperties: false,
@@ -31,8 +29,7 @@ export const settingsFunctionTools: readonly FunctionToolDefinition[] = [
     type: 'function',
   },
   {
-    description:
-      'Set the search input in the open LVCE Editor settings UI so the user does not need to type the query.',
+    description: 'Set the search input in the open LVCE Editor settings UI so the user does not need to type the query.',
     name: 'set_settings_search_value',
     parameters: {
       additionalProperties: false,
@@ -49,23 +46,14 @@ export const settingsFunctionTools: readonly FunctionToolDefinition[] = [
   },
 ]
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
   let item: unknown
-  if (
-    'type' in parsed &&
-    parsed.type === 'response.function_call_arguments.done'
-  ) {
+  if ('type' in parsed && parsed.type === 'response.function_call_arguments.done') {
     item = parsed
-  } else if (
-    'type' in parsed &&
-    parsed.type === 'response.output_item.done' &&
-    'item' in parsed
-  ) {
+  } else if ('type' in parsed && parsed.type === 'response.output_item.done' && 'item' in parsed) {
     const { item: outputItem } = parsed
     item = outputItem
   } else {
@@ -105,9 +93,7 @@ const parseArguments = (value: string): Readonly<Record<string, unknown>> => {
   return parsed as Readonly<Record<string, unknown>>
 }
 
-const validateOpenSettingsArguments = (
-  parsed: Readonly<Record<string, unknown>>,
-): void => {
+const validateOpenSettingsArguments = (parsed: Readonly<Record<string, unknown>>): void => {
   if (Object.keys(parsed).length > 0) {
     throw new TypeError('The open_settings tool does not accept arguments.')
   }
@@ -115,9 +101,7 @@ const validateOpenSettingsArguments = (
 
 const getSearchValue = (parsed: Readonly<Record<string, unknown>>): string => {
   if (Object.keys(parsed).length !== 1 || typeof parsed.value !== 'string') {
-    throw new TypeError(
-      'The set_settings_search_value tool requires only a string value.',
-    )
+    throw new TypeError('The set_settings_search_value tool requires only a string value.')
   }
   return parsed.value
 }
@@ -152,8 +136,5 @@ export const executeSettingsFunctionToolCall = async (
     await api.setSettingsSearchValue(value)
     output = { updated: true, value }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, output),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, output), JSON.stringify({ type: 'response.create' })]
 }

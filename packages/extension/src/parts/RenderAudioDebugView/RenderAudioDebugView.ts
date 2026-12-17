@@ -1,9 +1,5 @@
 import type { AudioDebugRecording } from 'voice-shared'
-import {
-  text,
-  VirtualDomElements,
-  type VirtualDomNode,
-} from '@lvce-editor/virtual-dom-worker'
+import { text, VirtualDomElements, type VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
 
@@ -56,9 +52,7 @@ const formatSize = (size: number): string => {
   return `${(size / 1024).toFixed(1)} KB`
 }
 
-const renderRecording = (
-  recording: AudioDebugRecording,
-): readonly VirtualDomNode[] => {
+const renderRecording = (recording: AudioDebugRecording): readonly VirtualDomNode[] => {
   return [
     listItemNode,
     {
@@ -73,21 +67,15 @@ const renderRecording = (
     recordingNameNode,
     text(GptVoiceStrings.voiceMessage(recording.sequence)),
     recordingDetailsNode,
-    text(
-      `${new Date(recording.createdAt).toISOString()} · ${formatSize(recording.size)}`,
-    ),
+    text(`${new Date(recording.createdAt).toISOString()} · ${formatSize(recording.size)}`),
   ]
 }
 
-export const renderAudioDebugView = (
-  state: Readonly<AudioDebugViewState>,
-): readonly VirtualDomNode[] => {
+export const renderAudioDebugView = (state: Readonly<AudioDebugViewState>): readonly VirtualDomNode[] => {
   const { enabled, error, recordings } = state
   let content: readonly VirtualDomNode[]
   if (!enabled) {
-    content = renderMessage(
-      'Enable “Gpt Voice: Audio Debug” in settings, then start a new voice session to capture recordings.',
-    )
+    content = renderMessage('Enable “Gpt Voice: Audio Debug” in settings, then start a new voice session to capture recordings.')
   } else if (error) {
     content = renderMessage(error)
   } else if (recordings.length === 0) {
