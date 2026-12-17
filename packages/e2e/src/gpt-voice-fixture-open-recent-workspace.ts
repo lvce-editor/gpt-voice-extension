@@ -117,15 +117,17 @@ const waitForWorkspaceUri = async (getWorkspaceUri: () => Promise<unknown>, expe
 
 export const name = 'gpt-voice-fixture-open-recent-workspace'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, RecentlyOpened, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const currentWorkspaceUri = `${tmpDir}/current-workspace`
   const aboutViewUri = `${tmpDir}/about-view`
   await FileSystem.mkdir(currentWorkspaceUri)
   await FileSystem.mkdir(aboutViewUri)
   await Workspace.setUri(currentWorkspaceUri)
-  await RecentlyOpened.clear()
-  await RecentlyOpened.add(aboutViewUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('RecentlyOpened.clearRecentlyOpened')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('RecentlyOpened.addToRecentlyOpened', aboutViewUri)
 
   const fixture = createFixture(aboutViewUri)
   await Command.executeExtensionCommand('GptVoice.setIsTest')

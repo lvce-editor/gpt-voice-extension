@@ -72,17 +72,19 @@ const createFixture = (callId: string) =>
 
 export const name = 'gpt-voice-fixture-open-sidebar-view'
 
-export const test: Test = async ({ Command, expect, Layout, Locator, Settings }) => {
+export const test: Test = async ({ Command, expect, Locator, Settings }) => {
   await Settings.update({ 'workbench.sideBarLocation': 'left' })
   await Command.executeExtensionCommand('GptVoice.setIsTest')
   await Command.execute('Layout.showSecondaryPreview', 'gpt-voice.views.default')
   const voice = Locator('.GptVoice')
   await expect(voice).toBeVisible()
 
-  await Layout.hideSideBar()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.hideSideBar')
   await Command.executeExtensionCommand('GptVoice.replayFixture', createFixture('call_1'))
 
-  if ((await Layout.getSideBarVisible()) !== true) {
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  if ((await Command.execute('Layout.getSideBarVisible')) !== true) {
     throw new Error('Expected the primary sidebar to be visible.')
   }
   if ((await Command.execute('Layout.getActiveSideBarView')) !== 'Explorer') {
@@ -91,7 +93,8 @@ export const test: Test = async ({ Command, expect, Layout, Locator, Settings })
   await expect(voice).toContainText('Ran open_sidebar_view')
 
   await Command.executeExtensionCommand('GptVoice.replayFixture', createFixture('call_2'))
-  if ((await Layout.getSideBarVisible()) !== true) {
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  if ((await Command.execute('Layout.getSideBarVisible')) !== true) {
     throw new Error('Expected the primary sidebar to remain visible.')
   }
   if ((await Command.execute('Layout.getActiveSideBarView')) !== 'Explorer') {

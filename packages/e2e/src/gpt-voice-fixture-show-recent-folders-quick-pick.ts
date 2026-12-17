@@ -81,16 +81,19 @@ const waitForWorkspaceUri = async (getWorkspaceUri: () => Promise<unknown>, expe
 
 export const name = 'gpt-voice-fixture-show-recent-folders-quick-pick'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, QuickPick, RecentlyOpened, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, QuickPick, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const currentWorkspaceUri = `${tmpDir}/current-workspace`
   const recentWorkspaceUri = `${tmpDir}/about-view`
   await FileSystem.mkdir(currentWorkspaceUri)
   await FileSystem.mkdir(recentWorkspaceUri)
   await Workspace.setUri(currentWorkspaceUri)
-  await RecentlyOpened.clear()
-  await RecentlyOpened.add(recentWorkspaceUri)
-  const recentlyOpened = await RecentlyOpened.get()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('RecentlyOpened.clearRecentlyOpened')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('RecentlyOpened.addToRecentlyOpened', recentWorkspaceUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const recentlyOpened = await Command.execute('RecentlyOpened.getRecentlyOpened')
   if (!Array.isArray(recentlyOpened) || !recentlyOpened.includes(recentWorkspaceUri)) {
     throw new Error(`Expected recent folder ${recentWorkspaceUri}, received ${JSON.stringify(recentlyOpened)}`)
   }
@@ -115,7 +118,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, QuickPi
     throw new Error(`Expected workspace ${currentWorkspaceUri}, received ${currentUri}`)
   }
 
-  await QuickPick.setValue(recentWorkspaceUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('QuickPick.setValue', recentWorkspaceUri)
   await expect(recentFolder).toContainText('about-view')
   await QuickPick.selectItem(recentWorkspaceUri)
   await waitForWorkspaceUri(() => Command.execute('Workspace.getUri'), recentWorkspaceUri)
