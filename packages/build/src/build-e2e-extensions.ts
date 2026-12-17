@@ -2,14 +2,7 @@ import { build } from 'esbuild'
 import path from 'node:path'
 import { root } from './root.ts'
 
-const formatter = path.join(
-  root,
-  'packages',
-  'e2e',
-  'fixtures',
-  'format-document',
-  'formatter',
-)
+const formatter = path.join(root, 'packages', 'e2e', 'fixtures', 'format-document', 'formatter')
 
 await build({
   bundle: true,

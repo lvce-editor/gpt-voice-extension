@@ -28,18 +28,12 @@ import {
 } from '@lvce-editor/api'
 import * as ComputerUseNode from '../ComputerUseNode/ComputerUseNode.ts'
 import * as TerminalNode from '../TerminalNode/TerminalNode.ts'
-import {
-  readOpenTextDocument,
-  writeOpenTextDocument,
-} from '../WorkspaceTextEditor/WorkspaceTextEditor.ts'
+import { readOpenTextDocument, writeOpenTextDocument } from '../WorkspaceTextEditor/WorkspaceTextEditor.ts'
 
 export type { FunctionToolDefinition } from 'voice-shared'
 
 interface Rpc {
-  readonly invoke: (
-    method: string,
-    ...params: readonly unknown[]
-  ) => Promise<unknown>
+  readonly invoke: (method: string, ...params: readonly unknown[]) => Promise<unknown>
 }
 
 interface WebWorkerRpcOptions {
@@ -175,57 +169,30 @@ const getRpc = (): Promise<Rpc> => {
   return newRpcPromise
 }
 
-export const getRegisteredTools = async (): Promise<
-  readonly FunctionToolDefinition[]
-> => {
+export const getRegisteredTools = async (): Promise<readonly FunctionToolDefinition[]> => {
   const rpc = await getRpc()
   const terminalEnabled = await TerminalNode.isEnabled()
-  return rpc.invoke(
-    'VoiceFunctionCalling.getRegisteredTools',
-    terminalEnabled,
-  ) as Promise<readonly FunctionToolDefinition[]>
+  return rpc.invoke('VoiceFunctionCalling.getRegisteredTools', terminalEnabled) as Promise<readonly FunctionToolDefinition[]>
 }
 
-export const getRealtimeTools = async (): Promise<
-  readonly FunctionToolDefinition[]
-> => {
+export const getRealtimeTools = async (): Promise<readonly FunctionToolDefinition[]> => {
   const rpc = await getRpc()
-  return rpc.invoke('VoiceFunctionCalling.getRealtimeTools') as Promise<
-    readonly FunctionToolDefinition[]
-  >
+  return rpc.invoke('VoiceFunctionCalling.getRealtimeTools') as Promise<readonly FunctionToolDefinition[]>
 }
 
-export const getWorkTools = async (): Promise<
-  readonly FunctionToolDefinition[]
-> => {
+export const getWorkTools = async (): Promise<readonly FunctionToolDefinition[]> => {
   const rpc = await getRpc()
   const terminalEnabled = await TerminalNode.isEnabled()
   const computerUseTools = await ComputerUseNode.getTools()
-  return rpc.invoke(
-    'VoiceFunctionCalling.getWorkTools',
-    terminalEnabled,
-    computerUseTools,
-  ) as Promise<readonly FunctionToolDefinition[]>
+  return rpc.invoke('VoiceFunctionCalling.getWorkTools', terminalEnabled, computerUseTools) as Promise<readonly FunctionToolDefinition[]>
 }
 
-export const executeFunctionTool = async (
-  name: string,
-  argumentsValue: string,
-): Promise<string> => {
+export const executeFunctionTool = async (name: string, argumentsValue: string): Promise<string> => {
   const rpc = await getRpc()
-  return rpc.invoke(
-    'VoiceFunctionCalling.executeFunctionTool',
-    name,
-    argumentsValue,
-  ) as Promise<string>
+  return rpc.invoke('VoiceFunctionCalling.executeFunctionTool', name, argumentsValue) as Promise<string>
 }
 
-export const executeFunctionToolCall = async (
-  functionCallEvent: unknown,
-): Promise<readonly string[]> => {
+export const executeFunctionToolCall = async (functionCallEvent: unknown): Promise<readonly string[]> => {
   const rpc = await getRpc()
-  return rpc.invoke(
-    'VoiceFunctionCalling.executeFunctionToolCall',
-    functionCallEvent,
-  ) as Promise<readonly string[]>
+  return rpc.invoke('VoiceFunctionCalling.executeFunctionToolCall', functionCallEvent) as Promise<readonly string[]>
 }

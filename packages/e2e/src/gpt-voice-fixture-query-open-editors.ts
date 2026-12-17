@@ -52,8 +52,7 @@ const fixture = {
       event: {
         item: {
           call_id: 'call_1',
-          output:
-            '{"count":1,"tabs":[{"title":"settings","uri":"settings:///"}]}',
+          output: '{"count":1,"tabs":[{"title":"settings","uri":"settings:///"}]}',
           type: 'function_call_output',
         },
         type: 'conversation.item.create',
@@ -80,13 +79,7 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-query-open-editors'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  Main,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, Main, SideBar }) => {
   await Main.closeAllEditors()
   await Command.execute('Preferences.openSettingsUi')
 

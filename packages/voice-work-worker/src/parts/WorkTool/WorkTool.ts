@@ -8,8 +8,7 @@ export const doWorkTool: FunctionToolDefinition = {
     additionalProperties: false,
     properties: {
       task: {
-        description:
-          'The complete work request, preserving filenames, constraints, and requested validation.',
+        description: 'The complete work request, preserving filenames, constraints, and requested validation.',
         type: 'string',
       },
     },

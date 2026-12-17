@@ -25,8 +25,7 @@ test('returns registered function tool definitions', () => {
       type: 'function',
     },
     {
-      description:
-        'Stop the voice conversation immediately when the user asks you to stop talking or end the conversation.',
+      description: 'Stop the voice conversation immediately when the user asks you to stop talking or end the conversation.',
       name: 'stop_talking',
       parameters: {
         additionalProperties: false,
@@ -85,34 +84,20 @@ test('returns registered function tool definitions', () => {
 })
 
 test('separates conversational tools from delegated work tools', () => {
-  expect(getRealtimeTools().map((tool) => tool.name)).toEqual([
-    'getweather',
-    'stop_talking',
-    'wait_for_user',
-  ])
-  expect(
-    getWorkTools().some((tool) => tool.name === 'write_workspace_file'),
-  ).toBe(true)
-  expect(getWorkTools().some((tool) => tool.name === 'stop_talking')).toBe(
-    false,
-  )
+  expect(getRealtimeTools().map((tool) => tool.name)).toEqual(['getweather', 'stop_talking', 'wait_for_user'])
+  expect(getWorkTools().some((tool) => tool.name === 'write_workspace_file')).toBe(true)
+  expect(getWorkTools().some((tool) => tool.name === 'stop_talking')).toBe(false)
 })
 
 test('includes the terminal tool only when enabled', () => {
-  expect(
-    getRegisteredTools().some((tool) => tool.name === 'execute_bash'),
-  ).toBe(false)
-  expect(
-    getRegisteredTools(true).find((tool) => tool.name === 'execute_bash'),
-  ).toEqual(
+  expect(getRegisteredTools().some((tool) => tool.name === 'execute_bash')).toBe(false)
+  expect(getRegisteredTools(true).find((tool) => tool.name === 'execute_bash')).toEqual(
     expect.objectContaining({
       name: 'execute_bash',
       type: 'function',
     }),
   )
-  expect(
-    getRegisteredTools(true).find((tool) => tool.name === 'run_in_terminal'),
-  ).toEqual(
+  expect(getRegisteredTools(true).find((tool) => tool.name === 'run_in_terminal')).toEqual(
     expect.objectContaining({
       name: 'run_in_terminal',
       type: 'function',
@@ -133,9 +118,7 @@ test('includes supplied computer-use tools in delegated work tools', () => {
     },
   ]
 
-  expect(
-    getWorkTools().some((tool) => tool.name === 'computer_use_list_windows'),
-  ).toBe(false)
+  expect(getWorkTools().some((tool) => tool.name === 'computer_use_list_windows')).toBe(false)
   expect(getWorkTools(false, computerUseTools)).toContainEqual({
     description: 'Use the Linux desktop tool list_windows.',
     name: 'computer_use_list_windows',
@@ -145,9 +128,7 @@ test('includes supplied computer-use tools in delegated work tools', () => {
 })
 
 test('executes a registered function tool call', () => {
-  expect(
-    executeRegisteredFunctionTool('getweather', '{"location":"London"}'),
-  ).toEqual({
+  expect(executeRegisteredFunctionTool('getweather', '{"location":"London"}')).toEqual({
     conditions: 'Rain',
     humidity: 84,
     location: 'london',
@@ -169,20 +150,13 @@ test('executes the wait for user function tool', () => {
 })
 
 test('rejects unknown function tools', () => {
-  expect(() => executeRegisteredFunctionTool('unknown', '{}')).toThrow(
-    'Unknown function tool: unknown',
-  )
+  expect(() => executeRegisteredFunctionTool('unknown', '{}')).toThrow('Unknown function tool: unknown')
 })
 
-test.each(['[]', 'null', '"value"'])(
-  'rejects non-object arguments: %s',
-  (value) => {
-    expect(() => executeRegisteredFunctionTool('getweather', value)).toThrow(
-      'Function tool arguments must be a JSON object',
-    )
-  },
-)
+test.each(['[]', 'null', '"value"'])('rejects non-object arguments: %s', (value) => {
+  expect(() => executeRegisteredFunctionTool('getweather', value)).toThrow('Function tool arguments must be a JSON object')
+})
 
 test('rejects malformed JSON arguments', () => {
-  expect(() => executeRegisteredFunctionTool('getweather', '{')).toThrow()
+  expect(() => executeRegisteredFunctionTool('getweather', '{')).toThrow("Expected property name or '}' in JSON at position 1")
 })

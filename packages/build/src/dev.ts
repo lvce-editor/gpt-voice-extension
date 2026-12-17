@@ -40,18 +40,7 @@ await Promise.all([browserContext.watch(), nodeContext.watch()])
 
 const server = spawn(
   process.execPath,
-  [
-    path.join(
-      root,
-      'node_modules',
-      '@lvce-editor',
-      'server',
-      'bin',
-      'server.js',
-    ),
-    '--only-extension=packages/extension',
-    '--test-path=packages/e2e',
-  ],
+  [path.join(root, 'node_modules', '@lvce-editor', 'server', 'bin', 'server.js'), '--only-extension=packages/extension', '--test-path=packages/e2e'],
   {
     cwd: root,
     env: {

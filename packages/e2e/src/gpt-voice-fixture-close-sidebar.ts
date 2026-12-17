@@ -73,25 +73,18 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-close-sidebar'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  Settings,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, Settings, SideBar }) => {
   await Settings.update({ 'workbench.sideBarLocation': 'right' })
   await Command.executeExtensionCommand('GptVoice.setIsTest')
   await SideBar.open('gpt-voice.views.default')
 
-  const rightSideBar = Locator(
-    '.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar',
-  )
+  const rightSideBar = Locator('.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar')
   await expect(rightSideBar).toBeVisible()
 
   await Command.executeExtensionCommand('GptVoice.replayFixture', fixture)
 
   await expect(rightSideBar).toBeHidden()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showSideBar')
   await SideBar.open('gpt-voice.views.default')
 

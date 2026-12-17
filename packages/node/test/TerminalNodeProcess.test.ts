@@ -1,9 +1,6 @@
 import type { Rpc } from '@lvce-editor/rpc'
 import type { Duplex } from 'node:stream'
-import {
-  NodeForkedProcessRpcParent,
-  WebSocketRpcParent,
-} from '@lvce-editor/rpc'
+import { NodeForkedProcessRpcParent, WebSocketRpcParent } from '@lvce-editor/rpc'
 import { equal, ok } from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -12,14 +9,7 @@ import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 
 test('starts the packaged terminal process and invokes a command', async () => {
-  const entryPoint = join(
-    import.meta.dirname,
-    '..',
-    '..',
-    'extension',
-    'dist',
-    'terminalNodeMain.js',
-  )
+  const entryPoint = join(import.meta.dirname, '..', '..', 'extension', 'dist', 'terminalNodeMain.js')
   const server = createServer()
   const sockets = new Set<Duplex>()
   let controlRpc: Rpc | undefined
@@ -46,11 +36,7 @@ test('starts the packaged terminal process and invokes a command', async () => {
         }
         const attach = async (): Promise<void> => {
           try {
-            await childRpc.invokeAndTransfer(
-              'NodeRpcProcess.handleWebSocket',
-              socket,
-              serializableRequest,
-            )
+            await childRpc.invokeAndTransfer('NodeRpcProcess.handleWebSocket', socket, serializableRequest)
             resolve()
           } catch (error) {
             reject(error)
@@ -69,11 +55,10 @@ test('starts the packaged terminal process and invokes a command', async () => {
     rpc = await WebSocketRpcParent.create({ commandMap: {}, webSocket })
     await attached
 
-    const result = (await rpc.invoke(
-      'Terminal.executeBash',
-      'printf gpt-voice-process-ok',
-      pathToFileURL(tmpdir()).toString(),
-    )) as { readonly exitCode: number; readonly stdout: string }
+    const result = (await rpc.invoke('Terminal.executeBash', 'printf gpt-voice-process-ok', pathToFileURL(tmpdir()).toString())) as {
+      readonly exitCode: number
+      readonly stdout: string
+    }
 
     equal(result.stdout, 'gpt-voice-process-ok')
     equal(result.exitCode, 0)

@@ -1,9 +1,5 @@
 import { expect, test } from '@jest/globals'
-import {
-  getToolCallOutput,
-  isToolCallErrorOutput,
-  parseToolCall,
-} from '../src/parts/ToolCall/ToolCall.ts'
+import { getToolCallOutput, isToolCallErrorOutput, parseToolCall } from '../src/parts/ToolCall/ToolCall.ts'
 
 const toolCall = {
   arguments: '{"path":"src"}',
@@ -54,9 +50,7 @@ test('parseToolCall - ignores unrelated and incomplete values', () => {
   }
 
   expect(parseToolCall({ type: 'response.output_item.done' })).toBeUndefined()
-  expect(
-    parseToolCall({ item: 'item', type: 'response.output_item.done' }),
-  ).toBeUndefined()
+  expect(parseToolCall({ item: 'item', type: 'response.output_item.done' })).toBeUndefined()
   expect(
     parseToolCall({
       item: { ...toolCall, type: 'message' },
@@ -86,9 +80,7 @@ test('getToolCallOutput - returns matching output', () => {
     },
     type: 'conversation.item.create',
   })
-  expect(getToolCallOutput(['not-json', message], 'call-1')).toBe(
-    '{"files":["a.ts"]}',
-  )
+  expect(getToolCallOutput(['not-json', message], 'call-1')).toBe('{"files":["a.ts"]}')
 })
 
 test('getToolCallOutput - ignores unrelated messages and uses a fallback', () => {
@@ -123,9 +115,6 @@ test.each([
   ['{"opened":true}', false],
   ['{"error":1}', false],
   ['plain text', false],
-])(
-  'isToolCallErrorOutput - detects tool error output %#',
-  (value, expected) => {
-    expect(isToolCallErrorOutput(value)).toBe(expected)
-  },
-)
+])('isToolCallErrorOutput - detects tool error output %#', (value, expected) => {
+  expect(isToolCallErrorOutput(value)).toBe(expected)
+})

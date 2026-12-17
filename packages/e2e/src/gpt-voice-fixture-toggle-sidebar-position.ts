@@ -73,20 +73,12 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-toggle-sidebar-position'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  Settings,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, Settings, SideBar }) => {
   await Settings.update({ 'workbench.sideBarLocation': 'right' })
   await Command.executeExtensionCommand('GptVoice.setIsTest')
   await SideBar.open('gpt-voice.views.default')
 
-  const rightSideBar = Locator(
-    '.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar',
-  )
+  const rightSideBar = Locator('.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar')
   await expect(rightSideBar).toBeVisible()
 
   await Command.executeExtensionCommand('GptVoice.replayFixture', fixture)

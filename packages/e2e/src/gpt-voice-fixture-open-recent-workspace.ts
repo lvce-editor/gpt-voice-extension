@@ -104,10 +104,7 @@ const createFixture = (aboutViewUri: string) =>
     ],
   }) as const
 
-const waitForWorkspaceUri = async (
-  getWorkspaceUri: () => Promise<unknown>,
-  expectedUri: string,
-): Promise<void> => {
+const waitForWorkspaceUri = async (getWorkspaceUri: () => Promise<unknown>, expectedUri: string): Promise<void> => {
   let actualUri: unknown
   for (let attempt = 0; attempt < 10_000; attempt++) {
     actualUri = await getWorkspaceUri()
@@ -115,28 +112,21 @@ const waitForWorkspaceUri = async (
       return
     }
   }
-  throw new Error(
-    `Expected workspace ${expectedUri}, received ${String(actualUri)}`,
-  )
+  throw new Error(`Expected workspace ${expectedUri}, received ${String(actualUri)}`)
 }
 
 export const name = 'gpt-voice-fixture-open-recent-workspace'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const currentWorkspaceUri = `${tmpDir}/current-workspace`
   const aboutViewUri = `${tmpDir}/about-view`
   await FileSystem.mkdir(currentWorkspaceUri)
   await FileSystem.mkdir(aboutViewUri)
   await Workspace.setUri(currentWorkspaceUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('RecentlyOpened.clearRecentlyOpened')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('RecentlyOpened.addToRecentlyOpened', aboutViewUri)
 
   const fixture = createFixture(aboutViewUri)
@@ -149,10 +139,7 @@ export const test: Test = async ({
   const assistantTranscript = Locator('.GptVoiceTranscriptItemAi')
   await expect(voice).toContainText('Ran get_recently_opened_folders')
   await expect(voice).toContainText('Ran open_workspace_folder')
-  await waitForWorkspaceUri(
-    () => Command.execute('Workspace.getUri'),
-    aboutViewUri,
-  )
+  await waitForWorkspaceUri(() => Command.execute('Workspace.getUri'), aboutViewUri)
   await expect(userTranscript).toHaveText(fixture.expect.userText)
   await expect(assistantTranscript).toHaveText(fixture.expect.assistantText)
 }

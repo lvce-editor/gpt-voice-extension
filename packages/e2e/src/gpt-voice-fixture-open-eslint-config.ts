@@ -98,8 +98,7 @@ const fixture = {
       event: {
         item: {
           call_id: 'call_2',
-          output:
-            '{"matches":["eslint.config.js"],"query":"eslint.config.js","truncated":false}',
+          output: '{"matches":["eslint.config.js"],"query":"eslint.config.js","truncated":false}',
           type: 'function_call_output',
         },
         type: 'conversation.item.create',
@@ -151,22 +150,10 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-open-eslint-config'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
   await Main.closeAllEditors()
   const workspaceUri = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    workspaceUri + '/eslint.config.js',
-    'export default []',
-  )
+  await FileSystem.writeFile(workspaceUri + '/eslint.config.js', 'export default []')
   await Workspace.setUri(workspaceUri)
 
   await Command.executeExtensionCommand('GptVoice.setIsTest')

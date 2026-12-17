@@ -69,24 +69,14 @@ const fixture = {
 
 export const name = 'gpt-voice-close-html-preview'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
   await Main.closeAllEditors()
   const workspaceUri = await FileSystem.getTmpDir()
   const htmlUri = `${workspaceUri}/index.html`
-  await FileSystem.writeFile(
-    htmlUri,
-    '<!doctype html><html><body><h1>Hello Voice Preview</h1></body></html>',
-  )
+  await FileSystem.writeFile(htmlUri, '<!doctype html><html><body><h1>Hello Voice Preview</h1></body></html>')
   await Workspace.setUri(workspaceUri)
   await Main.openUri(htmlUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', htmlUri)
   await Command.executeExtensionCommand('GptVoice.setIsTest')
   await SideBar.open('gpt-voice.views.default')

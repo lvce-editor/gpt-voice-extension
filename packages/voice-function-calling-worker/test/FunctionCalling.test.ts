@@ -1,8 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import {
-  executeFunctionTool,
-  executeFunctionToolCall,
-} from '../src/parts/FunctionCalling/FunctionCalling.ts'
+import { executeFunctionTool, executeFunctionToolCall } from '../src/parts/FunctionCalling/FunctionCalling.ts'
 
 test('returns raw output for a delegated work tool call', async () => {
   const output = await executeFunctionTool('getweather', '{"location":"Paris"}')
@@ -81,9 +78,7 @@ test('executes stop talking function calls', async () => {
 })
 
 test('executes active editor function calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -118,18 +113,12 @@ test('opens the active HTML editor in the preview area', async () => {
   })
 
   expect(invoke).toHaveBeenNthCalledWith(1, 'MainArea.getOpenEditorUris')
-  expect(invoke).toHaveBeenNthCalledWith(
-    2,
-    'Preview.open',
-    'file:///workspace/index.html',
-  )
+  expect(invoke).toHaveBeenNthCalledWith(2, 'Preview.open', 'file:///workspace/index.html')
   expect(result[0]).toContain('\\"opened\\":true')
 })
 
 test('closes the active HTML preview', async () => {
-  const invoke = jest
-    .fn<(method: string) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -151,9 +140,7 @@ test('gets runtime diagnostics from the active preview', async () => {
     entries: [{ level: 'log', message: 'ready', type: 'console' }],
     errorCount: 0,
   }
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(diagnostics)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(diagnostics)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -211,20 +198,9 @@ test('executes workspace file function calls in the worker', async () => {
   })
 
   expect(invoke).toHaveBeenNthCalledWith(1, 'WorkspaceMainArea.getWorkspaceUri')
-  expect(invoke).toHaveBeenNthCalledWith(
-    2,
-    'WorkspaceMainArea.readOpenTextDocument',
-    'file:///workspace/src/index.ts',
-  )
-  expect(invoke).toHaveBeenNthCalledWith(
-    3,
-    'WorkspaceFileSystem.getWorkspaceUri',
-  )
-  expect(invoke).toHaveBeenNthCalledWith(
-    4,
-    'WorkspaceFileSystem.readFile',
-    'file:///workspace/src/index.ts',
-  )
+  expect(invoke).toHaveBeenNthCalledWith(2, 'WorkspaceMainArea.readOpenTextDocument', 'file:///workspace/src/index.ts')
+  expect(invoke).toHaveBeenNthCalledWith(3, 'WorkspaceFileSystem.getWorkspaceUri')
+  expect(invoke).toHaveBeenNthCalledWith(4, 'WorkspaceFileSystem.readFile', 'file:///workspace/src/index.ts')
   expect(result[0]).toContain('const value = 1')
 })
 
@@ -269,9 +245,7 @@ test.each([
   ['focus_next_tab', 'MainArea.focusNextTab'],
   ['focus_previous_tab', 'MainArea.focusPreviousTab'],
 ])('executes %s calls in the worker', async (name, method) => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -329,22 +303,13 @@ test('executes workspace directory listing calls in the worker', async () => {
     type: 'response.function_call_arguments.done',
   })
 
-  expect(invoke).toHaveBeenNthCalledWith(
-    1,
-    'WorkspaceFileSystem.getWorkspaceUri',
-  )
-  expect(invoke).toHaveBeenNthCalledWith(
-    2,
-    'WorkspaceFileSystem.readDirWithFileTypes',
-    'file:///workspace',
-  )
+  expect(invoke).toHaveBeenNthCalledWith(1, 'WorkspaceFileSystem.getWorkspaceUri')
+  expect(invoke).toHaveBeenNthCalledWith(2, 'WorkspaceFileSystem.readDirWithFileTypes', 'file:///workspace')
   expect(result[0]).toContain('package.json')
 })
 
 test('executes open workspace folder calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -357,17 +322,12 @@ test('executes open workspace folder calls in the worker', async () => {
     type: 'response.function_call_arguments.done',
   })
 
-  expect(invoke).toHaveBeenCalledWith(
-    'Workspace.setWorkspaceUri',
-    'file:///home/user/project',
-  )
+  expect(invoke).toHaveBeenCalledWith('Workspace.setWorkspaceUri', 'file:///home/user/project')
   expect(result[0]).toContain('file:///home/user/project')
 })
 
 test('queries the current workspace folder URI in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue('file:///workspace')
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue('file:///workspace')
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -387,10 +347,7 @@ test('queries the current workspace folder URI in the worker', async () => {
 test('queries recently opened workspace folders in the worker', async () => {
   const invoke = jest
     .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue([
-      'file:///home/user/about-view',
-      'remote-ssh://host/projects/other',
-    ])
+    .mockResolvedValue(['file:///home/user/about-view', 'remote-ssh://host/projects/other'])
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -403,16 +360,12 @@ test('queries recently opened workspace folders in the worker', async () => {
     type: 'response.function_call_arguments.done',
   })
 
-  expect(invoke).toHaveBeenCalledWith(
-    'Workspace.getRecentlyOpenedWorkspaceUris',
-  )
+  expect(invoke).toHaveBeenCalledWith('Workspace.getRecentlyOpenedWorkspaceUris')
   expect(result[0]).toContain('about-view')
 })
 
 test('executes panel calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -430,9 +383,7 @@ test('executes panel calls in the worker', async () => {
 })
 
 test('executes sidebar position calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -451,9 +402,7 @@ test('executes sidebar position calls in the worker', async () => {
 })
 
 test('executes close sidebar calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -472,9 +421,7 @@ test('executes close sidebar calls in the worker', async () => {
 })
 
 test('executes sidebar view calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -496,9 +443,7 @@ test('executes sidebar view calls in the worker', async () => {
 })
 
 test('executes process explorer calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -517,9 +462,7 @@ test('executes process explorer calls in the worker', async () => {
 })
 
 test('executes open settings calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -538,9 +481,7 @@ test('executes open settings calls in the worker', async () => {
 })
 
 test('executes settings search value calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -565,10 +506,7 @@ test.each([
   ['open_workspace_file', 'WorkspaceMainArea.openUri', 'opened'],
   ['close_workspace_file', 'WorkspaceMainArea.closeUri', 'closed'],
 ])('executes %s calls in the worker', async (name, method, resultProperty) => {
-  const invoke =
-    jest.fn<
-      (method: string, ...params: readonly unknown[]) => Promise<unknown>
-    >()
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
   invoke.mockResolvedValueOnce('file:///workspace')
   if (name === 'open_workspace_file') {
     invoke.mockResolvedValueOnce(true)
@@ -593,10 +531,7 @@ test.each([
           ['WorkspaceFileSystem.exists', 'file:///workspace/src/index.ts'],
           [method, 'file:///workspace/src/index.ts'],
         ]
-      : [
-          ['WorkspaceMainArea.getWorkspaceUri'],
-          [method, 'file:///workspace/src/index.ts'],
-        ]
+      : [['WorkspaceMainArea.getWorkspaceUri'], [method, 'file:///workspace/src/index.ts']]
   expect(invoke.mock.calls).toEqual(expectedCalls)
   expect(result[0]).toContain(`\\"${resultProperty}\\":true`)
 })
@@ -619,18 +554,12 @@ test('executes workspace file search calls in the worker', async () => {
     type: 'response.function_call_arguments.done',
   })
 
-  expect(invoke).toHaveBeenNthCalledWith(
-    3,
-    'WorkspaceFileSystem.readDirWithFileTypes',
-    'file:///workspace/.devcontainer',
-  )
+  expect(invoke).toHaveBeenNthCalledWith(3, 'WorkspaceFileSystem.readDirWithFileTypes', 'file:///workspace/.devcontainer')
   expect(result[0]).toContain('.devcontainer/devcontainer.json')
 })
 
 test('executes show file quick pick calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -648,9 +577,7 @@ test('executes show file quick pick calls in the worker', async () => {
 })
 
 test('executes set quick pick value calls in the worker', async () => {
-  const invoke = jest
-    .fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
-    .mockResolvedValue(undefined)
+  const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>().mockResolvedValue(undefined)
   const globalScope = globalThis as typeof globalThis & {
     rpc: { readonly invoke: typeof invoke }
   }
@@ -663,22 +590,12 @@ test('executes set quick pick value calls in the worker', async () => {
     type: 'response.function_call_arguments.done',
   })
 
-  expect(invoke).toHaveBeenCalledWith(
-    'WorkspaceMainArea.setQuickPickValue',
-    'ci.yaml',
-  )
+  expect(invoke).toHaveBeenCalledWith('WorkspaceMainArea.setQuickPickValue', 'ci.yaml')
   expect(result[0]).toContain('\\"updated\\":true')
   expect(result[0]).toContain('ci.yaml')
 })
 
-test.each([
-  undefined,
-  null,
-  'value',
-  {},
-  { type: 'response.function_call_arguments.done' },
-  { item: {}, type: 'response.output_item.done' },
-])(
+test.each([undefined, null, 'value', {}, { type: 'response.function_call_arguments.done' }, { item: {}, type: 'response.output_item.done' }])(
   'ignores events without a completed function call',
   async (event: unknown) => {
     await expect(executeFunctionToolCall(event)).resolves.toEqual([])

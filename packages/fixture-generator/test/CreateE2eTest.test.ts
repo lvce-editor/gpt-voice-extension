@@ -20,9 +20,7 @@ test('createE2eTestSource - creates a self-contained replay test', () => {
     trace: [],
   })
 
-  expect(source).toContain(
-    "export const name = 'gpt-voice.fixture-weather-paris'",
-  )
+  expect(source).toContain("export const name = 'gpt-voice.fixture-weather-paris'")
   expect(source).toContain('const fixture = {')
   expect(source).toContain('"Ran getweather"')
   expect(source).not.toContain("from '../fixtures")
@@ -72,9 +70,7 @@ test('createE2eTestSource - verifies a command in the integrated terminal', () =
 
   expect(source).toContain("'gptvoice.tools.terminal.enabled': true")
   expect(source).toContain("'terminal.backend': 'mock'")
-  expect(source).toContain(
-    'await expect(terminal).toContainText("echo hello world")',
-  )
+  expect(source).toContain('await expect(terminal).toContainText("echo hello world")')
 })
 
 test('createE2eTestSource - verifies opened settings', () => {
@@ -97,9 +93,7 @@ test('createE2eTestSource - verifies opened settings', () => {
   })
 
   expect(source).toContain("const settings = Locator('.Settings')")
-  expect(source).toContain(
-    "await expect(settingsSearchInput).toHaveAttribute('placeholder', 'Search Settings')",
-  )
+  expect(source).toContain("await expect(settingsSearchInput).toHaveAttribute('placeholder', 'Search Settings')")
 })
 
 test('createE2eTestSource - verifies the settings search value', () => {
@@ -121,12 +115,8 @@ test('createE2eTestSource - verifies the settings search value', () => {
     trace: [],
   })
 
-  expect(source).toContain(
-    "const settingsSearchInput = Locator('.SettingsSearchInput')",
-  )
-  expect(source).toContain(
-    'await expect(settingsSearchInput).toHaveValue("font size")',
-  )
+  expect(source).toContain("const settingsSearchInput = Locator('.SettingsSearchInput')")
+  expect(source).toContain('await expect(settingsSearchInput).toHaveValue("font size")')
 })
 
 test('createE2eTestSource - creates and verifies an opened workspace file', () => {
@@ -149,12 +139,8 @@ test('createE2eTestSource - creates and verifies an opened workspace file', () =
   })
 
   expect(source).toContain('await FileSystem.getTmpDir()')
-  expect(source).toContain(
-    "const editorTabTitle = Locator('.MainTab .TabTitle')",
-  )
-  expect(source).toContain(
-    'Editor.shouldHaveText("Voice fixture workspace file")',
-  )
+  expect(source).toContain("const editorTabTitle = Locator('.MainTab .TabTitle')")
+  expect(source).toContain('Editor.shouldHaveText("Voice fixture workspace file")')
 })
 
 test('createE2eTestSource - creates parent folders for a nested workspace file', () => {
@@ -189,12 +175,8 @@ test('createE2eTestSource - creates parent folders for a nested workspace file',
     trace: [],
   })
 
-  expect(source).toContain(
-    'await FileSystem.mkdir(workspaceUri + "/.devcontainer")',
-  )
-  expect(source).toContain(
-    'await FileSystem.writeFile(workspaceUri + "/.devcontainer/devcontainer.json"',
-  )
+  expect(source).toContain('await FileSystem.mkdir(workspaceUri + "/.devcontainer")')
+  expect(source).toContain('await FileSystem.writeFile(workspaceUri + "/.devcontainer/devcontainer.json"')
   expect(source).toContain('toHaveText("devcontainer.json")')
   expect(source).toContain('"Failed open_workspace_file"')
   expect(source).toContain('"Ran search_workspace_files"')
@@ -220,9 +202,7 @@ test('createE2eTestSource - creates a workspace file that is read', () => {
   })
 
   expect(source).toContain('await FileSystem.getTmpDir()')
-  expect(source).toContain(
-    'await FileSystem.writeFile(workspaceUri + "/.nvmrc", "24.19.0\\n")',
-  )
+  expect(source).toContain('await FileSystem.writeFile(workspaceUri + "/.nvmrc", "24.19.0\\n")')
   expect(source).toContain('await Workspace.setPath(workspaceUri)')
 })
 
@@ -245,10 +225,6 @@ test('createE2eTestSource - verifies a quick pick input value', () => {
     trace: [],
   })
 
-  expect(source).toContain(
-    "const quickPickInput = Locator('#QuickPick .InputBox')",
-  )
-  expect(source).toContain(
-    'await expect(quickPickInput).toHaveValue("ci.yaml")',
-  )
+  expect(source).toContain("const quickPickInput = Locator('#QuickPick .InputBox')")
+  expect(source).toContain('await expect(quickPickInput).toHaveValue("ci.yaml")')
 })

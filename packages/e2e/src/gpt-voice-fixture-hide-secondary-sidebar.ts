@@ -73,22 +73,16 @@ const fixture = {
 
 export const name = 'gpt-voice-fixture-hide-secondary-sidebar'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  Settings,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, Settings, SideBar }) => {
   await Settings.update({ 'workbench.sideBarLocation': 'right' })
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showSideBar')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showSecondarySideBar')
   await SideBar.open('gpt-voice.views.default')
 
   const secondarySideBar = Locator('.SecondarySideBar')
-  const primarySideBar = Locator(
-    '.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar',
-  )
+  const primarySideBar = Locator('.ContentArea > .SideBar + .ActivityBarLayout > .ActivityBar')
   await expect(secondarySideBar).toBeVisible()
   await expect(primarySideBar).toBeVisible()
 

@@ -8,40 +8,20 @@ interface CapabilityTestSource {
   readonly setup: readonly string[]
 }
 
-const createSettingsSearchAssertions = (
-  fixture: NormalizedRecording,
-  opensSettings: boolean,
-): readonly string[] => {
-  const toolCall = fixture.expect.toolCalls.find(
-    (item) => item.name === 'set_settings_search_value',
-  )
+const createSettingsSearchAssertions = (fixture: NormalizedRecording, opensSettings: boolean): readonly string[] => {
+  const toolCall = fixture.expect.toolCalls.find((item) => item.name === 'set_settings_search_value')
   const argumentsValue = toolCall?.arguments
-  if (
-    !argumentsValue ||
-    typeof argumentsValue !== 'object' ||
-    !('value' in argumentsValue) ||
-    typeof argumentsValue.value !== 'string'
-  ) {
+  if (!argumentsValue || typeof argumentsValue !== 'object' || !('value' in argumentsValue) || typeof argumentsValue.value !== 'string') {
     return []
   }
   const declarations = opensSettings
     ? []
-    : [
-        `const settingsSearchInput = Locator('.SettingsSearchInput')`,
-        'await expect(settingsSearchInput).toBeVisible()',
-      ]
-  return [
-    ...declarations,
-    `await expect(settingsSearchInput).toHaveValue(${JSON.stringify(argumentsValue.value)})`,
-  ]
+    : [`const settingsSearchInput = Locator('.SettingsSearchInput')`, 'await expect(settingsSearchInput).toBeVisible()']
+  return [...declarations, `await expect(settingsSearchInput).toHaveValue(${JSON.stringify(argumentsValue.value)})`]
 }
 
-const createTerminalCapabilityTestSource = (
-  fixture: NormalizedRecording,
-): CapabilityTestSource => {
-  const runInTerminalToolCall = fixture.expect.toolCalls.find(
-    (toolCall) => toolCall.name === 'run_in_terminal',
-  )
+const createTerminalCapabilityTestSource = (fixture: NormalizedRecording): CapabilityTestSource => {
+  const runInTerminalToolCall = fixture.expect.toolCalls.find((toolCall) => toolCall.name === 'run_in_terminal')
   const opensTerminal =
     Boolean(runInTerminalToolCall) ||
     fixture.expect.toolCalls.some(
@@ -67,15 +47,8 @@ const createTerminalCapabilityTestSource = (
     'await expect(terminal).toBeVisible()',
   ]
   const argumentsValue = runInTerminalToolCall?.arguments
-  if (
-    argumentsValue &&
-    typeof argumentsValue === 'object' &&
-    'command' in argumentsValue &&
-    typeof argumentsValue.command === 'string'
-  ) {
-    assertions.push(
-      `await expect(terminal).toContainText(${JSON.stringify(argumentsValue.command)})`,
-    )
+  if (argumentsValue && typeof argumentsValue === 'object' && 'command' in argumentsValue && typeof argumentsValue.command === 'string') {
+    assertions.push(`await expect(terminal).toContainText(${JSON.stringify(argumentsValue.command)})`)
   }
   return {
     apiNames: ['Settings'],
@@ -84,17 +57,13 @@ const createTerminalCapabilityTestSource = (
   }
 }
 
-const createCapabilityTestSource = (
-  fixture: NormalizedRecording,
-): CapabilityTestSource => {
+const createCapabilityTestSource = (fixture: NormalizedRecording): CapabilityTestSource => {
   const terminalCapability = createTerminalCapabilityTestSource(fixture)
   const apiNames = new Set<string>(terminalCapability.apiNames)
   const assertions: string[] = [...terminalCapability.assertions]
   const setup: string[] = [...terminalCapability.setup]
 
-  const opensSettings = fixture.expect.toolCalls.some(
-    (toolCall) => toolCall.name === 'open_settings',
-  )
+  const opensSettings = fixture.expect.toolCalls.some((toolCall) => toolCall.name === 'open_settings')
   if (opensSettings) {
     assertions.push(
       `const settings = Locator('.Settings')`,
@@ -116,19 +85,14 @@ const createCapabilityTestSource = (
   )
   const openFileArguments = openFileToolCall?.arguments
   const openFilePath =
-    openFileArguments &&
-    typeof openFileArguments === 'object' &&
-    'path' in openFileArguments &&
-    typeof openFileArguments.path === 'string'
+    openFileArguments && typeof openFileArguments === 'object' && 'path' in openFileArguments && typeof openFileArguments.path === 'string'
       ? openFileArguments.path
       : undefined
   if (openFilePath) {
     const openFileUriSuffix = JSON.stringify(`/${openFilePath}`)
     const openFilePathSegments = openFilePath.split('/').filter(Boolean)
     const openFileName = openFilePathSegments.at(-1) || openFilePath
-    const openFileDirectoryPaths = openFilePathSegments
-      .slice(0, -1)
-      .map((_, index) => openFilePathSegments.slice(0, index + 1).join('/'))
+    const openFileDirectoryPaths = openFilePathSegments.slice(0, -1).map((_, index) => openFilePathSegments.slice(0, index + 1).join('/'))
     apiNames.add('Editor')
     apiNames.add('FileSystem')
     apiNames.add('Main')
@@ -150,23 +114,15 @@ const createCapabilityTestSource = (
     )
   }
 
-  const readFileToolCall = fixture.expect.toolCalls.find(
-    (toolCall) => toolCall.name === 'read_workspace_file',
-  )
+  const readFileToolCall = fixture.expect.toolCalls.find((toolCall) => toolCall.name === 'read_workspace_file')
   const readFileArguments = readFileToolCall?.arguments
   const readFileOutput = readFileToolCall?.output
   const readFilePath =
-    readFileArguments &&
-    typeof readFileArguments === 'object' &&
-    'path' in readFileArguments &&
-    typeof readFileArguments.path === 'string'
+    readFileArguments && typeof readFileArguments === 'object' && 'path' in readFileArguments && typeof readFileArguments.path === 'string'
       ? readFileArguments.path
       : undefined
   const readFileContent =
-    readFileOutput &&
-    typeof readFileOutput === 'object' &&
-    'content' in readFileOutput &&
-    typeof readFileOutput.content === 'string'
+    readFileOutput && typeof readFileOutput === 'object' && 'content' in readFileOutput && typeof readFileOutput.content === 'string'
       ? readFileOutput.content
       : undefined
   if (readFilePath && readFileContent !== undefined) {
@@ -180,9 +136,7 @@ const createCapabilityTestSource = (
     )
   }
 
-  const setQuickPickValueToolCall = fixture.expect.toolCalls.find(
-    (toolCall) => toolCall.name === 'set_quick_pick_value',
-  )
+  const setQuickPickValueToolCall = fixture.expect.toolCalls.find((toolCall) => toolCall.name === 'set_quick_pick_value')
   const setQuickPickValueArguments = setQuickPickValueToolCall?.arguments
   const quickPickValue =
     setQuickPickValueArguments &&
@@ -209,24 +163,15 @@ const createCapabilityTestSource = (
 export const createE2eTestSource = (fixture: NormalizedRecording): string => {
   const fixtureValue = JSON.stringify(fixture, null, 2)
   const toolCallLabels = fixture.expect.toolCalls.map((toolCall) => {
-    const failed =
-      toolCall.output &&
-      typeof toolCall.output === 'object' &&
-      'error' in toolCall.output
+    const failed = toolCall.output && typeof toolCall.output === 'object' && 'error' in toolCall.output
     return `${failed ? 'Failed' : 'Ran'} ${toolCall.name}`
   })
   const capabilityTestSource = createCapabilityTestSource(fixture)
-  const apiNames = [
-    'Command',
-    ...capabilityTestSource.apiNames,
-    'expect',
-    'Locator',
-    'SideBar',
-  ].toSorted((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+  const apiNames = ['Command', ...capabilityTestSource.apiNames, 'expect', 'Locator', 'SideBar'].toSorted((a, b) =>
+    a.toLowerCase().localeCompare(b.toLowerCase()),
+  )
   const setup = capabilityTestSource.setup.map((line) => `  ${line}\n`).join('')
-  const assertions = capabilityTestSource.assertions
-    .map((line) => `  ${line}\n`)
-    .join('')
+  const assertions = capabilityTestSource.assertions.map((line) => `  ${line}\n`).join('')
   return `import type { Test } from '@lvce-editor/test-with-playwright'
 
 const fixture = ${fixtureValue} as const

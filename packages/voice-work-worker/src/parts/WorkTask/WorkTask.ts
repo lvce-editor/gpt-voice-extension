@@ -1,9 +1,4 @@
-import type {
-  FunctionToolDefinition,
-  VoiceWorkConfiguration,
-  VoiceWorkResult,
-  VoiceWorkToolCallEvent,
-} from 'voice-shared'
+import type { FunctionToolDefinition, VoiceWorkConfiguration, VoiceWorkResult, VoiceWorkToolCallEvent } from 'voice-shared'
 import * as Rpc from '../Rpc/Rpc.ts'
 
 const model = 'gpt-5.6-luna'
@@ -48,8 +43,7 @@ interface FunctionCall {
   readonly name: string
 }
 
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
 const getErrorMessage = (value: unknown, fallback: string): string => {
   if (!isRecord(value)) {
@@ -67,9 +61,7 @@ const getErrorMessage = (value: unknown, fallback: string): string => {
   return fallback
 }
 
-const getFunctionCalls = (
-  output: readonly unknown[],
-): readonly FunctionCall[] => {
+const getFunctionCalls = (output: readonly unknown[]): readonly FunctionCall[] => {
   const calls: FunctionCall[] = []
   for (const item of output) {
     if (
@@ -102,11 +94,7 @@ const getOutputText = (response: Readonly<Record<string, unknown>>): string => {
       continue
     }
     for (const part of item.content) {
-      if (
-        isRecord(part) &&
-        part.type === 'output_text' &&
-        typeof part.text === 'string'
-      ) {
+      if (isRecord(part) && part.type === 'output_text' && typeof part.text === 'string') {
         text += part.text
       }
     }
@@ -121,12 +109,7 @@ const parseWorkResult = (text: string): VoiceWorkResult => {
   } catch {
     throw new Error('The coding model returned an invalid completion summary.')
   }
-  if (
-    !isRecord(parsed) ||
-    typeof parsed.success !== 'boolean' ||
-    typeof parsed.summary !== 'string' ||
-    !parsed.summary.trim()
-  ) {
+  if (!isRecord(parsed) || typeof parsed.success !== 'boolean' || typeof parsed.summary !== 'string' || !parsed.summary.trim()) {
     throw new Error('The coding model returned an invalid completion summary.')
   }
   return {
@@ -135,10 +118,7 @@ const parseWorkResult = (text: string): VoiceWorkResult => {
   }
 }
 
-const reportToolCall = async (
-  workId: number,
-  event: VoiceWorkToolCallEvent,
-): Promise<void> => {
+const reportToolCall = async (workId: number, event: VoiceWorkToolCallEvent): Promise<void> => {
   try {
     await Rpc.invoke('VoiceWorkHost.reportToolCall', workId, event)
   } catch (error) {
@@ -149,33 +129,22 @@ const reportToolCall = async (
 const getToolExecutionResult = (output: string): ToolExecutionResult => {
   try {
     const parsed: unknown = JSON.parse(output)
-    if (
-      !isRecord(parsed) ||
-      parsed.type !== 'computer_use_result' ||
-      !Array.isArray(parsed.images)
-    ) {
+    if (!isRecord(parsed) || parsed.type !== 'computer_use_result' || !Array.isArray(parsed.images)) {
       return { images: [], output }
     }
     const images = parsed.images.filter(
       (image): image is ToolImage =>
-        isRecord(image) &&
-        typeof image.data === 'string' &&
-        typeof image.mimeType === 'string' &&
-        image.mimeType.startsWith('image/'),
+        isRecord(image) && typeof image.data === 'string' && typeof image.mimeType === 'string' && image.mimeType.startsWith('image/'),
     )
     let text = typeof parsed.text === 'string' ? parsed.text : ''
-    if (images.length > 0)
-      text += '\nScreenshot supplied to the model as visual context.'
+    if (images.length > 0) text += '\nScreenshot supplied to the model as visual context.'
     return { images, output: text }
   } catch {
     return { images: [], output }
   }
 }
 
-const executeTool = async (
-  workId: number,
-  call: FunctionCall,
-): Promise<ToolExecutionResult> => {
+const executeTool = async (workId: number, call: FunctionCall): Promise<ToolExecutionResult> => {
   await reportToolCall(workId, {
     argumentsValue: call.argumentsValue,
     callId: call.callId,
@@ -184,11 +153,7 @@ const executeTool = async (
   })
   let output: string
   try {
-    output = await Rpc.invoke<string>(
-      'VoiceWorkHost.executeFunctionTool',
-      call.name,
-      call.argumentsValue,
-    )
+    output = await Rpc.invoke<string>('VoiceWorkHost.executeFunctionTool', call.name, call.argumentsValue)
   } catch (error) {
     output = JSON.stringify({
       error: error instanceof Error ? error.message : String(error),
@@ -252,9 +217,7 @@ const getResponseData = async (
     throw new Error(`Coding request failed (${response.status}).`)
   }
   if (!response.ok) {
-    throw new Error(
-      getErrorMessage(data, `Coding request failed (${response.status}).`),
-    )
+    throw new Error(getErrorMessage(data, `Coding request failed (${response.status}).`))
   }
   if (!isRecord(data)) {
     throw new Error('The coding model returned an invalid response.')
@@ -315,12 +278,7 @@ const run = async (options: WorkOptions): Promise<VoiceWorkResult> => {
     const functionCalls = getFunctionCalls(output)
     if (functionCalls.length === 0) {
       if (response.status !== undefined && response.status !== 'completed') {
-        throw new Error(
-          getErrorMessage(
-            response.error,
-            'The coding model did not complete the task.',
-          ),
-        )
+        throw new Error(getErrorMessage(response.error, 'The coding model did not complete the task.'))
       }
       return parseWorkResult(getOutputText(response))
     }
@@ -329,10 +287,7 @@ const run = async (options: WorkOptions): Promise<VoiceWorkResult> => {
     if (toolCallCount > maxToolCalls) {
       throw new Error('The coding task exceeded the tool-call limit.')
     }
-    const { imageContent, toolOutputs } = await executeFunctionCalls(
-      workId,
-      functionCalls,
-    )
+    const { imageContent, toolOutputs } = await executeFunctionCalls(workId, functionCalls)
     input = [...input, ...output, ...toolOutputs]
     if (imageContent.length > 0) {
       input = [...input, { content: imageContent, role: 'user' }]
@@ -340,9 +295,7 @@ const run = async (options: WorkOptions): Promise<VoiceWorkResult> => {
   }
 }
 
-export const execute = async (
-  options: WorkOptions,
-): Promise<VoiceWorkResult> => {
+export const execute = async (options: WorkOptions): Promise<VoiceWorkResult> => {
   try {
     return await run(options)
   } catch (error) {

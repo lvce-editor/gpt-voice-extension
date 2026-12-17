@@ -1,8 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import {
-  executeLayoutFunctionToolCall,
-  layoutFunctionTools,
-} from '../src/parts/LayoutFunctionTools/LayoutFunctionTools.ts'
+import { executeLayoutFunctionToolCall, layoutFunctionTools } from '../src/parts/LayoutFunctionTools/LayoutFunctionTools.ts'
 
 interface TestApi {
   readonly closeSideBar: () => Promise<void>
@@ -14,9 +11,7 @@ interface TestApi {
 const createApi = (): TestApi => ({
   closeSideBar: jest.fn<() => Promise<void>>(async () => undefined),
   hideSecondarySideBar: jest.fn<() => Promise<void>>(async () => undefined),
-  openSideBarView: jest.fn<(view: string) => Promise<void>>(
-    async () => undefined,
-  ),
+  openSideBarView: jest.fn<(view: string) => Promise<void>>(async () => undefined),
   toggleSideBarPosition: jest.fn<() => Promise<void>>(async () => undefined),
 })
 
@@ -30,13 +25,7 @@ test('defines sidebar layout tools with distinct descriptions', () => {
         properties: {
           view: {
             description: 'The primary sidebar view to show.',
-            enum: [
-              'Explorer',
-              'Extensions',
-              'Run And Debug',
-              'Search',
-              'Source Control',
-            ],
+            enum: ['Explorer', 'Extensions', 'Run And Debug', 'Search', 'Source Control'],
             type: 'string',
           },
         },
@@ -81,13 +70,7 @@ test('defines sidebar layout tools with distinct descriptions', () => {
   ])
 })
 
-test.each([
-  'Explorer',
-  'Search',
-  'Source Control',
-  'Run And Debug',
-  'Extensions',
-])('opens and selects the %s sidebar view', async (view) => {
+test.each(['Explorer', 'Search', 'Source Control', 'Run And Debug', 'Extensions'])('opens and selects the %s sidebar view', async (view) => {
   const api = createApi()
 
   const messages = await executeLayoutFunctionToolCall(
@@ -223,31 +206,26 @@ test.each([
   ['close_sidebar', 1, 0],
   ['hide_secondary_sidebar', 0, 0],
   ['toggle_sidebar_position', 0, 1],
-] as const)(
-  'supports completed output items for %s',
-  async (name, closeCallCount, toggleCallCount) => {
-    const api = createApi()
+] as const)('supports completed output items for %s', async (name, closeCallCount, toggleCallCount) => {
+  const api = createApi()
 
-    await executeLayoutFunctionToolCall(
-      {
-        item: {
-          arguments: '{}',
-          call_id: 'layout-call',
-          name,
-          type: 'function_call',
-        },
-        type: 'response.output_item.done',
+  await executeLayoutFunctionToolCall(
+    {
+      item: {
+        arguments: '{}',
+        call_id: 'layout-call',
+        name,
+        type: 'function_call',
       },
-      api,
-    )
+      type: 'response.output_item.done',
+    },
+    api,
+  )
 
-    expect(api.closeSideBar).toHaveBeenCalledTimes(closeCallCount)
-    expect(api.hideSecondarySideBar).toHaveBeenCalledTimes(
-      name === 'hide_secondary_sidebar' ? 1 : 0,
-    )
-    expect(api.toggleSideBarPosition).toHaveBeenCalledTimes(toggleCallCount)
-  },
-)
+  expect(api.closeSideBar).toHaveBeenCalledTimes(closeCallCount)
+  expect(api.hideSecondarySideBar).toHaveBeenCalledTimes(name === 'hide_secondary_sidebar' ? 1 : 0)
+  expect(api.toggleSideBarPosition).toHaveBeenCalledTimes(toggleCallCount)
+})
 
 test.each([
   undefined,
@@ -259,56 +237,30 @@ test.each([
     name: 'other',
     type: 'response.function_call_arguments.done',
   },
-] as const)(
-  'ignores unrelated events',
-  async (event: Readonly<Record<string, unknown>> | null | undefined) => {
-    await expect(executeLayoutFunctionToolCall(event)).resolves.toBeUndefined()
-  },
-)
+] as const)('ignores unrelated events', async (event: Readonly<Record<string, unknown>> | null | undefined) => {
+  await expect(executeLayoutFunctionToolCall(event)).resolves.toBeUndefined()
+})
 
 test.each([
   ['close_sidebar', '{', 'Function tool arguments must be valid JSON.'],
-  [
-    'hide_secondary_sidebar',
-    '{"unexpected":true}',
-    'The hide_secondary_sidebar tool does not accept arguments.',
-  ],
+  ['hide_secondary_sidebar', '{"unexpected":true}', 'The hide_secondary_sidebar tool does not accept arguments.'],
   ['close_sidebar', '[]', 'Function tool arguments must be a JSON object.'],
-  [
-    'close_sidebar',
-    '{"unexpected":true}',
-    'The close_sidebar tool does not accept arguments.',
-  ],
-  [
-    'toggle_sidebar_position',
-    '{"unexpected":true}',
-    'The toggle_sidebar_position tool does not accept arguments.',
-  ],
-  [
-    'open_sidebar_view',
-    '{}',
-    'The open_sidebar_view tool requires a supported view: Explorer, Extensions, Run And Debug, Search, Source Control.',
-  ],
+  ['close_sidebar', '{"unexpected":true}', 'The close_sidebar tool does not accept arguments.'],
+  ['toggle_sidebar_position', '{"unexpected":true}', 'The toggle_sidebar_position tool does not accept arguments.'],
+  ['open_sidebar_view', '{}', 'The open_sidebar_view tool requires a supported view: Explorer, Extensions, Run And Debug, Search, Source Control.'],
   [
     'open_sidebar_view',
     '{"view":"ProcessExplorer"}',
     'The open_sidebar_view tool requires a supported view: Explorer, Extensions, Run And Debug, Search, Source Control.',
   ],
-  [
-    'open_sidebar_view',
-    '{"view":"Explorer","extra":true}',
-    'The open_sidebar_view tool only accepts the view argument.',
-  ],
-] as const)(
-  'rejects invalid arguments for %s: %s',
-  async (name, argumentsValue, message) => {
-    await expect(
-      executeLayoutFunctionToolCall({
-        arguments: argumentsValue,
-        call_id: 'layout-call',
-        name,
-        type: 'response.function_call_arguments.done',
-      }),
-    ).rejects.toThrow(message)
-  },
-)
+  ['open_sidebar_view', '{"view":"Explorer","extra":true}', 'The open_sidebar_view tool only accepts the view argument.'],
+] as const)('rejects invalid arguments for %s: %s', async (name, argumentsValue, message) => {
+  await expect(
+    executeLayoutFunctionToolCall({
+      arguments: argumentsValue,
+      call_id: 'layout-call',
+      name,
+      type: 'response.function_call_arguments.done',
+    }),
+  ).rejects.toThrow(message)
+})

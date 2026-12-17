@@ -1,8 +1,4 @@
-import type {
-  ViewContext,
-  ViewSelection,
-  VirtualDomViewInstance,
-} from '@lvce-editor/api'
+import type { ViewContext, ViewSelection, VirtualDomViewInstance } from '@lvce-editor/api'
 import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import type {
   CaptureFixtureOptions as SharedCaptureFixtureOptions,
@@ -36,11 +32,7 @@ export type IMessage = SharedVoiceMessage
 export type IState = SharedVoiceSessionState
 
 export interface ActiveGptVoiceViewInstance extends VirtualDomViewInstance {
-  readonly addTranscript: (
-    id: string,
-    value: string,
-    type: 'user' | 'ai',
-  ) => Promise<void>
+  readonly addTranscript: (id: string, value: string, type: 'user' | 'ai') => Promise<void>
   readonly captureFixture: (options: CaptureFixtureOptions) => Promise<void>
   readonly doAnimate: () => Promise<void>
   readonly getComponentState: () => Promise<IState>
@@ -55,15 +47,10 @@ export interface ActiveGptVoiceViewInstance extends VirtualDomViewInstance {
   readonly handleSaveOpenAiApiKey: () => Promise<void>
   readonly handleUseOwnApiKey: () => Promise<void>
   readonly renderActionsDom: () => readonly VirtualDomNode[]
-  readonly renderScrollPosition: () =>
-    | readonly []
-    | readonly [selector: string, scrollTop: number]
+  readonly renderScrollPosition: () => readonly [] | readonly [selector: string, scrollTop: number]
   readonly renderTitle: () => string
   readonly replayFixture: (fixture: unknown) => Promise<void>
-  readonly reportWorkToolCall: (
-    parentCallId: string,
-    event: VoiceWorkToolCallEvent,
-  ) => Promise<void>
+  readonly reportWorkToolCall: (parentCallId: string, event: VoiceWorkToolCallEvent) => Promise<void>
   readonly setAnimation: (enabled: boolean, scale: number) => void
   readonly setComponentState: (state: IState) => Promise<void>
   readonly setFundedError: (error: unknown) => Promise<void>
@@ -74,9 +61,7 @@ export interface ActiveGptVoiceViewInstance extends VirtualDomViewInstance {
   readonly toggleToolCall: (callId: string) => Promise<void>
 }
 
-export const createInstance = async (
-  context?: ViewContext,
-): Promise<ActiveGptVoiceViewInstance> => {
+export const createInstance = async (context?: ViewContext): Promise<ActiveGptVoiceViewInstance> => {
   let state: IState
   let transcriptScrollPending = false
   let animationLoopRunning = false
@@ -95,17 +80,10 @@ export const createInstance = async (
     }
   }
 
-  const { session, voiceState } = await VoiceSessionWorker.create(
-    isInTestMode(),
-    getTestVoiceProvider(),
-    applyState,
-  )
+  const { session, voiceState } = await VoiceSessionWorker.create(isInTestMode(), getTestVoiceProvider(), applyState)
   state = voiceState
 
-  const dispatch = async (
-    action: string,
-    ...params: readonly unknown[]
-  ): Promise<void> => {
+  const dispatch = async (action: string, ...params: readonly unknown[]): Promise<void> => {
     applyState(await session.dispatch(action, ...params), false)
   }
 
@@ -135,13 +113,11 @@ export const createInstance = async (
             const data = await readMicLevels({ uid })
             await new Promise((resolve) => requestAnimationFrame(resolve))
             const { animationEnabled: isAnimationStillEnabled } = state
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed is set by dispose() while awaiting
             if (!isAnimationStillEnabled || disposed) {
               break
             }
-            const animation = animateBubble(
-              readLevel(data.micAnalyzerData),
-              readLevel(data.remoteAnalyzerData),
-            )
+            const animation = animateBubble(readLevel(data.micAnalyzerData), readLevel(data.remoteAnalyzerData))
             instance.setAnimation(true, animation.scale)
           } catch (error) {
             console.error(error)

@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 const fixture = {
   expect: {
-    assistantText:
-      'It is sunny in Paris with a temperature of 20 degrees Celsius.',
+    assistantText: 'It is sunny in Paris with a temperature of 20 degrees Celsius.',
     toolCalls: [
       {
         arguments: { location: 'Paris' },
@@ -51,8 +50,7 @@ const fixture = {
       event: {
         item: {
           call_id: 'call_1',
-          output:
-            '{"location":"paris","conditions":"Sunny","humidity":58,"temperature":20,"unit":"C"}',
+          output: '{"location":"paris","conditions":"Sunny","humidity":58,"temperature":20,"unit":"C"}',
           type: 'function_call_output',
         },
         type: 'conversation.item.create',

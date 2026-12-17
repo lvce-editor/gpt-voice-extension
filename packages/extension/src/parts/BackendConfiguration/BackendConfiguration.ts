@@ -4,13 +4,8 @@ import { executeCommand, getAccessToken } from '@lvce-editor/api'
 export type { BackendVoiceConfiguration } from 'voice-shared'
 
 export interface BackendConfigurationHost {
-  readonly executeCommand: (
-    id: string,
-    ...args: readonly unknown[]
-  ) => Promise<unknown>
-  readonly getAccessToken: (options: {
-    readonly refresh: 'if-needed'
-  }) => Promise<unknown>
+  readonly executeCommand: (id: string, ...args: readonly unknown[]) => Promise<unknown>
+  readonly getAccessToken: (options: { readonly refresh: 'if-needed' }) => Promise<unknown>
 }
 
 const defaultHost: BackendConfigurationHost = {
@@ -18,8 +13,7 @@ const defaultHost: BackendConfigurationHost = {
   getAccessToken,
 }
 
-const getString = (value: unknown): string =>
-  typeof value === 'string' ? value.trim() : ''
+const getString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
 
 const removeTrailingSlashes = (value: string): string => {
   let end = value.length

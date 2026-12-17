@@ -26,24 +26,16 @@ interface FunctionCallArguments {
   readonly callId: string
 }
 
-const parseFunctionCall = (
-  event: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (event: unknown): FunctionCallArguments | undefined => {
   if (!event || typeof event !== 'object') {
     return undefined
   }
-  const item =
-    'type' in event &&
-    event.type === 'response.output_item.done' &&
-    'item' in event
-      ? event.item
-      : event
+  const item = 'type' in event && event.type === 'response.output_item.done' && 'item' in event ? event.item : event
   if (
     !item ||
     typeof item !== 'object' ||
     !('type' in item) ||
-    (item.type !== 'response.function_call_arguments.done' &&
-      item.type !== 'function_call') ||
+    (item.type !== 'response.function_call_arguments.done' && item.type !== 'function_call') ||
     !('call_id' in item) ||
     typeof item.call_id !== 'string' ||
     !('name' in item) ||
@@ -86,8 +78,5 @@ export const executeProcessExplorerFunctionToolCall = async (
       tool: 'open_process_explorer',
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, output),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, output), JSON.stringify({ type: 'response.create' })]
 }

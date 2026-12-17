@@ -1,7 +1,4 @@
-import {
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 
 const audioNode: VirtualDomNode = {

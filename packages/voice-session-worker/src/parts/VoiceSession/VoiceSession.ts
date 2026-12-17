@@ -7,14 +7,8 @@ import type {
   VoiceWorkToolCallEvent,
   VoiceSessionState,
 } from 'voice-shared'
-import {
-  createFixtureRecording,
-  type FixtureRecording,
-} from '../FixtureRecording/FixtureRecording.ts'
-import {
-  createFixtureReplay,
-  type FixtureReplay,
-} from '../FixtureReplay/FixtureReplay.ts'
+import { createFixtureRecording, type FixtureRecording } from '../FixtureRecording/FixtureRecording.ts'
+import { createFixtureReplay, type FixtureReplay } from '../FixtureReplay/FixtureReplay.ts'
 import {
   formatFundedVoiceError,
   FundedVoiceError,
@@ -28,19 +22,8 @@ import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
 import { isOfflineConnectionError } from '../OfflineError/OfflineError.ts'
 import { createOpenAiApiKeyStorage } from '../OpenAiApiKeyStorage/OpenAiApiKeyStorage.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
-import {
-  getToolCallOutput,
-  isToolCallErrorOutput,
-  parseToolCall,
-} from '../ToolCall/ToolCall.ts'
-import {
-  createSessionConfig,
-  defaultSessionModel,
-  getEphemeralKey,
-  getOpenAiErrorMessage,
-  getSdp,
-  RealtimeModelPreset,
-} from '../WebRtc/WebRtc.ts'
+import { getToolCallOutput, isToolCallErrorOutput, parseToolCall } from '../ToolCall/ToolCall.ts'
+import { createSessionConfig, defaultSessionModel, getEphemeralKey, getOpenAiErrorMessage, getSdp, RealtimeModelPreset } from '../WebRtc/WebRtc.ts'
 
 const fundedConfigurationRefreshInterval = 1000
 const trailingSlashRegex = /\/$/
@@ -63,27 +46,15 @@ const sessions = new Map<number, Session>()
 
 const openAiApiKeyStorage = createOpenAiApiKeyStorage({
   deleteSecret: (key) => Rpc.invoke<void>('VoiceHost.deleteSecret', key),
-  getSecret: (key) =>
-    Rpc.invoke<string | undefined>('VoiceHost.getSecret', key),
-  storeSecret: (key, value) =>
-    Rpc.invoke<void>('VoiceHost.storeSecret', key, value),
+  getSecret: (key) => Rpc.invoke<string | undefined>('VoiceHost.getSecret', key),
+  storeSecret: (key, value) => Rpc.invoke<void>('VoiceHost.storeSecret', key, value),
 })
 
-const resolveBackendConfiguration = (): Promise<
-  BackendVoiceConfiguration | undefined
-> => Rpc.invoke('VoiceHost.resolveBackendConfiguration')
+const resolveBackendConfiguration = (): Promise<BackendVoiceConfiguration | undefined> => Rpc.invoke('VoiceHost.resolveBackendConfiguration')
 
-const publish = async (
-  session: Session,
-  transcriptScroll = false,
-): Promise<void> => {
+const publish = async (session: Session, transcriptScroll = false): Promise<void> => {
   if (!session.disposed) {
-    await Rpc.invoke(
-      'VoiceHost.updateState',
-      session.id,
-      session.state,
-      transcriptScroll,
-    )
+    await Rpc.invoke('VoiceHost.updateState', session.id, session.state, transcriptScroll)
   }
 }
 
@@ -110,15 +81,12 @@ const createTokenErrorMessage = (error: unknown): string => {
   return error.message || GptVoiceStrings.failedToCreateToken()
 }
 
-const getFundedErrorState = (
-  error: Readonly<FundedVoiceError>,
-): Pick<VoiceSessionState, 'fundedError' | 'fundedErrorDetails'> => ({
+const getFundedErrorState = (error: Readonly<FundedVoiceError>): Pick<VoiceSessionState, 'fundedError' | 'fundedErrorDetails'> => ({
   fundedError: formatFundedVoiceError(error),
   fundedErrorDetails: getFundedVoiceErrorDetails(error),
 })
 
-const isAllowanceExceededError = (error: Readonly<FundedVoiceError>): boolean =>
-  error.code === 'E_LVCE_USAGE_EXCEEDED'
+const isAllowanceExceededError = (error: Readonly<FundedVoiceError>): boolean => error.code === 'E_LVCE_USAGE_EXCEEDED'
 
 const setOfflineErrorState = (session: Session, error: unknown): void => {
   session.state = {
@@ -135,12 +103,7 @@ const setOfflineErrorState = (session: Session, error: unknown): void => {
 }
 
 const scheduleFundedConfigurationRefresh = (session: Session): void => {
-  if (
-    session.disposed ||
-    session.isTestMode ||
-    session.fundedConfiguration ||
-    session.fundedConfigurationRefreshTimeout
-  ) {
+  if (session.disposed || session.isTestMode || session.fundedConfiguration || session.fundedConfigurationRefreshTimeout) {
     return
   }
   session.fundedConfigurationRefreshTimeout = setTimeout(() => {
@@ -180,10 +143,7 @@ const getStoredApiKey = async (session: Session): Promise<string> => {
   return apiKey
 }
 
-const sendToVoiceTransport = async (
-  session: Session,
-  data: string,
-): Promise<void> => {
+const sendToVoiceTransport = async (session: Session, data: string): Promise<void> => {
   session.fixtureRecording?.recordClientMessage(data)
   if (session.fixtureReplay) {
     session.fixtureReplay.acceptClientMessage(data)
@@ -200,12 +160,7 @@ const sendToVoiceTransport = async (
   await Rpc.invoke('VoiceHost.sendWebRtcMessage', session.id, data)
 }
 
-const addTranscript = (
-  session: Session,
-  id: string,
-  value: string,
-  type: 'user' | 'ai',
-): void => {
+const addTranscript = (session: Session, id: string, value: string, type: 'user' | 'ai'): void => {
   session.state = {
     ...session.state,
     messages: [...session.state.messages, { id, text: value, type }],
@@ -213,15 +168,9 @@ const addTranscript = (
   publishLater(session, true)
 }
 
-const updateTranscript = (
-  session: Session,
-  id: string,
-  value: string,
-): void => {
-  const index = session.state.messages.findIndex(
-    (item) => item.type !== 'tool' && item.id === id,
-  )
-  const old = session.state.messages[index]
+const updateTranscript = (session: Session, id: string, value: string): void => {
+  const index = session.state.messages.findIndex((item) => item.type !== 'tool' && item.id === id)
+  const old = session.state.messages[index] as (typeof session.state.messages)[number] | undefined
   if (index === -1 || !old || old.type === 'tool') {
     return
   }
@@ -232,16 +181,10 @@ const updateTranscript = (
   publishLater(session, true)
 }
 
-const createOrUpdateTranscript = (
-  session: Session,
-  parsed: Readonly<Record<string, unknown>>,
-  type: 'user' | 'ai',
-): void => {
+const createOrUpdateTranscript = (session: Session, parsed: Readonly<Record<string, unknown>>, type: 'user' | 'ai'): void => {
   const delta = typeof parsed.delta === 'string' ? parsed.delta : ''
   const itemId = typeof parsed.item_id === 'string' ? parsed.item_id : ''
-  const entry = session.state.messages.find(
-    (item) => item.type !== 'tool' && item.id === itemId,
-  )
+  const entry = session.state.messages.find((item) => item.type !== 'tool' && item.id === itemId)
   if (entry && entry.type !== 'tool') {
     updateTranscript(session, entry.id, entry.text + delta)
   } else {
@@ -249,21 +192,12 @@ const createOrUpdateTranscript = (
   }
 }
 
-const getWorkToolCallId = (parentCallId: string, callId: string): string =>
-  `${parentCallId}/${callId}`
+const getWorkToolCallId = (parentCallId: string, callId: string): string => `${parentCallId}/${callId}`
 
-const reportWorkToolCall = (
-  session: Session,
-  parentCallId: string,
-  event: VoiceWorkToolCallEvent,
-): void => {
+const reportWorkToolCall = (session: Session, parentCallId: string, event: VoiceWorkToolCallEvent): void => {
   const id = getWorkToolCallId(parentCallId, event.callId)
   if (event.type === 'started') {
-    if (
-      session.state.messages.some(
-        (message) => message.type === 'tool' && message.id === id,
-      )
-    ) {
+    if (session.state.messages.some((message) => message.type === 'tool' && message.id === id)) {
       return
     }
     session.state = {
@@ -291,9 +225,7 @@ const reportWorkToolCall = (
         ? {
             ...message,
             output: event.output,
-            status: isToolCallErrorOutput(event.output)
-              ? 'failed'
-              : 'completed',
+            status: isToolCallErrorOutput(event.output) ? 'failed' : 'completed',
           }
         : message,
     ),
@@ -319,10 +251,7 @@ const stop = async (session: Session): Promise<void> => {
   await publish(session)
 }
 
-const handleFunctionCall = async (
-  session: Session,
-  parsed: unknown,
-): Promise<void> => {
+const handleFunctionCall = async (session: Session, parsed: unknown): Promise<void> => {
   const toolCall = parseToolCall(parsed)
   if (!toolCall || session.handledToolCallIds.has(toolCall.callId)) {
     return
@@ -351,20 +280,14 @@ const handleFunctionCall = async (
   try {
     responseMessages =
       toolCall.name === 'do_work'
-        ? await executeWorkTask(
-            session,
-            toolCall.callId,
-            toolCall.argumentsValue,
-          )
+        ? await executeWorkTask(session, toolCall.callId, toolCall.argumentsValue)
         : await Rpc.invoke('VoiceHost.executeFunctionToolCall', parsed)
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
     session.state = {
       ...session.state,
       messages: session.state.messages.map((message) =>
-        message.type === 'tool' && message.id === toolCall.callId
-          ? { ...message, output: errorMessage, status: 'failed' }
-          : message,
+        message.type === 'tool' && message.id === toolCall.callId ? { ...message, output: errorMessage, status: 'failed' } : message,
       ),
     }
     publishLater(session, true)
@@ -410,10 +333,7 @@ const processData = async (session: Session, data: string): Promise<void> => {
   if (event.type === 'error') {
     session.state = {
       ...session.state,
-      tokenError: getOpenAiErrorMessage(
-        event,
-        GptVoiceStrings.failedToCreateToken(),
-      ),
+      tokenError: getOpenAiErrorMessage(event, GptVoiceStrings.failedToCreateToken()),
     }
     publishLater(session)
     await stop(session)
@@ -421,18 +341,13 @@ const processData = async (session: Session, data: string): Promise<void> => {
   }
   if (event.type === 'response.output_audio_transcript.delta') {
     createOrUpdateTranscript(session, event, 'ai')
-  } else if (
-    event.type === 'conversation.item.input_audio_transcription.delta'
-  ) {
+  } else if (event.type === 'conversation.item.input_audio_transcription.delta') {
     createOrUpdateTranscript(session, event, 'user')
   }
   await handleFunctionCall(session, event)
 }
 
-const handleFundedControlMessage = (
-  session: Session,
-  event: Readonly<{ readonly data: unknown }>,
-): void => {
+const handleFundedControlMessage = (session: Session, event: Readonly<{ readonly data: unknown }>): void => {
   let parsed: unknown
   try {
     parsed = JSON.parse(String(event.data))
@@ -447,11 +362,7 @@ const handleFundedControlMessage = (
     return
   }
   if (value.type === 'lvce.usage.exceeded') {
-    const error = getFundedVoiceError(
-      value,
-      GptVoiceStrings.monthlyAllowanceExceeded(),
-      'E_LVCE_USAGE_EXCEEDED',
-    )
+    const error = getFundedVoiceError(value, GptVoiceStrings.monthlyAllowanceExceeded(), 'E_LVCE_USAGE_EXCEEDED')
     session.state = {
       ...session.state,
       allowanceExceeded: true,
@@ -462,11 +373,7 @@ const handleFundedControlMessage = (
     return
   }
   if (value.type !== 'error') return
-  const error = getFundedVoiceError(
-    value,
-    GptVoiceStrings.fundedVoiceUnavailable(),
-    'unknown_server_error',
-  )
+  const error = getFundedVoiceError(value, GptVoiceStrings.fundedVoiceUnavailable(), 'unknown_server_error')
   if (isOfflineConnectionError(error)) {
     setOfflineErrorState(session, error)
   } else {
@@ -480,10 +387,7 @@ const handleFundedControlMessage = (
   void stop(session).catch(console.error)
 }
 
-const handleFundedControlClose = (
-  session: Session,
-  event: Readonly<CloseEvent>,
-): void => {
+const handleFundedControlClose = (session: Session, event: Readonly<CloseEvent>): void => {
   if (session.fundedSocketIntentionalClose) {
     return
   }
@@ -520,41 +424,25 @@ const getAnswerSdp = async (
     return getSdp(offerSdp, ephemeralKey)
   }
   if (!session.fundedConfiguration) {
-    throw new FundedVoiceError(
-      'Backend-funded voice is unavailable.',
-      'configuration_unavailable',
-    )
+    throw new FundedVoiceError('Backend-funded voice is unavailable.', 'configuration_unavailable')
   }
   session.fundedSocketIntentionalClose = false
   const socket = await openFundedVoiceSocket(session.fundedConfiguration)
   session.fundedControlSocket = socket
-  const result = await waitForFundedSessionCreated(
-    socket,
-    offerSdp,
-    sessionConfiguration,
-  )
-  socket.addEventListener('message', (event) =>
-    handleFundedControlMessage(session, event),
-  )
-  socket.addEventListener('close', (event) =>
-    handleFundedControlClose(session, event),
-  )
+  const result = await waitForFundedSessionCreated(socket, offerSdp, sessionConfiguration)
+  socket.addEventListener('message', (event) => handleFundedControlMessage(session, event))
+  socket.addEventListener('close', (event) => handleFundedControlClose(session, event))
   return result.answerSdp
 }
 
-const refreshFundedConfigurationForSession = async (
-  session: Session,
-): Promise<void> => {
+const refreshFundedConfigurationForSession = async (session: Session): Promise<void> => {
   if (session.state.voiceProvider !== 'funded') {
     return
   }
   const configuration = await resolveBackendConfiguration()
   session.fundedConfiguration = configuration
   if (!configuration) {
-    throw new FundedVoiceError(
-      'Backend-funded voice is unavailable.',
-      'configuration_unavailable',
-    )
+    throw new FundedVoiceError('Backend-funded voice is unavailable.', 'configuration_unavailable')
   }
 }
 
@@ -569,22 +457,13 @@ const getWorkTask = (argumentsValue: string): string => {
   } catch {
     throw new TypeError('do_work arguments must be valid JSON.')
   }
-  if (
-    !parsed ||
-    typeof parsed !== 'object' ||
-    !('task' in parsed) ||
-    typeof parsed.task !== 'string' ||
-    !parsed.task.trim()
-  ) {
+  if (!parsed || typeof parsed !== 'object' || !('task' in parsed) || typeof parsed.task !== 'string' || !parsed.task.trim()) {
     throw new TypeError('do_work requires a non-empty task.')
   }
   return parsed.task.trim()
 }
 
-const createWorkResponseMessages = (
-  callId: string,
-  result: VoiceWorkResult,
-): readonly string[] => {
+const createWorkResponseMessages = (callId: string, result: VoiceWorkResult): readonly string[] => {
   return [
     JSON.stringify({
       item: {
@@ -598,9 +477,7 @@ const createWorkResponseMessages = (
   ]
 }
 
-const getWorkConfiguration = async (
-  session: Session,
-): Promise<VoiceWorkConfiguration> => {
+const getWorkConfiguration = async (session: Session): Promise<VoiceWorkConfiguration> => {
   if (session.state.voiceProvider === 'byok') {
     return {
       accessToken: await getStoredApiKey(session),
@@ -618,22 +495,12 @@ const getWorkConfiguration = async (
   }
 }
 
-async function executeWorkTask(
-  session: Session,
-  callId: string,
-  argumentsValue: string,
-): Promise<readonly string[]> {
+async function executeWorkTask(session: Session, callId: string, argumentsValue: string): Promise<readonly string[]> {
   let result: VoiceWorkResult
   try {
     const task = getWorkTask(argumentsValue)
     const configuration = await getWorkConfiguration(session)
-    result = await Rpc.invoke<VoiceWorkResult>(
-      'VoiceHost.executeWorkTask',
-      session.id,
-      callId,
-      task,
-      configuration,
-    )
+    result = await Rpc.invoke<VoiceWorkResult>('VoiceHost.executeWorkTask', session.id, callId, task, configuration)
   } catch (error) {
     result = {
       success: false,
@@ -645,39 +512,17 @@ async function executeWorkTask(
 
 const beginVoiceSession = async (session: Session): Promise<void> => {
   await refreshFundedConfigurationForSession(session)
-  const registeredTools = await Rpc.invoke<readonly unknown[]>(
-    'VoiceHost.getRegisteredTools',
-  )
-  const sessionConfig = createSessionConfig(
-    session.state.sessionModel,
-    registeredTools as readonly never[],
-  )
-  const ephemeralKey =
-    session.state.voiceProvider === 'byok'
-      ? await getEphemeralKey(await getStoredApiKey(session), sessionConfig)
-      : ''
+  const registeredTools = await Rpc.invoke<readonly unknown[]>('VoiceHost.getRegisteredTools')
+  const sessionConfig = createSessionConfig(session.state.sessionModel, registeredTools as readonly never[])
+  const ephemeralKey = session.state.voiceProvider === 'byok' ? await getEphemeralKey(await getStoredApiKey(session), sessionConfig) : ''
   session.state = { ...session.state, inProgress: true }
   publishLater(session)
-  const offerSdp = await Rpc.invoke<string>(
-    'VoiceHost.startWebRtc',
-    session.id,
-    session.state.uid,
-    ephemeralKey,
-  )
+  const offerSdp = await Rpc.invoke<string>('VoiceHost.startWebRtc', session.id, session.state.uid, ephemeralKey)
   if (!offerSdp) {
     throw new Error('offer sdp is required')
   }
-  const answerSdp = await getAnswerSdp(
-    session,
-    offerSdp,
-    ephemeralKey,
-    sessionConfig.session,
-  )
-  await Rpc.invoke(
-    'VoiceHost.setRemoteDescription',
-    session.state.uid,
-    answerSdp,
-  )
+  const answerSdp = await getAnswerSdp(session, offerSdp, ephemeralKey, sessionConfig.session)
+  await Rpc.invoke('VoiceHost.setRemoteDescription', session.state.uid, answerSdp)
   session.state = {
     ...session.state,
     animationEnabled: !session.state.isTest,
@@ -686,14 +531,8 @@ const beginVoiceSession = async (session: Session): Promise<void> => {
   await publish(session)
 }
 
-const handleVoiceStartError = async (
-  session: Session,
-  error: unknown,
-): Promise<void> => {
-  const nextApiKeyStatus =
-    error instanceof Error && error.message === 'NO_API_KEY'
-      ? false
-      : session.state.hasOpenAiApiKey
+const handleVoiceStartError = async (session: Session, error: unknown): Promise<void> => {
+  const nextApiKeyStatus = error instanceof Error && error.message === 'NO_API_KEY' ? false : session.state.hasOpenAiApiKey
   if (!session.state.isTest && session.state.inProgress) {
     try {
       await Rpc.invoke('VoiceHost.stopWebRtc', session.id, session.state.uid)
@@ -708,23 +547,16 @@ const handleVoiceStartError = async (
   }
   const message = createTokenErrorMessage(error)
   const offlineError = isOfflineConnectionError(error)
-  let fundedErrorState: Pick<
-    VoiceSessionState,
-    'fundedError' | 'fundedErrorDetails'
-  > = {
+  let fundedErrorState: Pick<VoiceSessionState, 'fundedError' | 'fundedErrorDetails'> = {
     fundedError: session.state.fundedError,
     fundedErrorDetails: session.state.fundedErrorDetails,
   }
   if (!offlineError && session.state.voiceProvider === 'funded') {
-    fundedErrorState =
-      error instanceof FundedVoiceError
-        ? getFundedErrorState(error)
-        : { fundedError: message, fundedErrorDetails: undefined }
+    fundedErrorState = error instanceof FundedVoiceError ? getFundedErrorState(error) : { fundedError: message, fundedErrorDetails: undefined }
   }
   session.state = {
     ...session.state,
-    allowanceExceeded:
-      error instanceof FundedVoiceError && isAllowanceExceededError(error),
+    allowanceExceeded: error instanceof FundedVoiceError && isAllowanceExceededError(error),
     ...fundedErrorState,
     hasOpenAiApiKey: nextApiKeyStatus,
     inProgress: false,
@@ -737,8 +569,7 @@ const handleVoiceStartError = async (
 }
 
 const handleStart = async (session: Session): Promise<void> => {
-  const { inProgress, isCreatingToken, isSavingApiKey, voiceProvider } =
-    session.state
+  const { inProgress, isCreatingToken, isSavingApiKey, voiceProvider } = session.state
   if (isCreatingToken || isSavingApiKey) {
     return
   }
@@ -769,8 +600,7 @@ const handleStart = async (session: Session): Promise<void> => {
   session.state = {
     ...session.state,
     fundedError: voiceProvider === 'funded' ? '' : session.state.fundedError,
-    fundedErrorDetails:
-      voiceProvider === 'funded' ? undefined : session.state.fundedErrorDetails,
+    fundedErrorDetails: voiceProvider === 'funded' ? undefined : session.state.fundedErrorDetails,
     isCreatingToken: true,
     offlineError: false,
     tokenError: '',
@@ -784,11 +614,7 @@ const handleStart = async (session: Session): Promise<void> => {
 }
 
 const handleClearApiKey = async (session: Session): Promise<void> => {
-  if (
-    session.state.inProgress ||
-    session.state.isCreatingToken ||
-    session.state.isSavingApiKey
-  ) {
+  if (session.state.inProgress || session.state.isCreatingToken || session.state.isSavingApiKey) {
     return
   }
   session.state = { ...session.state, isSavingApiKey: true }
@@ -820,9 +646,7 @@ const handleSaveApiKey = async (session: Session): Promise<void> => {
   if (!apiKey || !openAiApiKeyRegex.test(apiKey)) {
     session.state = {
       ...session.state,
-      apiKeyError: apiKey
-        ? GptVoiceStrings.invalidOpenAiApiKeyFormat()
-        : GptVoiceStrings.openAiApiKeyRequired(),
+      apiKeyError: apiKey ? GptVoiceStrings.invalidOpenAiApiKeyFormat() : GptVoiceStrings.openAiApiKeyRequired(),
       tokenError: '',
     }
     await publish(session)
@@ -850,10 +674,7 @@ const handleSaveApiKey = async (session: Session): Promise<void> => {
   await publish(session)
 }
 
-const captureFixture = async (
-  session: Session,
-  options: CaptureFixtureOptions,
-): Promise<void> => {
+const captureFixture = async (session: Session, options: CaptureFixtureOptions): Promise<void> => {
   if (session.fixtureRecording) {
     throw new Error('A voice fixture recording is already active')
   }
@@ -864,14 +685,12 @@ const captureFixture = async (
     await handleStart(session)
     await recording.waitForCompletion()
   } catch (error) {
-    recordingError =
-      error instanceof Error ? error : new Error('Unknown recording error')
+    recordingError = error instanceof Error ? error : new Error('Unknown recording error')
   } finally {
     try {
       await stop(session)
     } catch (error) {
-      recordingError ??=
-        error instanceof Error ? error : new Error('Unknown recording error')
+      recordingError ??= error instanceof Error ? error : new Error('Unknown recording error')
     } finally {
       session.fixtureRecording = undefined
       await Rpc.invoke(
@@ -894,10 +713,7 @@ const captureFixture = async (
   }
 }
 
-const replayFixture = async (
-  session: Session,
-  fixture: unknown,
-): Promise<void> => {
+const replayFixture = async (session: Session, fixture: unknown): Promise<void> => {
   if (session.fixtureReplay) {
     throw new Error('A voice fixture replay is already active')
   }
@@ -932,11 +748,7 @@ const clearChat = async (session: Session): Promise<void> => {
   await publish(session)
 }
 
-export const create = async (
-  id: number,
-  isTest: boolean,
-  testVoiceProvider: 'byok' | 'funded',
-): Promise<VoiceSessionState> => {
+export const create = async (id: number, isTest: boolean, testVoiceProvider: 'byok' | 'funded'): Promise<VoiceSessionState> => {
   if (sessions.has(id)) {
     throw new Error(`Voice session already exists: ${id}`)
   }
@@ -944,9 +756,7 @@ export const create = async (
   let hasOpenAiApiKey: boolean
   try {
     const existingApiKey = await openAiApiKeyStorage.read()
-    hasOpenAiApiKey =
-      (existingApiKey !== undefined && existingApiKey.trim().length > 0) ||
-      hasTestApiKey
+    hasOpenAiApiKey = (existingApiKey !== undefined && existingApiKey.trim().length > 0) || hasTestApiKey
   } catch {
     hasOpenAiApiKey = hasTestApiKey
   }
@@ -1007,10 +817,7 @@ export const getComponentState = (id: number): VoiceSessionState => {
   return getSession(id).state
 }
 
-export const setComponentState = (
-  id: number,
-  state: VoiceSessionState,
-): VoiceSessionState => {
+export const setComponentState = (id: number, state: VoiceSessionState): VoiceSessionState => {
   const session = getSession(id)
   session.state = {
     ...state,
@@ -1020,20 +827,11 @@ export const setComponentState = (
   return session.state
 }
 
-export const dispatch = async (
-  id: number,
-  action: string,
-  ...params: readonly unknown[]
-): Promise<VoiceSessionState> => {
+export const dispatch = async (id: number, action: string, ...params: readonly unknown[]): Promise<VoiceSessionState> => {
   const session = getSession(id)
   switch (action) {
     case 'addTranscript':
-      addTranscript(
-        session,
-        String(params[0]),
-        String(params[1]),
-        params[2] === 'user' ? 'user' : 'ai',
-      )
+      addTranscript(session, String(params[0]), String(params[1]), params[2] === 'user' ? 'user' : 'ai')
       break
     case 'captureFixture':
       await captureFixture(session, params[0] as CaptureFixtureOptions)
@@ -1062,11 +860,7 @@ export const dispatch = async (
       await replayFixture(session, params[0])
       break
     case 'reportWorkToolCall':
-      reportWorkToolCall(
-        session,
-        String(params[0]),
-        params[1] as VoiceWorkToolCallEvent,
-      )
+      reportWorkToolCall(session, String(params[0]), params[1] as VoiceWorkToolCallEvent)
       break
     case 'saveApiKey':
       await handleSaveApiKey(session)
@@ -1085,16 +879,10 @@ export const dispatch = async (
       })
       break
     case 'setModel':
-      if (
-        !session.state.inProgress &&
-        params[0] !== session.state.sessionModel
-      ) {
+      if (!session.state.inProgress && params[0] !== session.state.sessionModel) {
         session.state = {
           ...session.state,
-          sessionModel:
-            params[0] === RealtimeModelPreset.Standard
-              ? RealtimeModelPreset.Standard
-              : RealtimeModelPreset.Mini,
+          sessionModel: params[0] === RealtimeModelPreset.Standard ? RealtimeModelPreset.Standard : RealtimeModelPreset.Mini,
         }
         await publish(session)
       }
@@ -1112,9 +900,7 @@ export const dispatch = async (
       session.state = {
         ...session.state,
         messages: session.state.messages.map((message) =>
-          message.type === 'tool' && message.id === params[0]
-            ? { ...message, expanded: !message.expanded }
-            : message,
+          message.type === 'tool' && message.id === params[0] ? { ...message, expanded: !message.expanded } : message,
         ),
       }
       await publish(session)

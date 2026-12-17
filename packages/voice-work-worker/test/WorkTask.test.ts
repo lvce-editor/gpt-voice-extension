@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 
-const invoke =
-  jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
+const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
 jest.unstable_mockModule('../src/parts/Rpc/Rpc.ts', () => ({ invoke }))
@@ -84,11 +83,7 @@ test('uses GPT-5.6 Luna to execute tools and returns a structured summary', asyn
     summary: 'Created the mountain scene.',
   })
 
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceWorkHost.executeFunctionTool',
-    'read_workspace_file',
-    '{"path":"index.html"}',
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceWorkHost.executeFunctionTool', 'read_workspace_file', '{"path":"index.html"}')
   expect(invoke).toHaveBeenCalledWith('VoiceWorkHost.reportToolCall', 7, {
     argumentsValue: '{"path":"index.html"}',
     callId: 'call-1',
@@ -114,9 +109,7 @@ test('uses GPT-5.6 Luna to execute tools and returns a structured summary', asyn
       tools,
     }),
   )
-  expect(firstRequest.instructions).toContain(
-    "Complete the user's entire task autonomously",
-  )
+  expect(firstRequest.instructions).toContain("Complete the user's entire task autonomously")
   expect(firstRequest.text.format).toEqual(
     expect.objectContaining({
       name: 'voice_work_result',
@@ -143,9 +136,7 @@ test('accepts top-level output_text and trims the result', async () => {
     }),
   )
 
-  await expect(
-    WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 }),
-  ).resolves.toEqual({ success: true, summary: 'Finished.' })
+  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toEqual({ success: true, summary: 'Finished.' })
 })
 
 test('returns tool failures to the model so it can recover', async () => {
@@ -173,9 +164,7 @@ test('returns tool failures to the model so it can recover', async () => {
       }),
     )
 
-  await expect(
-    WorkTask.execute({ configuration, task: 'Read it', tools, workId: 1 }),
-  ).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'Read it', tools, workId: 1 })).resolves.toEqual({
     success: false,
     summary: 'The file remained locked.',
   })
@@ -242,29 +231,20 @@ test('passes computer-use screenshots as image input with tool text', async () =
   })
   expect(continuation.input).toContainEqual({
     call_id: 'call-image',
-    output:
-      'Focused window: Editor\nScreenshot supplied to the model as visual context.',
+    output: 'Focused window: Editor\nScreenshot supplied to the model as visual context.',
     type: 'function_call_output',
   })
 })
 
 test.each([
-  [
-    jsonResponse({ error: { message: 'rate limited' } }, false, 429),
-    'rate limited',
-  ],
+  [jsonResponse({ error: { message: 'rate limited' } }, false, 429), 'rate limited'],
   [jsonResponse({ error: 'plan required' }, false, 403), 'plan required'],
   [jsonResponse(null, false, 502), 'Coding request failed (502).'],
-] as const)(
-  'returns API failures as work results',
-  async (response, summary) => {
-    jest.spyOn(globalThis, 'fetch').mockResolvedValue(response)
+] as const)('returns API failures as work results', async (response, summary) => {
+  jest.spyOn(globalThis, 'fetch').mockResolvedValue(response)
 
-    await expect(
-      WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 }),
-    ).resolves.toEqual({ success: false, summary })
-  },
-)
+  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toEqual({ success: false, summary })
+})
 
 test('returns invalid JSON response failures', async () => {
   jest.spyOn(globalThis, 'fetch').mockResolvedValue({
@@ -275,19 +255,14 @@ test('returns invalid JSON response failures', async () => {
     status: 502,
   } as unknown as Response)
 
-  await expect(
-    WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 }),
-  ).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toEqual({
     success: false,
     summary: 'Coding request failed (502).',
   })
 })
 
 test.each([
-  [
-    { configuration, task: ' ', tools: [], workId: 1 },
-    'The delegated task must not be empty.',
-  ],
+  [{ configuration, task: ' ', tools: [], workId: 1 }, 'The delegated task must not be empty.'],
   [
     {
       configuration: { accessToken: '', endpoint: '' },
@@ -297,18 +272,12 @@ test.each([
     },
     'Coding model authentication is unavailable.',
   ],
-] as const)(
-  'validates work options',
-  async (
-    options: Readonly<Parameters<typeof WorkTask.execute>[0]>,
-    summary: string,
-  ) => {
-    await expect(WorkTask.execute(options)).resolves.toEqual({
-      success: false,
-      summary,
-    })
-  },
-)
+] as const)('validates work options', async (options: Readonly<Parameters<typeof WorkTask.execute>[0]>, summary: string) => {
+  await expect(WorkTask.execute(options)).resolves.toEqual({
+    success: false,
+    summary,
+  })
+})
 
 test('reports incomplete and malformed model completions', async () => {
   jest
@@ -322,15 +291,11 @@ test('reports incomplete and malformed model completions', async () => {
     )
     .mockResolvedValueOnce(jsonResponse({ output: [], status: 'completed' }))
 
-  await expect(
-    WorkTask.execute({ configuration, task: 'First', tools: [], workId: 1 }),
-  ).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'First', tools: [], workId: 1 })).resolves.toEqual({
     success: false,
     summary: 'output token limit reached',
   })
-  await expect(
-    WorkTask.execute({ configuration, task: 'Second', tools: [], workId: 1 }),
-  ).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'Second', tools: [], workId: 1 })).resolves.toEqual({
     success: false,
     summary: 'The coding model returned an invalid completion summary.',
   })

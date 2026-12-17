@@ -36,17 +36,12 @@ const createFunctionResultResponseMessage = (): string => {
   })
 }
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
 
-  if (
-    'type' in parsed &&
-    parsed.type === 'response.function_call_arguments.done'
-  ) {
+  if ('type' in parsed && parsed.type === 'response.function_call_arguments.done') {
     if (
       'call_id' in parsed &&
       typeof parsed.call_id === 'string' &&
@@ -89,9 +84,7 @@ const parseFunctionCall = (
   return undefined
 }
 
-export const executeFunctionToolCall = async (
-  parsed: unknown,
-): Promise<readonly string[]> => {
+export const executeFunctionToolCall = async (parsed: unknown): Promise<readonly string[]> => {
   const editorMessages = await executeEditorFunctionToolCall(parsed)
   if (editorMessages) {
     return editorMessages
@@ -112,8 +105,7 @@ export const executeFunctionToolCall = async (
   if (panelViewMessages) {
     return panelViewMessages
   }
-  const processExplorerMessages =
-    await executeProcessExplorerFunctionToolCall(parsed)
+  const processExplorerMessages = await executeProcessExplorerFunctionToolCall(parsed)
   if (processExplorerMessages) {
     return processExplorerMessages
   }
@@ -129,8 +121,7 @@ export const executeFunctionToolCall = async (
   if (workspaceMessages) {
     return workspaceMessages
   }
-  const workspaceFileMessages =
-    await executeWorkspaceFileFunctionToolCall(parsed)
+  const workspaceFileMessages = await executeWorkspaceFileFunctionToolCall(parsed)
   if (workspaceFileMessages) {
     return workspaceFileMessages
   }
@@ -142,42 +133,22 @@ export const executeFunctionToolCall = async (
   if (!functionCall) {
     return []
   }
-  const computerUseResult = await executeComputerUseFunctionTool(
-    functionCall.name,
-    functionCall.argumentsValue,
-    {
-      callTool: (name, argumentsValue) =>
-        Rpc.invoke('ComputerUse.callTool', name, argumentsValue),
-    },
-  )
+  const computerUseResult = await executeComputerUseFunctionTool(functionCall.name, functionCall.argumentsValue, {
+    callTool: (name, argumentsValue) => Rpc.invoke('ComputerUse.callTool', name, argumentsValue),
+  })
   if (computerUseResult !== undefined) {
-    return [
-      createToolOutputMessage(
-        functionCall.callId,
-        JSON.stringify(computerUseResult),
-      ),
-      createFunctionResultResponseMessage(),
-    ]
+    return [createToolOutputMessage(functionCall.callId, JSON.stringify(computerUseResult)), createFunctionResultResponseMessage()]
   }
 
-  const result = executeRegisteredFunctionTool(
-    functionCall.name,
-    functionCall.argumentsValue,
-  )
-  const outputMessage = createToolOutputMessage(
-    functionCall.callId,
-    JSON.stringify(result),
-  )
+  const result = executeRegisteredFunctionTool(functionCall.name, functionCall.argumentsValue)
+  const outputMessage = createToolOutputMessage(functionCall.callId, JSON.stringify(result))
   if (functionCall.name === 'wait_for_user') {
     return [outputMessage]
   }
   return [outputMessage, createFunctionResultResponseMessage()]
 }
 
-const getFunctionToolOutput = (
-  messages: readonly string[],
-  callId: string,
-): string => {
+const getFunctionToolOutput = (messages: readonly string[], callId: string): string => {
   for (const message of messages) {
     let parsed: unknown
     try {
@@ -204,10 +175,7 @@ const getFunctionToolOutput = (
   throw new Error('Function tool did not return an output.')
 }
 
-export const executeFunctionTool = async (
-  name: string,
-  argumentsValue: string,
-): Promise<string> => {
+export const executeFunctionTool = async (name: string, argumentsValue: string): Promise<string> => {
   const callId = 'voice-work-call'
   const messages = await executeFunctionToolCall({
     arguments: argumentsValue,

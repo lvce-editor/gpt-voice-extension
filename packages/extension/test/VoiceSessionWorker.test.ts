@@ -1,9 +1,5 @@
 import type * as Api from '@lvce-editor/api'
-import type {
-  VoiceWorkConfiguration,
-  VoiceWorkResult,
-  VoiceWorkToolCallEvent,
-} from 'voice-shared'
+import type { VoiceWorkConfiguration, VoiceWorkResult, VoiceWorkToolCallEvent } from 'voice-shared'
 import { beforeAll, beforeEach, expect, jest, test } from '@jest/globals'
 import { createRenderState } from '../src/parts/RenderTestHelpers.ts'
 
@@ -19,11 +15,7 @@ const writeFile = jest.fn<typeof Api.writeFile>()
 const getRealtimeTools = jest.fn(async () => [])
 const executeFunctionToolCall = jest.fn(async () => [])
 const executeWorkTask = jest.fn<
-  (
-    task: string,
-    configuration: VoiceWorkConfiguration,
-    onToolCall: (event: VoiceWorkToolCallEvent) => Promise<void>,
-  ) => Promise<VoiceWorkResult>
+  (task: string, configuration: VoiceWorkConfiguration, onToolCall: (event: VoiceWorkToolCallEvent) => Promise<void>) => Promise<VoiceWorkResult>
 >(async () => ({
   success: true,
   summary: 'finished',
@@ -32,8 +24,7 @@ const getWorkToolDefinition = jest.fn(async () => ({
   name: 'do_work',
   type: 'function',
 }))
-const invoke =
-  jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
+const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
 const disposeRpc = jest.fn<() => Promise<void>>()
 
 class FakeMessagePort {
@@ -43,9 +34,7 @@ class FakeMessagePort {
   readonly start = jest.fn()
 }
 
-const channels: Array<
-  Readonly<{ port1: FakeMessagePort; port2: FakeMessagePort }>
-> = []
+const channels: Array<Readonly<{ port1: FakeMessagePort; port2: FakeMessagePort }>> = []
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
 jest.unstable_mockModule('@lvce-editor/api', () => {
@@ -65,22 +54,18 @@ jest.unstable_mockModule('@lvce-editor/api', () => {
 })
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
-jest.unstable_mockModule(
-  '../src/parts/VoiceFunctionCallingWorker/VoiceFunctionCallingWorker.ts',
-  () => ({ executeFunctionToolCall, getRealtimeTools }),
-)
+jest.unstable_mockModule('../src/parts/VoiceFunctionCallingWorker/VoiceFunctionCallingWorker.ts', () => ({
+  executeFunctionToolCall,
+  getRealtimeTools,
+}))
 
 // eslint-disable-next-line jest/no-restricted-jest-methods
-jest.unstable_mockModule(
-  '../src/parts/VoiceWorkWorker/VoiceWorkWorker.ts',
-  () => ({
-    execute: executeWorkTask,
-    getToolDefinition: getWorkToolDefinition,
-  }),
-)
+jest.unstable_mockModule('../src/parts/VoiceWorkWorker/VoiceWorkWorker.ts', () => ({
+  execute: executeWorkTask,
+  getToolDefinition: getWorkToolDefinition,
+}))
 
-const VoiceSessionWorker =
-  await import('../src/parts/VoiceSessionWorker/VoiceSessionWorker.ts')
+const VoiceSessionWorker = await import('../src/parts/VoiceSessionWorker/VoiceSessionWorker.ts')
 
 beforeAll(() => {
   Object.defineProperty(globalThis, 'MessageChannel', {
@@ -144,18 +129,12 @@ beforeEach(() => {
   VoiceSessionWorker.setRefreshAudioDebugViews(async () => undefined)
 })
 
-const getCommandMap = (): Record<
-  string,
-  (...args: readonly unknown[]) => unknown
-> => {
-  const options = createRpc.mock.calls[0]?.[0]
+const getCommandMap = (): Record<string, (...args: readonly unknown[]) => unknown> => {
+  const options = createRpc.mock.calls.at(0)?.[0]
   if (!options?.commandMap) {
     throw new Error('Expected voice session RPC command map')
   }
-  return options.commandMap as Record<
-    string,
-    (...args: readonly unknown[]) => unknown
-  >
+  return options.commandMap as Record<string, (...args: readonly unknown[]) => unknown>
 }
 
 test('creates one ID-based worker RPC and forwards session operations', async () => {
@@ -182,11 +161,9 @@ test('exposes delegated work and only realtime-safe tools to the session worker'
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await expect(commandMap['VoiceHost.getRegisteredTools']?.()).resolves.toEqual(
-    [{ name: 'do_work', type: 'function' }],
-  )
+  await expect(commandMap['VoiceHost.getRegisteredTools']()).resolves.toEqual([{ name: 'do_work', type: 'function' }])
   await expect(
-    commandMap['VoiceHost.executeWorkTask']?.(1, 'work-call', 'task', {
+    commandMap['VoiceHost.executeWorkTask'](1, 'work-call', 'task', {
       accessToken: 'token',
       endpoint: 'https://api.openai.com/v1/responses',
     }),
@@ -201,25 +178,19 @@ test('exposes delegated work and only realtime-safe tools to the session worker'
     },
     expect.any(Function),
   )
-  const onToolCall = executeWorkTask.mock.calls[0]?.[2]
+  const onToolCall = executeWorkTask.mock.calls.at(0)?.[2]
   await onToolCall?.({
     argumentsValue: '{}',
     callId: 'read-call',
     name: 'read_workspace_file',
     type: 'started',
   })
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceSession.dispatch',
-    1,
-    'reportWorkToolCall',
-    'work-call',
-    {
-      argumentsValue: '{}',
-      callId: 'read-call',
-      name: 'read_workspace_file',
-      type: 'started',
-    },
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceSession.dispatch', 1, 'reportWorkToolCall', 'work-call', {
+    argumentsValue: '{}',
+    callId: 'read-call',
+    name: 'read_workspace_file',
+    type: 'started',
+  })
 })
 
 test('adapts WebRTC data channels and worker state updates', async () => {
@@ -227,7 +198,7 @@ test('adapts WebRTC data channels and worker state updates', async () => {
   await VoiceSessionWorker.create(false, 'byok', listener)
   const commandMap = getCommandMap()
 
-  await commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key')
+  await commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')
   expect(startWebRtcAudioStream).toHaveBeenCalledWith(
     expect.objectContaining({
       audioConstraints: {
@@ -241,20 +212,15 @@ test('adapts WebRTC data channels and worker state updates', async () => {
       uid: -1,
     }),
   )
-  const dataChannel = channels[0]
+  const dataChannel = channels.at(0)
   dataChannel?.port2.onmessage?.({ data: { type: 'server-event' } })
   dataChannel?.port2.onmessage?.({ data: 'raw-server-event' })
   await Promise.resolve()
-  expect(invoke).toHaveBeenCalledWith(
-    'VoiceSession.dispatch',
-    1,
-    'data',
-    '{"type":"server-event"}',
-  )
+  expect(invoke).toHaveBeenCalledWith('VoiceSession.dispatch', 1, 'data', '{"type":"server-event"}')
 
-  await commandMap['VoiceHost.sendWebRtcMessage']?.(1, 'client-event')
+  await commandMap['VoiceHost.sendWebRtcMessage'](1, 'client-event')
   expect(dataChannel?.port2.postMessage).toHaveBeenCalledWith('client-event')
-  await commandMap['VoiceHost.setRemoteDescription']?.(-1, 'answer-sdp')
+  await commandMap['VoiceHost.setRemoteDescription'](-1, 'answer-sdp')
   expect(setRemoteDescription).toHaveBeenCalledWith({
     sdp: 'answer-sdp',
     type: 'answer',
@@ -262,15 +228,13 @@ test('adapts WebRTC data channels and worker state updates', async () => {
   })
 
   const nextState = createRenderState({ inProgress: true })
-  commandMap['VoiceHost.updateState']?.(1, nextState, true)
-  commandMap['VoiceHost.updateState']?.(99, nextState, false)
+  commandMap['VoiceHost.updateState'](1, nextState, true)
+  commandMap['VoiceHost.updateState'](99, nextState, false)
   expect(listener).toHaveBeenCalledWith(nextState, true)
-  await commandMap['VoiceHost.stopWebRtc']?.(1, -1)
+  await commandMap['VoiceHost.stopWebRtc'](1, -1)
   expect(stopWebRtcAudioStream).toHaveBeenCalledWith(-1)
   expect(dataChannel?.port2.close).toHaveBeenCalled()
-  await expect(
-    commandMap['VoiceHost.sendWebRtcMessage']?.(1, 'late-event'),
-  ).rejects.toThrow('Voice WebRTC data channel is not connected')
+  await expect(commandMap['VoiceHost.sendWebRtcMessage'](1, 'late-event')).rejects.toThrow('Voice WebRTC data channel is not connected')
 })
 
 test('uses configured microphone audio processing constraints', async () => {
@@ -288,7 +252,7 @@ test('uses configured microphone audio processing constraints', async () => {
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key')
+  await commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')
 
   expect(startWebRtcAudioStream).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -308,8 +272,8 @@ test('routes audio-debug capture and storage through the worker', async () => {
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key')
-  const audioChannel = channels[1]
+  await commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')
+  const audioChannel = channels.at(1)
   const audio = new Blob(['audio'], { type: 'audio/webm' })
   audioChannel?.port2.onmessage?.({ data: 'not-a-blob' })
   audioChannel?.port2.onmessage?.({ data: audio })
@@ -318,16 +282,10 @@ test('routes audio-debug capture and storage through the worker', async () => {
   expect(invoke).toHaveBeenCalledWith('AudioDebug.save', audio)
   expect(refresh).toHaveBeenCalled()
 
-  await expect(
-    VoiceSessionWorker.audioDebugStorage.clearAll(),
-  ).resolves.toBeUndefined()
+  await expect(VoiceSessionWorker.audioDebugStorage.clearAll()).resolves.toBeUndefined()
   await expect(VoiceSessionWorker.audioDebugStorage.list()).resolves.toEqual([])
-  await expect(
-    VoiceSessionWorker.audioDebugStorage.read('gpt-voice-audio:///test.webm'),
-  ).resolves.toBeInstanceOf(Blob)
-  await expect(
-    VoiceSessionWorker.audioDebugStorage.save(audio),
-  ).resolves.toEqual({ name: 'recording.webm' })
+  await expect(VoiceSessionWorker.audioDebugStorage.read('gpt-voice-audio:///test.webm')).resolves.toBeInstanceOf(Blob)
+  await expect(VoiceSessionWorker.audioDebugStorage.save(audio)).resolves.toEqual({ name: 'recording.webm' })
   expect(invoke).toHaveBeenCalledWith('AudioDebug.clearAll')
 })
 
@@ -336,16 +294,12 @@ test('closes a partially created transport when WebRTC startup fails', async () 
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await expect(
-    commandMap['VoiceHost.startWebRtc']?.(1, -1, 'ephemeral-key'),
-  ).rejects.toThrow('microphone denied')
+  await expect(commandMap['VoiceHost.startWebRtc'](1, -1, 'ephemeral-key')).rejects.toThrow('microphone denied')
   expect(channels[0]?.port2.close).toHaveBeenCalled()
 })
 
 test('cleans up a listener when worker session creation fails', async () => {
   invoke.mockRejectedValueOnce(new Error('worker failed'))
 
-  await expect(
-    VoiceSessionWorker.create(false, 'byok', jest.fn()),
-  ).rejects.toThrow('worker failed')
+  await expect(VoiceSessionWorker.create(false, 'byok', jest.fn())).rejects.toThrow('worker failed')
 })

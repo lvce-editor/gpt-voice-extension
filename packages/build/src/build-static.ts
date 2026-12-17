@@ -20,10 +20,7 @@ const readJson = async <T>(file: string): Promise<T> => {
   return JSON.parse(content) as T
 }
 
-const assertgptvoiceExtensionEntry = (
-  entries: readonly Record<string, unknown>[],
-  file: string,
-): Record<string, unknown> => {
+const assertgptvoiceExtensionEntry = (entries: readonly Record<string, unknown>[], file: string): Record<string, unknown> => {
   const entry = entries.find((entry) => entry.id === extensionId)
   if (!entry) {
     throw new Error(`Expected ${file} to include ${extensionId}`)
@@ -31,56 +28,32 @@ const assertgptvoiceExtensionEntry = (
   return entry
 }
 
-const assertStaticgptvoiceExtension = async (
-  commitHash: string,
-): Promise<void> => {
+const assertStaticgptvoiceExtension = async (commitHash: string): Promise<void> => {
   const commitDir = path.join(root, 'dist', commitHash)
   const extensionDir = path.join(commitDir, 'extensions', extensionId)
   const extensionJsonPath = path.join(extensionDir, 'extension.json')
   const extensionsJsonPath = path.join(commitDir, 'config', 'extensions.json')
-  const webExtensionsJsonPath = path.join(
-    commitDir,
-    'config',
-    'webExtensions.json',
-  )
+  const webExtensionsJsonPath = path.join(commitDir, 'config', 'webExtensions.json')
 
   await assertFileExists(extensionJsonPath)
 
-  const extensionJson =
-    await readJson<Record<string, unknown>>(extensionJsonPath)
+  const extensionJson = await readJson<Record<string, unknown>>(extensionJsonPath)
   if (typeof extensionJson.browser !== 'string' || !extensionJson.browser) {
     throw new Error(`Expected ${extensionJsonPath} to define a browser entry`)
   }
   await assertFileExists(path.join(extensionDir, extensionJson.browser))
 
-  const extensionsJson =
-    await readJson<readonly Record<string, unknown>[]>(extensionsJsonPath)
-  const extensionEntry = assertgptvoiceExtensionEntry(
-    extensionsJson,
-    extensionsJsonPath,
-  )
+  const extensionsJson = await readJson<readonly Record<string, unknown>[]>(extensionsJsonPath)
+  const extensionEntry = assertgptvoiceExtensionEntry(extensionsJson, extensionsJsonPath)
   const expectedPath = `${staticPathPrefix}/${commitHash}/extensions/${extensionId}`
-  if (
-    typeof extensionEntry.path !== 'string' ||
-    extensionEntry.path !== expectedPath
-  ) {
-    throw new Error(
-      `Expected ${extensionsJsonPath} path for ${extensionId} to be ${expectedPath}, got ${extensionEntry.path}`,
-    )
+  if (typeof extensionEntry.path !== 'string' || extensionEntry.path !== expectedPath) {
+    throw new Error(`Expected ${extensionsJsonPath} path for ${extensionId} to be ${expectedPath}, got ${extensionEntry.path}`)
   }
 
-  const webExtensionsJson = await readJson<readonly Record<string, unknown>[]>(
-    webExtensionsJsonPath,
-  )
+  const webExtensionsJson = await readJson<readonly Record<string, unknown>[]>(webExtensionsJsonPath)
   assertgptvoiceExtensionEntry(webExtensionsJson, webExtensionsJsonPath)
 
-  const workerPath = path.join(
-    commitDir,
-    'packages',
-    'extension-management-worker',
-    'dist',
-    'extensionManagementWorkerMain.js',
-  )
+  const workerPath = path.join(commitDir, 'packages', 'extension-management-worker', 'dist', 'extensionManagementWorkerMain.js')
   const worker = await readFile(workerPath, 'utf8')
   const requiredRuntimeContext = [
     `return typeof assetDir !== 'string' || assetDir.length === 0;`,
@@ -89,9 +62,7 @@ const assertStaticgptvoiceExtension = async (
     `platform: Web`,
   ]
   if (requiredRuntimeContext.some((snippet) => !worker.includes(snippet))) {
-    throw new Error(
-      `Expected ${workerPath} to include static web runtime context resolution`,
-    )
+    throw new Error(`Expected ${workerPath} to include static web runtime context resolution`)
   }
 }
 
@@ -119,10 +90,6 @@ const { commitHash } = await exportStatic({
   root,
 })
 
-await cp(
-  path.join(root, 'dist2'),
-  path.join(root, 'dist', commitHash, 'extensions', extensionId),
-  { recursive: true, force: true },
-)
+await cp(path.join(root, 'dist2'), path.join(root, 'dist', commitHash, 'extensions', extensionId), { recursive: true, force: true })
 
 await assertStaticgptvoiceExtension(commitHash)

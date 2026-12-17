@@ -1,8 +1,4 @@
-import {
-  type VirtualDomNode,
-  text,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { type VirtualDomNode, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import { formatToolCallValue } from '../ToolCall/ToolCall.ts'
 
@@ -24,15 +20,6 @@ const toolCallValueNode: VirtualDomNode = {
   type: VirtualDomElements.Pre,
 }
 
-export const renderToolCallSection = (
-  label: string,
-  value: string,
-): readonly VirtualDomNode[] => {
-  return [
-    toolCallSectionNode,
-    toolCallLabelNode,
-    text(label),
-    toolCallValueNode,
-    text(formatToolCallValue(value)),
-  ]
+export const renderToolCallSection = (label: string, value: string): readonly VirtualDomNode[] => {
+  return [toolCallSectionNode, toolCallLabelNode, text(label), toolCallValueNode, text(formatToolCallValue(value))]
 }

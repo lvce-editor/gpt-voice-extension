@@ -48,10 +48,7 @@ test('exposes workspace file tool definitions', () => {
   expect(workspaceFileFunctionTools[0]?.parameters.required).toBeUndefined()
   expect(workspaceFileFunctionTools[1]?.parameters.required).toEqual(['query'])
   expect(workspaceFileFunctionTools[2]?.parameters.required).toEqual(['path'])
-  expect(workspaceFileFunctionTools[3]?.parameters.required).toEqual([
-    'path',
-    'content',
-  ])
+  expect(workspaceFileFunctionTools[3]?.parameters.required).toEqual(['path', 'content'])
   expect(workspaceFileFunctionTools[4]?.parameters.required).toEqual(['path'])
   expect(workspaceFileFunctionTools[5]?.parameters.required).toEqual(['path'])
   expect(workspaceFileFunctionTools[6]?.parameters.required).toBeUndefined()
@@ -151,9 +148,7 @@ test('rejects arguments for the recently opened folders quick pick', async () =>
 
 test('reports failures opening the recently opened folders quick pick', async () => {
   const mainAreaApi = createMainAreaApi()
-  jest
-    .mocked(mainAreaApi.showRecentFoldersQuickPick)
-    .mockRejectedValue(new Error('Quick pick unavailable'))
+  jest.mocked(mainAreaApi.showRecentFoldersQuickPick).mockRejectedValue(new Error('Quick pick unavailable'))
   const messages = await executeWorkspaceFileFunctionToolCall(
     {
       arguments: '{}',
@@ -187,13 +182,9 @@ test.each([
     { fileSystemApi, mainAreaApi },
   )
 
-  expect(mainAreaApi[method as 'openUri' | 'closeUri']).toHaveBeenCalledWith(
-    'file:///workspace/src/index.ts',
-  )
+  expect(mainAreaApi[method as 'openUri' | 'closeUri']).toHaveBeenCalledWith('file:///workspace/src/index.ts')
   expect(getToolOutput(messages || [])).toEqual(
-    name === 'open_workspace_file'
-      ? { opened: true, path: 'src/index.ts' }
-      : { closed: true, path: 'src/index.ts' },
+    name === 'open_workspace_file' ? { opened: true, path: 'src/index.ts' } : { closed: true, path: 'src/index.ts' },
   )
 })
 
@@ -228,57 +219,51 @@ test.each([
     '.github/workflows/release.yml',
     'Pass an exact file path relative to the workspace, such as {"path":"src/index.ts"}. If the path is unknown or was not found, call search_workspace_files with the filename, then retry with a returned path. Check if the user meant ".github/workflows/release.yaml" instead.',
   ],
-])(
-  'suggests the alternative YAML extension for a missing %s file',
-  async (path, hint) => {
-    const fileSystemApi = createFileSystemApi()
-    jest.mocked(fileSystemApi.exists).mockResolvedValue(false)
-    const mainAreaApi = createMainAreaApi()
-    const messages = await executeWorkspaceFileFunctionToolCall(
-      {
-        arguments: JSON.stringify({ path }),
-        call_id: 'open-call',
-        name: 'open_workspace_file',
-        type: 'response.function_call_arguments.done',
-      },
-      { fileSystemApi, mainAreaApi },
-    )
+])('suggests the alternative YAML extension for a missing %s file', async (path, hint) => {
+  const fileSystemApi = createFileSystemApi()
+  jest.mocked(fileSystemApi.exists).mockResolvedValue(false)
+  const mainAreaApi = createMainAreaApi()
+  const messages = await executeWorkspaceFileFunctionToolCall(
+    {
+      arguments: JSON.stringify({ path }),
+      call_id: 'open-call',
+      name: 'open_workspace_file',
+      type: 'response.function_call_arguments.done',
+    },
+    { fileSystemApi, mainAreaApi },
+  )
 
-    expect(mainAreaApi.openUri).not.toHaveBeenCalled()
-    expect(getToolOutput(messages || [])).toEqual({
-      error: `Workspace file "${path}" was not found.`,
-      hint,
-      tool: 'open_workspace_file',
-    })
-  },
-)
+  expect(mainAreaApi.openUri).not.toHaveBeenCalled()
+  expect(getToolOutput(messages || [])).toEqual({
+    error: `Workspace file "${path}" was not found.`,
+    hint,
+    tool: 'open_workspace_file',
+  })
+})
 
-test.each(['open_workspace_file', 'close_workspace_file'])(
-  'returns relative path guidance for invalid %s calls',
-  async (name) => {
-    const mainAreaApi = createMainAreaApi()
-    const messages = await executeWorkspaceFileFunctionToolCall(
-      {
-        arguments: '{"path":"../outside.ts"}',
-        call_id: `${name}-call`,
-        name,
-        type: 'response.function_call_arguments.done',
-      },
-      { fileSystemApi: createFileSystemApi(), mainAreaApi },
-    )
+test.each(['open_workspace_file', 'close_workspace_file'])('returns relative path guidance for invalid %s calls', async (name) => {
+  const mainAreaApi = createMainAreaApi()
+  const messages = await executeWorkspaceFileFunctionToolCall(
+    {
+      arguments: '{"path":"../outside.ts"}',
+      call_id: `${name}-call`,
+      name,
+      type: 'response.function_call_arguments.done',
+    },
+    { fileSystemApi: createFileSystemApi(), mainAreaApi },
+  )
 
-    expect(mainAreaApi.openUri).not.toHaveBeenCalled()
-    expect(mainAreaApi.closeUri).not.toHaveBeenCalled()
-    expect(getToolOutput(messages || [])).toEqual({
-      error: 'Workspace file path cannot leave the opened workspace.',
-      hint:
-        name === 'open_workspace_file'
-          ? 'Pass an exact file path relative to the workspace, such as {"path":"src/index.ts"}. If the path is unknown or was not found, call search_workspace_files with the filename, then retry with a returned path.'
-          : 'Pass a file path relative to the workspace, such as {"path":"src/index.ts"}. Never pass an absolute path or URI.',
-      tool: name,
-    })
-  },
-)
+  expect(mainAreaApi.openUri).not.toHaveBeenCalled()
+  expect(mainAreaApi.closeUri).not.toHaveBeenCalled()
+  expect(getToolOutput(messages || [])).toEqual({
+    error: 'Workspace file path cannot leave the opened workspace.',
+    hint:
+      name === 'open_workspace_file'
+        ? 'Pass an exact file path relative to the workspace, such as {"path":"src/index.ts"}. If the path is unknown or was not found, call search_workspace_files with the filename, then retry with a returned path.'
+        : 'Pass a file path relative to the workspace, such as {"path":"src/index.ts"}. Never pass an absolute path or URI.',
+    tool: name,
+  })
+})
 
 test('lists the workspace root by default', async () => {
   const fileSystemApi = createFileSystemApi()
@@ -292,9 +277,7 @@ test('lists the workspace root by default', async () => {
     { fileSystemApi },
   )
 
-  expect(fileSystemApi.readDirWithFileTypes).toHaveBeenCalledWith(
-    'file:///workspace',
-  )
+  expect(fileSystemApi.readDirWithFileTypes).toHaveBeenCalledWith('file:///workspace')
   expect(getToolOutput(messages || [])).toEqual({
     entries: [
       { name: 'package.json', type: 'file' },
@@ -319,21 +302,17 @@ test('lists a workspace subdirectory', async () => {
     { fileSystemApi },
   )
 
-  expect(fileSystemApi.readDirWithFileTypes).toHaveBeenCalledWith(
-    'file:///workspace/src',
-  )
+  expect(fileSystemApi.readDirWithFileTypes).toHaveBeenCalledWith('file:///workspace/src')
 })
 
 test('searches for workspace files in nested directories', async () => {
   const fileSystemApi = createFileSystemApi()
-  jest
-    .mocked(fileSystemApi.readDirWithFileTypes)
-    .mockImplementation(async (uri) => {
-      if (uri === 'file:///workspace') {
-        return [{ name: '.devcontainer', type: 3 }]
-      }
-      return [{ name: 'devcontainer.json', type: 7 }]
-    })
+  jest.mocked(fileSystemApi.readDirWithFileTypes).mockImplementation(async (uri) => {
+    if (uri === 'file:///workspace') {
+      return [{ name: '.devcontainer', type: 3 }]
+    }
+    return [{ name: 'devcontainer.json', type: 7 }]
+  })
   const messages = await executeWorkspaceFileFunctionToolCall(
     {
       arguments: JSON.stringify({ query: 'devcontainer json' }),
@@ -386,12 +365,8 @@ test('reads a workspace file', async () => {
   )
 
   expect(messages).toHaveLength(2)
-  expect(mainAreaApi.readOpenTextDocument).toHaveBeenCalledWith(
-    'file:///workspace/src/index.ts',
-  )
-  expect(fileSystemApi.readFile).toHaveBeenCalledWith(
-    'file:///workspace/src/index.ts',
-  )
+  expect(mainAreaApi.readOpenTextDocument).toHaveBeenCalledWith('file:///workspace/src/index.ts')
+  expect(fileSystemApi.readFile).toHaveBeenCalledWith('file:///workspace/src/index.ts')
   expect(getToolOutput(messages || [])).toEqual({
     content: 'const value = 1',
     path: 'src/index.ts',
@@ -401,9 +376,7 @@ test('reads a workspace file', async () => {
 test('reads live contents from an open text editor', async () => {
   const fileSystemApi = createFileSystemApi()
   const mainAreaApi = createMainAreaApi()
-  jest
-    .mocked(mainAreaApi.readOpenTextDocument)
-    .mockResolvedValue('const unsaved = true')
+  jest.mocked(mainAreaApi.readOpenTextDocument).mockResolvedValue('const unsaved = true')
   const messages = await executeWorkspaceFileFunctionToolCall(
     {
       arguments: JSON.stringify({ path: 'src/index.ts' }),
@@ -440,14 +413,8 @@ test('writes a workspace file from an output item event', async () => {
     { fileSystemApi, mainAreaApi },
   )
 
-  expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith(
-    'file:///workspace/src/index.ts',
-    'const value = 2',
-  )
-  expect(fileSystemApi.writeFile).toHaveBeenCalledWith(
-    'file:///workspace/src/index.ts',
-    'const value = 2',
-  )
+  expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith('file:///workspace/src/index.ts', 'const value = 2')
+  expect(fileSystemApi.writeFile).toHaveBeenCalledWith('file:///workspace/src/index.ts', 'const value = 2')
   expect(getToolOutput(messages || [])).toEqual({
     path: 'src/index.ts',
     written: true,
@@ -471,10 +438,7 @@ test('writes through an open text editor instead of the filesystem', async () =>
     { fileSystemApi, mainAreaApi },
   )
 
-  expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith(
-    'file:///workspace/src/index.ts',
-    'const value = 2',
-  )
+  expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith('file:///workspace/src/index.ts', 'const value = 2')
   expect(fileSystemApi.writeFile).not.toHaveBeenCalled()
   expect(getToolOutput(messages || [])).toEqual({
     path: 'src/index.ts',
@@ -483,10 +447,7 @@ test('writes through an open text editor instead of the filesystem', async () =>
 })
 
 test.each([
-  [
-    '{"path":"../outside.txt"}',
-    'Workspace file path cannot leave the opened workspace.',
-  ],
+  ['{"path":"../outside.txt"}', 'Workspace file path cannot leave the opened workspace.'],
   ['{}', 'Function tool argument "path" must be a string.'],
   ['[]', 'Function tool arguments must be a JSON object.'],
   ['{', 'Function tool arguments must be valid JSON.'],
@@ -552,9 +513,7 @@ test('returns invalid directory argument errors to the model', async () => {
 
 test('returns filesystem failures with actionable listing guidance', async () => {
   const fileSystemApi = createFileSystemApi()
-  jest
-    .mocked(fileSystemApi.readDirWithFileTypes)
-    .mockRejectedValue(new TypeError('URI must be valid'))
+  jest.mocked(fileSystemApi.readDirWithFileTypes).mockRejectedValue(new TypeError('URI must be valid'))
   const messages = await executeWorkspaceFileFunctionToolCall(
     {
       arguments: '{}',
@@ -591,7 +550,5 @@ test.each([
   { item: {}, type: 'response.output_item.done' },
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
 ])('ignores non-workspace function call %#', async (event) => {
-  await expect(
-    executeWorkspaceFileFunctionToolCall(event),
-  ).resolves.toBeUndefined()
+  await expect(executeWorkspaceFileFunctionToolCall(event)).resolves.toBeUndefined()
 })

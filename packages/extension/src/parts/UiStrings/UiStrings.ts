@@ -3,10 +3,8 @@ export const ClearChat = 'Clear Chat'
 export const CreatingToken = 'Creating token'
 export const FailedToClearOpenAiApiKey = 'Failed to clear OpenAI API key.'
 export const FailedToCreateToken = 'Failed to create token.'
-export const FailedToCreateTokenWithDetails =
-  'Failed to create token. Check your network and API key.'
-export const FundedVoiceClosed =
-  'The backend-funded voice connection closed. Start again to reconnect.'
+export const FailedToCreateTokenWithDetails = 'Failed to create token. Check your network and API key.'
+export const FundedVoiceClosed = 'The backend-funded voice connection closed. Start again to reconnect.'
 export const FundedVoiceUnavailable = 'Backend-funded voice is unavailable.'
 export const FailedToSaveOpenAiApiKey = 'Failed to save OpenAI API key.'
 export const GptVoice = 'Gpt Voice'
@@ -16,15 +14,11 @@ export const InProgress = 'In Progress'
 export const InvalidOpenAiApiKey = 'OpenAI API key is invalid (401/403).'
 export const InvalidOpenAiApiKeyFormat = 'OpenAI API key format looks invalid.'
 export const MissingOpenAiApiKey = 'NO_API_KEY: OpenAI API key is not set.'
-export const MissingOpenAiApiKeyPrompt =
-  'NO_API_KEY: Add your OpenAI API key above to start.'
-export const NetworkFailure =
-  'Network failure while creating token. Retry and check your internet connection.'
+export const MissingOpenAiApiKeyPrompt = 'NO_API_KEY: Add your OpenAI API key above to start.'
+export const NetworkFailure = 'Network failure while creating token. Retry and check your internet connection.'
 export const OpenAiApiKeyRequired = 'OpenAI API key is required.'
-export const OpenAiApiKeyRequiredForVoice =
-  'OpenAI API key required to start a live voice session.'
-export const OfflineDescription =
-  'Voice needs an internet connection. Reconnect, then try again.'
+export const OpenAiApiKeyRequiredForVoice = 'OpenAI API key required to start a live voice session.'
+export const OfflineDescription = 'Voice needs an internet connection. Reconnect, then try again.'
 export const OfflineErrorCode = 'Error code: ERR_INTERNET_DISCONNECTED'
 export const OfflineTitle = "You're offline."
 export const RealtimeMiniModel = 'Model: Realtime 2.1 mini (cheaper)'
@@ -37,8 +31,7 @@ export const StartTalking = 'Start talking'
 export const StopTalking = 'Stop talking'
 export const TryAgain = 'Try again'
 export const MonthlyAllowanceExceeded = 'Monthly AI allowance reached'
-export const MonthlyAllowanceDescription =
-  "You've used the AI included with your current plan. Upgrade to continue using voice."
+export const MonthlyAllowanceDescription = "You've used the AI included with your current plan. Upgrade to continue using voice."
 export const MonthlyAllowanceErrorDescription = 'Monthly allowance exceeded.'
 export const ErrorCode = 'Error code'
 export const ErrorDescription = 'Description'
@@ -48,8 +41,7 @@ export const ViewPlansAndPricing = 'View plans and pricing'
 export const UseOwnApiKey = 'Use your own API key'
 export const UseBetter = 'Use better'
 export const UseCheap = 'Use cheap'
-export const WelcomeDescription =
-  'Your key is stored in extension secret storage. Press Save to continue.'
+export const WelcomeDescription = 'Your key is stored in extension secret storage. Press Save to continue.'
 
 export const VoiceChatActions = 'Voice chat actions'
 export const AudioRecordingActions = 'Voice audio recording actions'

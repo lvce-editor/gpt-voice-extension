@@ -6,25 +6,14 @@ import { dirname, join } from 'node:path'
 const require = createRequire(import.meta.url)
 
 const getRendererBundle = (): string => {
-  const packageJsonPath =
-    require.resolve('@lvce-editor/static-server/package.json')
+  const packageJsonPath = require.resolve('@lvce-editor/static-server/package.json')
   const staticDirectory = join(dirname(packageJsonPath), 'static')
-  const rendererRelativePath = join(
-    'packages',
-    'renderer-process',
-    'dist',
-    'rendererProcessMain.js',
-  )
-  const revision = readdirSync(staticDirectory).find((entry) =>
-    existsSync(join(staticDirectory, entry, rendererRelativePath)),
-  )
+  const rendererRelativePath = join('packages', 'renderer-process', 'dist', 'rendererProcessMain.js')
+  const revision = readdirSync(staticDirectory).find((entry) => existsSync(join(staticDirectory, entry, rendererRelativePath)))
   if (!revision) {
     throw new Error('Could not find the dev renderer bundle')
   }
-  return readFileSync(
-    join(staticDirectory, revision, rendererRelativePath),
-    'utf8',
-  )
+  return readFileSync(join(staticDirectory, revision, rendererRelativePath), 'utf8')
 }
 
 test('dev runtime captures one microphone recording per stopped speech turn', () => {

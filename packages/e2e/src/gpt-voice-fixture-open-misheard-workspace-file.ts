@@ -102,8 +102,7 @@ const fixture = {
       event: {
         item: {
           call_id: 'call_2',
-          output:
-            '{"matches":["style.css"],"query":"style.css","truncated":false}',
+          output: '{"matches":["style.css"],"query":"style.css","truncated":false}',
           type: 'function_call_output',
         },
         type: 'conversation.item.create',
@@ -156,30 +155,14 @@ const fixture = {
     },
   ],
 } as const
-const expectedToolCallLabels = [
-  'Ran search_workspace_files',
-  'Ran search_workspace_files',
-  'Ran open_workspace_file',
-] as const
+const expectedToolCallLabels = ['Ran search_workspace_files', 'Ran search_workspace_files', 'Ran open_workspace_file'] as const
 
 export const name = 'gpt-voice-fixture-open-misheard-workspace-file'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
   await Main.closeAllEditors()
   const workspaceUri = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    workspaceUri + '/style.css',
-    'Voice fixture workspace file',
-  )
+  await FileSystem.writeFile(workspaceUri + '/style.css', 'Voice fixture workspace file')
   await Workspace.setUri(workspaceUri)
 
   await Command.executeExtensionCommand('GptVoice.setIsTest')

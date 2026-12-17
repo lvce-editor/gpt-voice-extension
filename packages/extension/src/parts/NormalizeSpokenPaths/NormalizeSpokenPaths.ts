@@ -7,10 +7,7 @@ const isSlash = (value: string | undefined): boolean => {
   return value?.toLowerCase() === 'slash'
 }
 
-const parseSpokenPath = (
-  words: readonly string[],
-  startIndex: number,
-): NormalizedPath | undefined => {
+const parseSpokenPath = (words: readonly string[], startIndex: number): NormalizedPath | undefined => {
   let index = startIndex
   let segmentCount = 0
   let value = ''

@@ -41,24 +41,16 @@ export const validateFixture = (value: unknown): VoiceFixture => {
   }
   for (const [index, entry] of value.trace.entries()) {
     if (!isRecord(entry)) {
-      throw new TypeError(
-        `Voice fixture trace entry ${index} must be an object`,
-      )
+      throw new TypeError(`Voice fixture trace entry ${index} must be an object`)
     }
     if (entry.direction !== 'client' && entry.direction !== 'server') {
-      throw new TypeError(
-        `Voice fixture trace entry ${index} has an invalid direction`,
-      )
+      throw new TypeError(`Voice fixture trace entry ${index} has an invalid direction`)
     }
     if (typeof entry.atMs !== 'number' || !Number.isFinite(entry.atMs)) {
-      throw new TypeError(
-        `Voice fixture trace entry ${index} has an invalid timestamp`,
-      )
+      throw new TypeError(`Voice fixture trace entry ${index} has an invalid timestamp`)
     }
     if (!isRecord(entry.event)) {
-      throw new TypeError(
-        `Voice fixture trace entry ${index} event must be an object`,
-      )
+      throw new TypeError(`Voice fixture trace entry ${index} event must be an object`)
     }
   }
   return value as unknown as VoiceFixture
@@ -66,9 +58,7 @@ export const validateFixture = (value: unknown): VoiceFixture => {
 
 export interface FixtureReplay {
   readonly acceptClientMessage: (data: string) => void
-  readonly run: (
-    handleServerMessage: (data: string) => Promise<void>,
-  ) => Promise<void>
+  readonly run: (handleServerMessage: (data: string) => Promise<void>) => Promise<void>
 }
 
 export const createFixtureReplay = (value: unknown): FixtureReplay => {
@@ -83,9 +73,7 @@ export const createFixtureReplay = (value: unknown): FixtureReplay => {
     }
   }
 
-  const run = async (
-    handleServerMessage: (data: string) => Promise<void>,
-  ): Promise<void> => {
+  const run = async (handleServerMessage: (data: string) => Promise<void>): Promise<void> => {
     for (const [index, entry] of fixture.trace.entries()) {
       if (entry.direction === 'server') {
         await handleServerMessage(JSON.stringify(entry.event))
@@ -98,15 +86,11 @@ export const createFixtureReplay = (value: unknown): FixtureReplay => {
       const expectedValue = stringifyCanonical(entry.event)
       const actualValue = stringifyCanonical(actual)
       if (actualValue !== expectedValue) {
-        throw new Error(
-          `Client event mismatch at fixture trace entry ${index}: expected ${expectedValue}, received ${actualValue}`,
-        )
+        throw new Error(`Client event mismatch at fixture trace entry ${index}: expected ${expectedValue}, received ${actualValue}`)
       }
     }
     if (actualClientEvents.length > 0) {
-      throw new Error(
-        `Fixture replay produced ${actualClientEvents.length} unexpected client event(s)`,
-      )
+      throw new Error(`Fixture replay produced ${actualClientEvents.length} unexpected client event(s)`)
     }
   }
 

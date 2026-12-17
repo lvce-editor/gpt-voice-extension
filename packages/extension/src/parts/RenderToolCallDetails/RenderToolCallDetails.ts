@@ -1,7 +1,4 @@
-import {
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { IToolCallMessage } from '../CreateInstance/CreateInstance.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import { renderToolCallSection } from '../RenderToolCallSection/RenderToolCallSection.ts'
@@ -12,17 +9,10 @@ const toolCallDetailsNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-export const renderToolCallDetails = (
-  item: IToolCallMessage,
-): readonly VirtualDomNode[] => {
+export const renderToolCallDetails = (item: IToolCallMessage): readonly VirtualDomNode[] => {
   if (!item.expanded) {
     return []
   }
-  const output =
-    item.status === 'in-progress' ? 'Waiting for tool output…' : item.output
-  return [
-    toolCallDetailsNode,
-    ...renderToolCallSection('Arguments', item.argumentsValue),
-    ...renderToolCallSection('Output', output),
-  ]
+  const output = item.status === 'in-progress' ? 'Waiting for tool output…' : item.output
+  return [toolCallDetailsNode, ...renderToolCallSection('Arguments', item.argumentsValue), ...renderToolCallSection('Output', output)]
 }

@@ -1,9 +1,4 @@
-import {
-  AriaRoles,
-  mergeClassNames,
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { AriaRoles, mergeClassNames, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
 
@@ -15,12 +10,7 @@ const actionsNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-const renderAction = (
-  command: string,
-  icon: string,
-  label: string,
-  name: string,
-): readonly VirtualDomNode[] => {
+const renderAction = (command: string, icon: string, label: string, name: string): readonly VirtualDomNode[] => {
   return [
     {
       ariaLabel: label,
@@ -45,23 +35,8 @@ const renderAction = (
 export const renderAudioDebugActionsDom = (): readonly VirtualDomNode[] => {
   return [
     actionsNode,
-    ...renderAction(
-      'GptVoiceAudioDebug.refresh',
-      'MaskIconRefresh',
-      'Refresh Recordings',
-      'refresh',
-    ),
-    ...renderAction(
-      'GptVoiceAudioDebug.clearAll',
-      'MaskIconClearAll',
-      'Clear All Recordings',
-      'clearAll',
-    ),
-    ...renderAction(
-      'GptVoiceAudioDebug.openSettings',
-      'MaskIconSettingsGear',
-      'Open Audio Debug Settings',
-      'openSettings',
-    ),
+    ...renderAction('GptVoiceAudioDebug.refresh', 'MaskIconRefresh', 'Refresh Recordings', 'refresh'),
+    ...renderAction('GptVoiceAudioDebug.clearAll', 'MaskIconClearAll', 'Clear All Recordings', 'clearAll'),
+    ...renderAction('GptVoiceAudioDebug.openSettings', 'MaskIconSettingsGear', 'Open Audio Debug Settings', 'openSettings'),
   ]
 }

@@ -110,21 +110,11 @@ const fixture = {
   ],
 } as const
 
-const expectedToolCallLabels = [
-  'Ran show_file_quick_pick',
-  'Ran set_quick_pick_value',
-] as const
+const expectedToolCallLabels = ['Ran show_file_quick_pick', 'Ran set_quick_pick_value'] as const
 
 export const name = 'gpt-voice-fixture-quick-pick-input'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar, Workspace }) => {
   const workspaceUri = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
     { content: 'name: CI', uri: workspaceUri + '/ci.yaml' },

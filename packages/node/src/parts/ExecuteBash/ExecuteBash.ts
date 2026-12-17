@@ -19,15 +19,9 @@ interface BashExecutionError extends Error {
 const commandTimeout = 120_000
 const maximumOutputSize = 1_048_576
 const execFileAsync = promisify(execFile)
-const bashPath =
-  process.platform === 'win32'
-    ? 'C:\\Program Files\\Git\\bin\\bash.exe'
-    : '/bin/bash'
+const bashPath = process.platform === 'win32' ? 'C:\\Program Files\\Git\\bin\\bash.exe' : '/bin/bash'
 
-export const executeBash = async (
-  command: string,
-  workspaceUri: string,
-): Promise<TerminalCommandResult> => {
+export const executeBash = async (command: string, workspaceUri: string): Promise<TerminalCommandResult> => {
   if (typeof command !== 'string' || !command.trim()) {
     throw new TypeError('Bash command must be a non-empty string.')
   }

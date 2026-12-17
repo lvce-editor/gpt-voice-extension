@@ -1,8 +1,4 @@
-import type {
-  AudioDebugStorage,
-  VoiceWorkConfiguration,
-  VoiceWorkResult,
-} from 'voice-shared'
+import type { AudioDebugStorage, VoiceWorkConfiguration, VoiceWorkResult } from 'voice-shared'
 import {
   createRpc,
   deleteSecret,
@@ -24,17 +20,11 @@ import * as VoiceWorkWorker from '../VoiceWorkWorker/VoiceWorkWorker.ts'
 
 interface Rpc {
   readonly dispose: () => void | Promise<void>
-  readonly invoke: (
-    method: string,
-    ...params: readonly unknown[]
-  ) => Promise<unknown>
+  readonly invoke: (method: string, ...params: readonly unknown[]) => Promise<unknown>
 }
 
 type CreateRpc = typeof createRpc
-type StateListener = (
-  state: Readonly<IState>,
-  transcriptScroll: boolean,
-) => void
+type StateListener = (state: Readonly<IState>, transcriptScroll: boolean) => void
 
 interface Transport {
   readonly audioDebugMessagePort: MessagePort | undefined
@@ -57,16 +47,11 @@ const listeners = new Map<number, StateListener>()
 const transports = new Map<number, Transport>()
 
 const getRegisteredTools = async (): Promise<readonly unknown[]> => {
-  const [realtimeTools, workTool] = await Promise.all([
-    VoiceFunctionCallingWorker.getRealtimeTools(),
-    VoiceWorkWorker.getToolDefinition(),
-  ])
+  const [realtimeTools, workTool] = await Promise.all([VoiceFunctionCallingWorker.getRealtimeTools(), VoiceWorkWorker.getToolDefinition()])
   return [...realtimeTools, workTool]
 }
 
-export const setRefreshAudioDebugViews = (
-  refresh: () => Promise<void>,
-): void => {
+export const setRefreshAudioDebugViews = (refresh: () => Promise<void>): void => {
   state.refreshAudioDebugViews = refresh
 }
 
@@ -82,8 +67,7 @@ const closeTransport = (sessionId: number): void => {
 
 const commandMap = {
   'VoiceHost.deleteSecret': deleteSecret,
-  'VoiceHost.executeFunctionToolCall':
-    VoiceFunctionCallingWorker.executeFunctionToolCall,
+  'VoiceHost.executeFunctionToolCall': VoiceFunctionCallingWorker.executeFunctionToolCall,
   async 'VoiceHost.executeWorkTask'(
     sessionId: number,
     parentCallId: string,
@@ -94,51 +78,31 @@ const commandMap = {
     return VoiceWorkWorker.execute(
       task,
       configuration,
-      (event) =>
-        rpc.invoke(
-          'VoiceSession.dispatch',
-          sessionId,
-          'reportWorkToolCall',
-          parentCallId,
-          event,
-        ) as Promise<void>,
+      (event) => rpc.invoke('VoiceSession.dispatch', sessionId, 'reportWorkToolCall', parentCallId, event) as Promise<void>,
     )
   },
   'VoiceHost.getRegisteredTools': getRegisteredTools,
   'VoiceHost.getSecret': getSecret,
   'VoiceHost.resolveBackendConfiguration': resolveBackendVoiceConfiguration,
-  async 'VoiceHost.sendWebRtcMessage'(
-    sessionId: number,
-    data: string,
-  ): Promise<void> {
+  async 'VoiceHost.sendWebRtcMessage'(sessionId: number, data: string): Promise<void> {
     const transport = transports.get(sessionId)
     if (!transport) {
       throw new Error('Voice WebRTC data channel is not connected')
     }
     transport.dataChannelPort.postMessage(data)
   },
-  async 'VoiceHost.setRemoteDescription'(
-    uid: number,
-    sdp: string,
-  ): Promise<void> {
+  async 'VoiceHost.setRemoteDescription'(uid: number, sdp: string): Promise<void> {
     await setRemoteDescription({ sdp, type: 'answer', uid })
   },
-  async 'VoiceHost.startWebRtc'(
-    sessionId: number,
-    uid: number,
-    ephemeralKey: string,
-  ): Promise<string> {
+  async 'VoiceHost.startWebRtc'(sessionId: number, uid: number, ephemeralKey: string): Promise<string> {
     closeTransport(sessionId)
     const rpc = await getRpc()
     const dataChannel = new MessageChannel()
     // MessageEvent is a mutable DOM type, but the adapter only reads it.
     // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
     dataChannel.port2.onmessage = (event: MessageEvent): void => {
-      const data =
-        typeof event.data === 'string' ? event.data : JSON.stringify(event.data)
-      void rpc
-        .invoke('VoiceSession.dispatch', sessionId, 'data', data)
-        .catch(console.error)
+      const data = typeof event.data === 'string' ? event.data : JSON.stringify(event.data)
+      void rpc.invoke('VoiceSession.dispatch', sessionId, 'data', data).catch(console.error)
     }
     dataChannel.port2.start()
 
@@ -155,10 +119,7 @@ const commandMap = {
           return
         }
         const { refreshAudioDebugViews } = state
-        void rpc
-          .invoke('AudioDebug.save', event.data)
-          .then(refreshAudioDebugViews)
-          .catch(console.error)
+        void rpc.invoke('AudioDebug.save', event.data).then(refreshAudioDebugViews).catch(console.error)
       }
       audioDebugMessagePort.start()
     }
@@ -190,11 +151,7 @@ const commandMap = {
     }
   },
   'VoiceHost.storeSecret': storeSecret,
-  'VoiceHost.updateState'(
-    sessionId: number,
-    voiceState: IState,
-    transcriptScroll: boolean,
-  ): void {
+  'VoiceHost.updateState'(sessionId: number, voiceState: IState, transcriptScroll: boolean): void {
     listeners.get(sessionId)?.(voiceState, transcriptScroll)
   },
   'VoiceHost.writeFile': writeFile,
@@ -214,10 +171,7 @@ const getRpc = (): Promise<Rpc> => {
 }
 
 export interface VoiceSession {
-  readonly dispatch: (
-    action: string,
-    ...params: readonly unknown[]
-  ) => Promise<IState>
+  readonly dispatch: (action: string, ...params: readonly unknown[]) => Promise<IState>
   readonly dispose: () => Promise<void>
   readonly getComponentState: () => Promise<IState>
   readonly setComponentState: (state: IState) => Promise<IState>
@@ -233,21 +187,11 @@ export const create = async (
   listeners.set(sessionId, listener)
   const rpc = await getRpc()
   try {
-    const voiceState = (await rpc.invoke(
-      'VoiceSession.create',
-      sessionId,
-      isTest,
-      testVoiceProvider,
-    )) as IState
+    const voiceState = (await rpc.invoke('VoiceSession.create', sessionId, isTest, testVoiceProvider)) as IState
     return {
       session: {
         async dispatch(action, ...params): Promise<IState> {
-          return rpc.invoke(
-            'VoiceSession.dispatch',
-            sessionId,
-            action,
-            ...params,
-          ) as Promise<IState>
+          return rpc.invoke('VoiceSession.dispatch', sessionId, action, ...params) as Promise<IState>
         },
         async dispose(): Promise<void> {
           try {
@@ -258,17 +202,10 @@ export const create = async (
           }
         },
         async getComponentState(): Promise<IState> {
-          return rpc.invoke(
-            'VoiceSession.getComponentState',
-            sessionId,
-          ) as Promise<IState>
+          return rpc.invoke('VoiceSession.getComponentState', sessionId) as Promise<IState>
         },
         async setComponentState(state: IState): Promise<IState> {
-          return rpc.invoke(
-            'VoiceSession.setComponentState',
-            sessionId,
-            state,
-          ) as Promise<IState>
+          return rpc.invoke('VoiceSession.setComponentState', sessionId, state) as Promise<IState>
         },
       },
       voiceState,
@@ -282,32 +219,22 @@ export const create = async (
 export const audioDebugStorage: AudioDebugStorage = {
   async clearAll() {
     const rpc = await getRpc()
-    return rpc.invoke('AudioDebug.clearAll') as ReturnType<
-      AudioDebugStorage['clearAll']
-    >
+    return rpc.invoke('AudioDebug.clearAll') as ReturnType<AudioDebugStorage['clearAll']>
   },
   async list() {
     const rpc = await getRpc()
-    return rpc.invoke('AudioDebug.list') as ReturnType<
-      AudioDebugStorage['list']
-    >
+    return rpc.invoke('AudioDebug.list') as ReturnType<AudioDebugStorage['list']>
   },
   async read(uri) {
     const rpc = await getRpc()
-    return rpc.invoke('AudioDebug.read', uri) as ReturnType<
-      AudioDebugStorage['read']
-    >
+    return rpc.invoke('AudioDebug.read', uri) as ReturnType<AudioDebugStorage['read']>
   },
   async remove(uri) {
     const rpc = await getRpc()
-    return rpc.invoke('AudioDebug.remove', uri) as ReturnType<
-      AudioDebugStorage['remove']
-    >
+    return rpc.invoke('AudioDebug.remove', uri) as ReturnType<AudioDebugStorage['remove']>
   },
   async save(blob) {
     const rpc = await getRpc()
-    return rpc.invoke('AudioDebug.save', blob) as ReturnType<
-      AudioDebugStorage['save']
-    >
+    return rpc.invoke('AudioDebug.save', blob) as ReturnType<AudioDebugStorage['save']>
   },
 }

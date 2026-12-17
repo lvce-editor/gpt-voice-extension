@@ -17,9 +17,7 @@ export type { FunctionToolDefinition } from 'voice-shared'
 
 interface RegisteredFunctionTool {
   readonly definition: FunctionToolDefinition
-  readonly execute: (
-    argumentsValue: Readonly<Record<string, unknown>>,
-  ) => unknown
+  readonly execute: (argumentsValue: Readonly<Record<string, unknown>>) => unknown
 }
 
 const getWeatherTool: RegisteredFunctionTool = {
@@ -46,8 +44,7 @@ const getWeatherTool: RegisteredFunctionTool = {
 
 const stopTalkingTool: RegisteredFunctionTool = {
   definition: {
-    description:
-      'Stop the voice conversation immediately when the user asks you to stop talking or end the conversation.',
+    description: 'Stop the voice conversation immediately when the user asks you to stop talking or end the conversation.',
     name: 'stop_talking',
     parameters: {
       additionalProperties: false,
@@ -78,11 +75,7 @@ const waitForUserTool: RegisteredFunctionTool = {
   },
 }
 
-const registeredTools: readonly RegisteredFunctionTool[] = [
-  getWeatherTool,
-  stopTalkingTool,
-  waitForUserTool,
-]
+const registeredTools: readonly RegisteredFunctionTool[] = [getWeatherTool, stopTalkingTool, waitForUserTool]
 
 const parseArguments = (value: string): Readonly<Record<string, unknown>> => {
   const parsed: unknown = JSON.parse(value)
@@ -92,9 +85,7 @@ const parseArguments = (value: string): Readonly<Record<string, unknown>> => {
   return parsed as Readonly<Record<string, unknown>>
 }
 
-export const getRegisteredTools = (
-  terminalEnabled = false,
-): readonly FunctionToolDefinition[] => {
+export const getRegisteredTools = (terminalEnabled = false): readonly FunctionToolDefinition[] => {
   return [...getRealtimeTools(), ...getWorkTools(terminalEnabled)]
 }
 
@@ -122,10 +113,7 @@ export const getWorkTools = (
   ]
 }
 
-export const executeRegisteredFunctionTool = (
-  name: string,
-  argumentsValue: string,
-): unknown => {
+export const executeRegisteredFunctionTool = (name: string, argumentsValue: string): unknown => {
   const tool = registeredTools.find((tool) => tool.definition.name === name)
   if (!tool) {
     throw new Error(`Unknown function tool: ${name}`)

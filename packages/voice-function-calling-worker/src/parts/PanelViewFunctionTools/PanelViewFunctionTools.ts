@@ -8,24 +8,15 @@ interface FunctionCallArguments {
 }
 
 interface PanelViewApi {
-  readonly openDebugConsole: (options: {
-    readonly input?: string
-  }) => Promise<void>
-  readonly openOutputView: (options: {
-    readonly channel?: string
-  }) => Promise<void>
-  readonly openProblemsView: (options: {
-    readonly filter?: string
-  }) => Promise<void>
+  readonly openDebugConsole: (options: { readonly input?: string }) => Promise<void>
+  readonly openOutputView: (options: { readonly channel?: string }) => Promise<void>
+  readonly openProblemsView: (options: { readonly filter?: string }) => Promise<void>
 }
 
 const defaultApi: PanelViewApi = {
-  openDebugConsole: (options) =>
-    Rpc.invoke<void>('PanelView.openDebugConsole', options),
-  openOutputView: (options) =>
-    Rpc.invoke<void>('PanelView.openOutputView', options),
-  openProblemsView: (options) =>
-    Rpc.invoke<void>('PanelView.openProblemsView', options),
+  openDebugConsole: (options) => Rpc.invoke<void>('PanelView.openDebugConsole', options),
+  openOutputView: (options) => Rpc.invoke<void>('PanelView.openOutputView', options),
+  openProblemsView: (options) => Rpc.invoke<void>('PanelView.openProblemsView', options),
 }
 
 const outputChannelIds: Readonly<Record<string, string>> = {
@@ -34,24 +25,18 @@ const outputChannelIds: Readonly<Record<string, string>> = {
   window: 'Window',
 }
 
-const panelViewToolNames = [
-  'open_debug_console',
-  'open_output_view',
-  'open_problems_view',
-] as const
+const panelViewToolNames = ['open_debug_console', 'open_output_view', 'open_problems_view'] as const
 type PanelViewToolName = (typeof panelViewToolNames)[number]
 
 export const panelViewFunctionTools: readonly FunctionToolDefinition[] = [
   {
-    description:
-      'Open the LVCE Editor Problems view, optionally with an initial text filter.',
+    description: 'Open the LVCE Editor Problems view, optionally with an initial text filter.',
     name: 'open_problems_view',
     parameters: {
       additionalProperties: false,
       properties: {
         filter: {
-          description:
-            'Initial Problems view filter. Omit to preserve the current filter.',
+          description: 'Initial Problems view filter. Omit to preserve the current filter.',
           type: 'string',
         },
       },
@@ -60,8 +45,7 @@ export const panelViewFunctionTools: readonly FunctionToolDefinition[] = [
     type: 'function',
   },
   {
-    description:
-      'Open the LVCE Editor Output view, optionally selecting an output channel.',
+    description: 'Open the LVCE Editor Output view, optionally selecting an output channel.',
     name: 'open_output_view',
     parameters: {
       additionalProperties: false,
@@ -77,15 +61,13 @@ export const panelViewFunctionTools: readonly FunctionToolDefinition[] = [
     type: 'function',
   },
   {
-    description:
-      'Open the LVCE Editor Debug Console, optionally with initial input text.',
+    description: 'Open the LVCE Editor Debug Console, optionally with initial input text.',
     name: 'open_debug_console',
     parameters: {
       additionalProperties: false,
       properties: {
         input: {
-          description:
-            'Initial Debug Console input. Omit to preserve the current input.',
+          description: 'Initial Debug Console input. Omit to preserve the current input.',
           type: 'string',
         },
       },
@@ -96,29 +78,17 @@ export const panelViewFunctionTools: readonly FunctionToolDefinition[] = [
 ]
 
 const isPanelViewToolName = (value: unknown): value is PanelViewToolName => {
-  return (
-    typeof value === 'string' &&
-    panelViewToolNames.includes(value as PanelViewToolName)
-  )
+  return typeof value === 'string' && panelViewToolNames.includes(value as PanelViewToolName)
 }
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
   let item: unknown
-  if (
-    'type' in parsed &&
-    parsed.type === 'response.function_call_arguments.done'
-  ) {
+  if ('type' in parsed && parsed.type === 'response.function_call_arguments.done') {
     item = parsed
-  } else if (
-    'type' in parsed &&
-    parsed.type === 'response.output_item.done' &&
-    'item' in parsed
-  ) {
+  } else if ('type' in parsed && parsed.type === 'response.output_item.done' && 'item' in parsed) {
     const { item: outputItem } = parsed
     item = outputItem
   } else {
@@ -157,10 +127,7 @@ const parseArguments = (value: string): Readonly<Record<string, unknown>> => {
   return parsed as Readonly<Record<string, unknown>>
 }
 
-const getOptionalString = (
-  argumentsValue: Readonly<Record<string, unknown>>,
-  key: string,
-): string | undefined => {
+const getOptionalString = (argumentsValue: Readonly<Record<string, unknown>>, key: string): string | undefined => {
   const value = argumentsValue[key]
   if (value === undefined) {
     return undefined
@@ -183,11 +150,8 @@ const execute = async (
   }
   if (name === 'open_output_view') {
     const channel = getOptionalString(argumentsValue, 'channel')
-    const channelId =
-      channel === undefined ? undefined : outputChannelIds[channel] || channel
-    await api.openOutputView(
-      channelId === undefined ? {} : { channel: channelId },
-    )
+    const channelId = channel === undefined ? undefined : outputChannelIds[channel] || channel
+    await api.openOutputView(channelId === undefined ? {} : { channel: channelId })
     return channel === undefined ? { opened: true } : { channel, opened: true }
   }
   const input = getOptionalString(argumentsValue, 'input')
@@ -220,11 +184,7 @@ export const executePanelViewFunctionToolCall = async (
   }
   let output: unknown
   try {
-    output = await execute(
-      functionCall.name,
-      parseArguments(functionCall.argumentsValue),
-      api,
-    )
+    output = await execute(functionCall.name, parseArguments(functionCall.argumentsValue), api)
   } catch (error) {
     output = {
       error: getErrorMessage(error),
@@ -232,8 +192,5 @@ export const executePanelViewFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, JSON.stringify(output)),
-    JSON.stringify({ type: 'response.create' }),
-  ]
+  return [createToolOutputMessage(functionCall.callId, JSON.stringify(output)), JSON.stringify({ type: 'response.create' })]
 }

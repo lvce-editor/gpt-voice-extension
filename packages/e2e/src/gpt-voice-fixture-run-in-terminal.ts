@@ -81,13 +81,7 @@ export const name = 'gpt-voice-fixture-run-in-terminal'
 // Requires the integrated Terminals panel and its mock terminal backend to replay the tool call.
 export const skip = 1
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  Settings,
-  SideBar,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, Settings, SideBar }) => {
   await Settings.update({
     'gptvoice.tools.terminal.enabled': true,
     'terminal.backend': 'mock',

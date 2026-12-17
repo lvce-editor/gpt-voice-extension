@@ -29,8 +29,7 @@ type PanelAction = 'close' | 'open'
 type PanelView = keyof typeof panelViewIds
 
 const panelTool: FunctionToolDefinition = {
-  description:
-    'Open or close the LVCE Editor panel, and optionally select its terminal, problems, output, debug console, or ports view.',
+  description: 'Open or close the LVCE Editor panel, and optionally select its terminal, problems, output, debug console, or ports view.',
   name: 'set_panel',
   parameters: {
     additionalProperties: false,
@@ -41,8 +40,7 @@ const panelTool: FunctionToolDefinition = {
         type: 'string',
       },
       view: {
-        description:
-          'Panel view to select when opening. Omit to keep the current panel view.',
+        description: 'Panel view to select when opening. Omit to keep the current panel view.',
         enum: ['terminal', 'problems', 'output', 'debug-console', 'ports'],
         type: 'string',
       },
@@ -55,9 +53,7 @@ const panelTool: FunctionToolDefinition = {
 
 export const panelFunctionTools: readonly FunctionToolDefinition[] = [panelTool]
 
-const parseFunctionCall = (
-  parsed: unknown,
-): FunctionCallArguments | undefined => {
+const parseFunctionCall = (parsed: unknown): FunctionCallArguments | undefined => {
   if (!parsed || typeof parsed !== 'object') {
     return undefined
   }
@@ -114,29 +110,21 @@ const parseArguments = (value: string): Readonly<Record<string, unknown>> => {
   return parsed as Readonly<Record<string, unknown>>
 }
 
-const getAction = (
-  argumentsValue: Readonly<Record<string, unknown>>,
-): PanelAction => {
+const getAction = (argumentsValue: Readonly<Record<string, unknown>>): PanelAction => {
   const { action } = argumentsValue
   if (action !== 'open' && action !== 'close') {
-    throw new TypeError(
-      'Function tool argument "action" must be "open" or "close".',
-    )
+    throw new TypeError('Function tool argument "action" must be "open" or "close".')
   }
   return action
 }
 
-const getView = (
-  argumentsValue: Readonly<Record<string, unknown>>,
-): PanelView | undefined => {
+const getView = (argumentsValue: Readonly<Record<string, unknown>>): PanelView | undefined => {
   const { view } = argumentsValue
   if (view === undefined) {
     return undefined
   }
   if (typeof view !== 'string' || !(view in panelViewIds)) {
-    throw new TypeError(
-      'Function tool argument "view" must be "terminal", "problems", "output", "debug-console", or "ports".',
-    )
+    throw new TypeError('Function tool argument "view" must be "terminal", "problems", "output", "debug-console", or "ports".')
   }
   return view as PanelView
 }
@@ -175,9 +163,7 @@ export const executePanelFunctionToolCall = async (
     const view = getView(argumentsValue)
     if (action === 'close') {
       if (view !== undefined) {
-        throw new TypeError(
-          'Function tool argument "view" cannot be used when closing the panel.',
-        )
+        throw new TypeError('Function tool argument "view" cannot be used when closing the panel.')
       }
       await api.closePanel()
       output = { action, success: true }
@@ -192,8 +178,5 @@ export const executePanelFunctionToolCall = async (
       tool: functionCall.name,
     }
   }
-  return [
-    createToolOutputMessage(functionCall.callId, JSON.stringify(output)),
-    createFunctionResultResponseMessage(),
-  ]
+  return [createToolOutputMessage(functionCall.callId, JSON.stringify(output)), createFunctionResultResponseMessage()]
 }

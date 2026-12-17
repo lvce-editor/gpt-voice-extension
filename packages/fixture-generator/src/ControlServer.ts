@@ -1,9 +1,4 @@
-import {
-  createServer,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from 'node:http'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 
 export const controlServerPort = 43_123
 
@@ -36,9 +31,7 @@ export const startControlServer = async (config: unknown): Promise<Server> => {
   return server
 }
 
-export const closeControlServer = async (
-  server: Readonly<Server>,
-): Promise<void> => {
+export const closeControlServer = async (server: Readonly<Server>): Promise<void> => {
   const { promise, reject, resolve } = Promise.withResolvers<void>()
   server.close((error) => {
     if (error) {

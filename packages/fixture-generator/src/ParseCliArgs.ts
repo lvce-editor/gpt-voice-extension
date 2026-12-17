@@ -22,9 +22,7 @@ const getValue = (args: readonly string[], name: string): string => {
 export const parseCliArgs = (args: readonly string[]): GeneratorOptions => {
   const name = getValue(args, 'name')
   if (!fixtureNameRegex.test(name)) {
-    throw new Error(
-      'Fixture name must contain lowercase letters, numbers, and single hyphens',
-    )
+    throw new Error('Fixture name must contain lowercase letters, numbers, and single hyphens')
   }
   const text = getValue(args, 'text')
   if (!text.trim()) {
@@ -32,8 +30,7 @@ export const parseCliArgs = (args: readonly string[]): GeneratorOptions => {
   }
   return {
     name,
-    regenerateExisting:
-      args.includes('--regenerate-existing') || args.includes('--force'),
+    regenerateExisting: args.includes('--regenerate-existing') || args.includes('--force'),
     text,
   }
 }

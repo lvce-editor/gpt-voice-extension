@@ -1,9 +1,5 @@
 import type { FundedVoiceErrorDetails } from 'voice-shared'
-import {
-  text,
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { text, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
 import { mergeClassNames } from '../MergeClassNames/MergeClassNames.ts'
@@ -54,10 +50,7 @@ const detailsTitleNode: VirtualDomNode = {
 
 const pricingLinkNode: VirtualDomNode = {
   childCount: 1,
-  className: mergeClassNames(
-    ClassNames.GptVoiceButton,
-    ClassNames.GptVoiceAllowancePricingLink,
-  ),
+  className: mergeClassNames(ClassNames.GptVoiceButton, ClassNames.GptVoiceAllowancePricingLink),
   href: pricingUrl,
   rel: 'noopener noreferrer',
   target: '_blank',
@@ -82,10 +75,7 @@ const detailValueNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-const renderDetail = (
-  label: string,
-  value: string,
-): readonly VirtualDomNode[] => [
+const renderDetail = (label: string, value: string): readonly VirtualDomNode[] => [
   detailNode,
   detailLabelNode,
   text(label),
@@ -93,9 +83,7 @@ const renderDetail = (
   text(value),
 ]
 
-export const renderAllowanceExceeded = (
-  details: FundedVoiceErrorDetails | undefined,
-): readonly VirtualDomNode[] => [
+export const renderAllowanceExceeded = (details: FundedVoiceErrorDetails | undefined): readonly VirtualDomNode[] => [
   containerNode,
   contentNode,
   illustrationNode,
@@ -106,18 +94,9 @@ export const renderAllowanceExceeded = (
   detailsNode,
   detailsTitleNode,
   text(GptVoiceStrings.errorDetails()),
-  ...renderDetail(
-    GptVoiceStrings.httpStatus(),
-    details?.statusCode ? String(details.statusCode) : 'Not provided',
-  ),
-  ...renderDetail(
-    GptVoiceStrings.errorCode(),
-    details?.code || 'E_LVCE_USAGE_EXCEEDED',
-  ),
-  ...renderDetail(
-    GptVoiceStrings.errorDescription(),
-    GptVoiceStrings.monthlyAllowanceErrorDescription(),
-  ),
+  ...renderDetail(GptVoiceStrings.httpStatus(), details?.statusCode ? String(details.statusCode) : 'Not provided'),
+  ...renderDetail(GptVoiceStrings.errorCode(), details?.code || 'E_LVCE_USAGE_EXCEEDED'),
+  ...renderDetail(GptVoiceStrings.errorDescription(), GptVoiceStrings.monthlyAllowanceErrorDescription()),
   pricingLinkNode,
   text(GptVoiceStrings.viewPlansAndPricing()),
 ]

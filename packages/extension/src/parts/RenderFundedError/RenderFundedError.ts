@@ -1,8 +1,4 @@
-import {
-  text,
-  type VirtualDomNode,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { text, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GptVoiceStrings from '../GptVoiceStrings/GptVoiceStrings.ts'
@@ -39,10 +35,7 @@ const useOwnApiKeyButtonNode: VirtualDomNode = {
   type: VirtualDomElements.Button,
 }
 
-export const renderFundedError = (
-  title: string,
-  message: string,
-): readonly VirtualDomNode[] => [
+export const renderFundedError = (title: string, message: string): readonly VirtualDomNode[] => [
   containerNode,
   contentNode,
   titleNode,

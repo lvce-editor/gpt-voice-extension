@@ -61,11 +61,7 @@
   padding: 22px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 20px;
-  background: linear-gradient(
-    155deg,
-    rgba(31, 37, 61, 0.92),
-    rgba(16, 19, 32, 0.9)
-  );
+  background: linear-gradient(155deg, rgba(31, 37, 61, 0.92), rgba(16, 19, 32, 0.9));
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
   text-align: center;
 }
@@ -79,10 +75,8 @@
   border: 1px solid rgba(169, 182, 255, 0.22);
   border-radius: 72px 72px 26px 26px;
   background:
-    radial-gradient(circle at 18% 26%, #ffd17a 0 3px, transparent 4px),
-    radial-gradient(circle at 82% 34%, #8ea8ff 0 3px, transparent 4px),
-    radial-gradient(circle at 74% 72%, #65d6a5 0 2px, transparent 3px),
-    linear-gradient(165deg, #283354, #151a31 72%);
+    radial-gradient(circle at 18% 26%, #ffd17a 0 3px, transparent 4px), radial-gradient(circle at 82% 34%, #8ea8ff 0 3px, transparent 4px),
+    radial-gradient(circle at 74% 72%, #65d6a5 0 2px, transparent 3px), linear-gradient(165deg, #283354, #151a31 72%);
   box-shadow: inset 0 -26px 42px rgba(4, 7, 17, 0.32);
 }
 
@@ -260,12 +254,7 @@
   width: clamp(90px, 15vh, 140px);
   height: clamp(90px, 15vh, 140px);
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #8ea8ff,
-    #4a5bd6 55%,
-    #2a2f7a 100%
-  );
+  background: radial-gradient(circle at 35% 30%, #8ea8ff, #4a5bd6 55%, #2a2f7a 100%);
   box-shadow: 0 0 40px rgba(120, 140, 255, 0.45);
   transform: scale(1);
   transition:
@@ -276,12 +265,7 @@
 }
 
 .GptVoiceBubble.listening {
-  background: radial-gradient(
-    circle at 35% 30%,
-    #9dffcf,
-    #33c98a 55%,
-    #1a5e42 100%
-  );
+  background: radial-gradient(circle at 35% 30%, #9dffcf, #33c98a 55%, #1a5e42 100%);
   box-shadow: 0 0 40px rgba(90, 255, 180, 0.45);
 }
 

@@ -1,13 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals'
-import {
-  resolveBackendVoiceConfiguration,
-  type BackendConfigurationHost,
-} from '../src/parts/BackendConfiguration/BackendConfiguration.ts'
+import { resolveBackendVoiceConfiguration, type BackendConfigurationHost } from '../src/parts/BackendConfiguration/BackendConfiguration.ts'
 
-const createHost = (
-  backendUrl: unknown,
-  accessToken: unknown,
-): BackendConfigurationHost => ({
+const createHost = (backendUrl: unknown, accessToken: unknown): BackendConfigurationHost => ({
   executeCommand: jest.fn(async () => backendUrl),
   getAccessToken: jest.fn(async () => accessToken),
 })
@@ -30,23 +24,14 @@ describe('resolveBackendVoiceConfiguration', () => {
     ['', 'access-token'],
     ['https://lvce.example', ''],
     ['https://lvce.example', undefined],
-  ])(
-    'returns undefined when backend authentication is incomplete',
-    async (url, token) => {
-      await expect(
-        resolveBackendVoiceConfiguration(createHost(url, token)),
-      ).resolves.toBeUndefined()
-    },
-  )
+  ])('returns undefined when backend authentication is incomplete', async (url, token) => {
+    await expect(resolveBackendVoiceConfiguration(createHost(url, token))).resolves.toBeUndefined()
+  })
 
   it('returns undefined when the editor API is unavailable', async () => {
     const host = createHost('', '')
-    jest
-      .mocked(host.executeCommand)
-      .mockRejectedValueOnce(new Error('not available'))
+    jest.mocked(host.executeCommand).mockRejectedValueOnce(new Error('not available'))
 
-    await expect(
-      resolveBackendVoiceConfiguration(host),
-    ).resolves.toBeUndefined()
+    await expect(resolveBackendVoiceConfiguration(host)).resolves.toBeUndefined()
   })
 })

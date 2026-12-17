@@ -17,9 +17,7 @@ const normalizeLocation = (value: unknown): string => {
   return trimmed.toLowerCase()
 }
 
-const fakeWeatherByLocation: Readonly<
-  Record<string, Omit<WeatherResult, 'location'>>
-> = {
+const fakeWeatherByLocation: Readonly<Record<string, Omit<WeatherResult, 'location'>>> = {
   france: {
     conditions: 'Cloudy',
     humidity: 76,
