@@ -120,16 +120,29 @@ export const name = 'gpt-voice-fixture-open-recent-workspace'
 export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar, Workspace }) => {
   // DIAGNOSTIC (temporary): records the current stage so a stall is reported by name before the harness timeout.
   let stage = 'start'
+  let expectedProbeUri = ''
   let stallTimer: ReturnType<typeof setTimeout> | undefined
   const stalled = new Promise<never>((_resolve, reject) => {
     // eslint-disable-next-line e2e/no-timeouts
-    stallTimer = setTimeout(() => reject(new Error(`Diagnostic: test stalled at stage "${stage}" for 20000ms`)), 20_000)
+    stallTimer = setTimeout(() => {
+      // DIAGNOSTIC: probe whether Workspace.setUri already updated the renderer URI at the moment of the stall.
+      void Command.execute('Workspace.getUri')
+        .then((probedUri) =>
+          reject(
+            new Error(
+              `Diagnostic: test stalled at stage "${stage}" for 20000ms; expected=${expectedProbeUri} workspaceUriAtStall=${String(probedUri)}`,
+            ),
+          ),
+        )
+        .catch((error) => reject(new Error(`Diagnostic: test stalled at stage "${stage}" for 20000ms; getUri probe failed: ${String(error)}`)))
+    }, 20_000)
   })
   const body = async (): Promise<void> => {
     stage = 'mkdir-and-set-workspace'
     const tmpDir = await FileSystem.getTmpDir()
     const currentWorkspaceUri = `${tmpDir}/current-workspace`
     const aboutViewUri = `${tmpDir}/about-view`
+    expectedProbeUri = aboutViewUri
     await FileSystem.mkdir(currentWorkspaceUri)
     await FileSystem.mkdir(aboutViewUri)
     await Workspace.setUri(currentWorkspaceUri)
