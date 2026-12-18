@@ -11,7 +11,6 @@ export const test: Test = async ({ Command, FileSystem, Workspace }) => {
   await FileSystem.mkdir(targetUri)
   await Workspace.setUri(currentUri)
 
-   
   let stallTimer: ReturnType<typeof setTimeout> | undefined
   const stalled = new Promise<never>((_resolve, reject) => {
     // eslint-disable-next-line e2e/no-timeouts

@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, FileSystem, SideBar, Workspace }) =>
   await FileSystem.mkdir(targetUri)
   await Workspace.setUri(currentUri)
   await SideBar.open('gpt-voice.views.default')
-   
+
   let stallTimer: ReturnType<typeof setTimeout> | undefined
   const stalled = new Promise<never>((_resolve, reject) => {
     // eslint-disable-next-line e2e/no-timeouts
