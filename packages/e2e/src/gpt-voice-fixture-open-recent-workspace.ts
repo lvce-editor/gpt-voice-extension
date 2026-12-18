@@ -118,65 +118,28 @@ const waitForWorkspaceUri = async (getWorkspaceUri: () => Promise<unknown>, expe
 export const name = 'gpt-voice-fixture-open-recent-workspace'
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar, Workspace }) => {
-  // DIAGNOSTIC (temporary): records the current stage so a stall is reported by name before the harness timeout.
-  let stage = 'start'
-  let expectedProbeUri = ''
-  let stallTimer: ReturnType<typeof setTimeout> | undefined
-  const stalled = new Promise<never>((_resolve, reject) => {
-    // eslint-disable-next-line e2e/no-timeouts
-    stallTimer = setTimeout(() => {
-      // DIAGNOSTIC: probe whether Workspace.setUri already updated the renderer URI at the moment of the stall.
-      void Command.execute('Workspace.getUri')
-        .then((probedUri) =>
-          reject(
-            new Error(
-              `Diagnostic: test stalled at stage "${stage}" for 20000ms; expected=${expectedProbeUri} workspaceUriAtStall=${String(probedUri)}`,
-            ),
-          ),
-        )
-        .catch((error) => reject(new Error(`Diagnostic: test stalled at stage "${stage}" for 20000ms; getUri probe failed: ${String(error)}`)))
-    }, 20_000)
-  })
-  const body = async (): Promise<void> => {
-    stage = 'mkdir-and-set-workspace'
-    const tmpDir = await FileSystem.getTmpDir()
-    const currentWorkspaceUri = `${tmpDir}/current-workspace`
-    const aboutViewUri = `${tmpDir}/about-view`
-    expectedProbeUri = aboutViewUri
-    await FileSystem.mkdir(currentWorkspaceUri)
-    await FileSystem.mkdir(aboutViewUri)
-    await Workspace.setUri(currentWorkspaceUri)
-    stage = 'recently-opened-setup'
-    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    await Command.execute('RecentlyOpened.clearRecentlyOpened')
-    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    await Command.execute('RecentlyOpened.addToRecentlyOpened', aboutViewUri)
+  const tmpDir = await FileSystem.getTmpDir()
+  const currentWorkspaceUri = `${tmpDir}/current-workspace`
+  const aboutViewUri = `${tmpDir}/about-view`
+  await FileSystem.mkdir(currentWorkspaceUri)
+  await FileSystem.mkdir(aboutViewUri)
+  await Workspace.setUri(currentWorkspaceUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('RecentlyOpened.clearRecentlyOpened')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('RecentlyOpened.addToRecentlyOpened', aboutViewUri)
 
-    const fixture = createFixture(aboutViewUri)
-    stage = 'set-is-test-and-open-sidebar'
-    await Command.executeExtensionCommand('GptVoice.setIsTest')
-    await SideBar.open('gpt-voice.views.default')
-    stage = 'replay-fixture'
-    await Command.executeExtensionCommand('GptVoice.replayFixture', fixture)
+  const fixture = createFixture(aboutViewUri)
+  await Command.executeExtensionCommand('GptVoice.setIsTest')
+  await SideBar.open('gpt-voice.views.default')
+  await Command.executeExtensionCommand('GptVoice.replayFixture', fixture)
 
-    const voice = Locator('.GptVoice')
-    const userTranscript = Locator('.GptVoiceTranscriptItemUser')
-    const assistantTranscript = Locator('.GptVoiceTranscriptItemAi')
-    stage = 'expect-get-recently-opened-ran'
-    await expect(voice).toContainText('Ran get_recently_opened_folders')
-    stage = 'expect-open-workspace-ran'
-    await expect(voice).toContainText('Ran open_workspace_folder')
-    stage = 'wait-for-workspace-uri'
-    await waitForWorkspaceUri(() => Command.execute('Workspace.getUri'), aboutViewUri)
-    stage = 'expect-user-transcript'
-    await expect(userTranscript).toHaveText(fixture.expect.userText)
-    stage = 'expect-assistant-transcript'
-    await expect(assistantTranscript).toHaveText(fixture.expect.assistantText)
-    stage = 'done'
-  }
-  try {
-    await Promise.race([body(), stalled])
-  } finally {
-    clearTimeout(stallTimer)
-  }
+  const voice = Locator('.GptVoice')
+  const userTranscript = Locator('.GptVoiceTranscriptItemUser')
+  const assistantTranscript = Locator('.GptVoiceTranscriptItemAi')
+  await expect(voice).toContainText('Ran get_recently_opened_folders')
+  await expect(voice).toContainText('Ran open_workspace_folder')
+  await waitForWorkspaceUri(() => Command.execute('Workspace.getUri'), aboutViewUri)
+  await expect(userTranscript).toHaveText(fixture.expect.userText)
+  await expect(assistantTranscript).toHaveText(fixture.expect.assistantText)
 }
