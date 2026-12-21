@@ -7,7 +7,7 @@ import { createRenderState } from '../src/parts/RenderTestHelpers.ts'
 test('renderStage - idle bubble has default class', () => {
   const result = renderStage(createRenderState())
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceStage',
@@ -28,7 +28,7 @@ test('renderStage - in progress bubble has listening class', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceStage',

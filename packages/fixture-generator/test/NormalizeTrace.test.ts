@@ -61,7 +61,7 @@ test('normalizeRecording - filters events, normalizes ids, and derives expectati
   expect(result.trace).toHaveLength(5)
   expect(result.trace[0]?.event.item_id).toBe('item_1')
   expect(result.trace[1]?.event.call_id).toBe('call_1')
-  expect(result.expect).toEqual({
+  expect(result.expect).toStrictEqual({
     assistantText: '20 degrees',
     toolCalls: [
       {
@@ -114,7 +114,7 @@ test('normalizeRecording - supports output item function call events', () => {
     ],
   })
 
-  expect(result.trace[1]?.event).toEqual({
+  expect(result.trace[1]?.event).toStrictEqual({
     item: {
       arguments: '{"location":"London"}',
       call_id: 'call_1',

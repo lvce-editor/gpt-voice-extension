@@ -214,11 +214,11 @@ test('registers the terminal tool only when its setting is enabled', async () =>
 test('exposes separate realtime and delegated work tool sets', async () => {
   invoke.mockResolvedValue([])
 
-  await expect(VoiceFunctionCallingWorker.getRealtimeTools()).resolves.toEqual([])
+  await expect(VoiceFunctionCallingWorker.getRealtimeTools()).resolves.toStrictEqual([])
   expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.getRealtimeTools')
 
   getPreference.mockResolvedValue(true)
-  await expect(VoiceFunctionCallingWorker.getWorkTools()).resolves.toEqual([])
+  await expect(VoiceFunctionCallingWorker.getWorkTools()).resolves.toStrictEqual([])
   expect(invoke).toHaveBeenCalledWith('VoiceFunctionCalling.getWorkTools', true, [])
 })
 
@@ -241,7 +241,7 @@ test('discovers computer-use tools only after the opt-in setting is enabled', as
 })
 
 test('does not start the Node backend while computer use is disabled', async () => {
-  await expect(ComputerUseNode.getTools()).resolves.toEqual([])
+  await expect(ComputerUseNode.getTools()).resolves.toStrictEqual([])
   expect(createNodeRpc).not.toHaveBeenCalled()
 })
 
@@ -249,7 +249,7 @@ test('exposes a diagnostic tool when the bundled backend is unavailable', async 
   getPreference.mockResolvedValue(true)
   nodeInvoke.mockRejectedValue(new Error('computer-use-linux binary missing'))
 
-  await expect(ComputerUseNode.getTools()).resolves.toEqual([
+  await expect(ComputerUseNode.getTools()).resolves.toStrictEqual([
     expect.objectContaining({
       description: expect.stringContaining('computer-use-linux binary missing'),
       name: 'unavailable',
@@ -261,13 +261,13 @@ test('forwards enabled computer-use tool calls to the Node backend', async () =>
   getPreference.mockResolvedValue(true)
   nodeInvoke.mockResolvedValue({ content: [{ text: 'clicked' }] })
 
-  await expect(ComputerUseNode.callTool('click', { x: 1, y: 2 })).resolves.toEqual({ content: [{ text: 'clicked' }] })
+  await expect(ComputerUseNode.callTool('click', { x: 1, y: 2 })).resolves.toStrictEqual({ content: [{ text: 'clicked' }] })
   expect(nodeInvoke).toHaveBeenCalledWith('ComputerUse.callTool', 'click', {
     x: 1,
     y: 2,
   })
   nodeInvoke.mockResolvedValue([{ inputSchema: { properties: {}, type: 'object' }, name: 'click' }])
-  await expect(ComputerUseNode.getTools()).resolves.toEqual([{ inputSchema: { properties: {}, type: 'object' }, name: 'click' }])
+  await expect(ComputerUseNode.getTools()).resolves.toStrictEqual([{ inputSchema: { properties: {}, type: 'object' }, name: 'click' }])
 })
 
 test('rejects a direct computer-use call after access is disabled', async () => {

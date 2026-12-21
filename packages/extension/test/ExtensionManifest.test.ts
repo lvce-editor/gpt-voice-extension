@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 const extensionManifest = JSON.parse(readFileSync(new URL('../extension.json', import.meta.url), 'utf8'))
 
 test('isolates network access in the voice session worker', () => {
-  expect(extensionManifest.contentSecurityPolicy).toEqual(["default-src 'none'", "script-src 'self'"])
+  expect(extensionManifest.contentSecurityPolicy).toStrictEqual(["default-src 'none'", "script-src 'self'"])
   expect(extensionManifest.rpc).toContainEqual({
     contentSecurityPolicy: ["default-src 'none'", "script-src 'self'", "connect-src 'self' https://api.openai.com wss://lvce-editor.dev"],
     id: 'builtin.gpt-voice.voice-session-worker',
@@ -81,7 +81,7 @@ test('contributes the internal delegated tool-call test command', () => {
 })
 
 test('declares audio processing settings and the opt-in terminal tool', () => {
-  expect(extensionManifest.configuration).toEqual({
+  expect(extensionManifest.configuration).toStrictEqual({
     'gptvoice.audio.autoGainControl': {
       default: false,
       description:

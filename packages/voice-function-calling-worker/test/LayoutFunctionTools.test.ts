@@ -16,7 +16,7 @@ const createApi = (): TestApi => ({
 })
 
 test('defines sidebar layout tools with distinct descriptions', () => {
-  expect(layoutFunctionTools).toEqual([
+  expect(layoutFunctionTools).toStrictEqual([
     {
       description: expect.stringContaining('different from Process Explorer'),
       name: 'open_sidebar_view',
@@ -86,7 +86,7 @@ test.each(['Explorer', 'Search', 'Source Control', 'Run And Debug', 'Extensions'
   expect(api.openSideBarView).toHaveBeenCalledWith(view)
   expect(api.closeSideBar).not.toHaveBeenCalled()
   expect(api.toggleSideBarPosition).not.toHaveBeenCalled()
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'layout-call',
@@ -114,7 +114,7 @@ test('closes the sidebar and returns response messages', async () => {
 
   expect(api.closeSideBar).toHaveBeenCalledWith()
   expect(api.toggleSideBarPosition).not.toHaveBeenCalled()
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'layout-call',
@@ -142,7 +142,7 @@ test('hides only the secondary sidebar and returns response messages', async () 
 
   expect(api.hideSecondarySideBar).toHaveBeenCalledWith()
   expect(api.closeSideBar).not.toHaveBeenCalled()
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'layout-call',
@@ -189,7 +189,7 @@ test('toggles the sidebar position and returns response messages', async () => {
 
   expect(api.closeSideBar).not.toHaveBeenCalled()
   expect(api.toggleSideBarPosition).toHaveBeenCalledWith()
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'layout-call',

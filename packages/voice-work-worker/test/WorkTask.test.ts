@@ -78,7 +78,7 @@ test('uses GPT-5.6 Luna to execute tools and returns a structured summary', asyn
       tools,
       workId: 7,
     }),
-  ).resolves.toEqual({
+  ).resolves.toStrictEqual({
     success: true,
     summary: 'Created the mountain scene.',
   })
@@ -98,7 +98,7 @@ test('uses GPT-5.6 Luna to execute tools and returns a structured summary', asyn
   const firstRequestBody = fetch.mock.calls[0]?.[1]?.body
   expect(typeof firstRequestBody).toBe('string')
   const firstRequest = JSON.parse(firstRequestBody as string)
-  expect(firstRequest).toEqual(
+  expect(firstRequest).toStrictEqual(
     expect.objectContaining({
       max_tool_calls: 50,
       model: 'gpt-5.6-luna',
@@ -110,7 +110,7 @@ test('uses GPT-5.6 Luna to execute tools and returns a structured summary', asyn
     }),
   )
   expect(firstRequest.instructions).toContain("Complete the user's entire task autonomously")
-  expect(firstRequest.text.format).toEqual(
+  expect(firstRequest.text.format).toStrictEqual(
     expect.objectContaining({
       name: 'voice_work_result',
       strict: true,
@@ -136,7 +136,10 @@ test('accepts top-level output_text and trims the result', async () => {
     }),
   )
 
-  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toEqual({ success: true, summary: 'Finished.' })
+  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toStrictEqual({
+    success: true,
+    summary: 'Finished.',
+  })
 })
 
 test('returns tool failures to the model so it can recover', async () => {
@@ -164,7 +167,7 @@ test('returns tool failures to the model so it can recover', async () => {
       }),
     )
 
-  await expect(WorkTask.execute({ configuration, task: 'Read it', tools, workId: 1 })).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'Read it', tools, workId: 1 })).resolves.toStrictEqual({
     success: false,
     summary: 'The file remained locked.',
   })
@@ -215,7 +218,7 @@ test('passes computer-use screenshots as image input with tool text', async () =
       tools,
       workId: 8,
     }),
-  ).resolves.toEqual({ success: true, summary: 'Observed the editor.' })
+  ).resolves.toStrictEqual({ success: true, summary: 'Observed the editor.' })
 
   const continuationBody = fetch.mock.calls[1]?.[1]?.body
   expect(typeof continuationBody).toBe('string')
@@ -243,7 +246,7 @@ test.each([
 ] as const)('returns API failures as work results', async (response, summary) => {
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(response)
 
-  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toEqual({ success: false, summary })
+  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toStrictEqual({ success: false, summary })
 })
 
 test('returns invalid JSON response failures', async () => {
@@ -255,7 +258,7 @@ test('returns invalid JSON response failures', async () => {
     status: 502,
   } as unknown as Response)
 
-  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'Do it', tools: [], workId: 1 })).resolves.toStrictEqual({
     success: false,
     summary: 'Coding request failed (502).',
   })
@@ -273,7 +276,7 @@ test.each([
     'Coding model authentication is unavailable.',
   ],
 ] as const)('validates work options', async (options: Readonly<Parameters<typeof WorkTask.execute>[0]>, summary: string) => {
-  await expect(WorkTask.execute(options)).resolves.toEqual({
+  await expect(WorkTask.execute(options)).resolves.toStrictEqual({
     success: false,
     summary,
   })
@@ -291,11 +294,11 @@ test('reports incomplete and malformed model completions', async () => {
     )
     .mockResolvedValueOnce(jsonResponse({ output: [], status: 'completed' }))
 
-  await expect(WorkTask.execute({ configuration, task: 'First', tools: [], workId: 1 })).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'First', tools: [], workId: 1 })).resolves.toStrictEqual({
     success: false,
     summary: 'output token limit reached',
   })
-  await expect(WorkTask.execute({ configuration, task: 'Second', tools: [], workId: 1 })).resolves.toEqual({
+  await expect(WorkTask.execute({ configuration, task: 'Second', tools: [], workId: 1 })).resolves.toStrictEqual({
     success: false,
     summary: 'The coding model returned an invalid completion summary.',
   })

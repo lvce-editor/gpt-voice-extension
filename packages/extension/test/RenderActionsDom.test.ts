@@ -4,7 +4,7 @@ import { mergeClassNames } from '../src/parts/MergeClassNames/MergeClassNames.ts
 import { renderActionsDom } from '../src/parts/RenderActionsDom/RenderActionsDom.ts'
 
 test('renderActionsDom - renders a command-backed clear chat action', () => {
-  expect(renderActionsDom()).toEqual([
+  expect(renderActionsDom()).toStrictEqual([
     {
       ariaLabel: 'Voice chat actions',
       childCount: 1,

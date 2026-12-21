@@ -18,7 +18,7 @@ const createApi = (): TestApi => ({
 })
 
 test('exposes the process explorer tool definition', () => {
-  expect(processExplorerFunctionTools).toEqual([
+  expect(processExplorerFunctionTools).toStrictEqual([
     {
       description: 'Open the LVCE Editor process explorer.',
       name: 'open_process_explorer',
@@ -53,7 +53,7 @@ test.each([
   const messages = await executeProcessExplorerFunctionToolCall(event, api)
 
   expect(api.openProcessExplorer).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({ opened: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ opened: true })
   expect(messages?.[1]).toBe(JSON.stringify({ type: 'response.create' }))
 })
 
@@ -70,7 +70,7 @@ test('returns API failures to the model', async () => {
     api,
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Process explorer unavailable',
     hint: 'Try opening the process explorer again.',
     tool: 'open_process_explorer',

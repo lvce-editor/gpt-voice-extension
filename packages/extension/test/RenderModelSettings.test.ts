@@ -10,7 +10,7 @@ test('renderModelSettings - mini model is selected', () => {
     sessionModel: RealtimeModelPreset.Mini,
   })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 3,
       className: 'GptVoiceModelSettings',
@@ -44,7 +44,7 @@ test('renderModelSettings - standard model is selected', () => {
     sessionModel: RealtimeModelPreset.Standard,
   })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 3,
       className: 'GptVoiceModelSettings',

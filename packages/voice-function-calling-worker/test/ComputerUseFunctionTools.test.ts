@@ -9,7 +9,7 @@ test('converts MCP tools to prefixed function definitions', () => {
     },
   ])
 
-  expect(tools).toEqual([
+  expect(tools).toStrictEqual([
     {
       description: 'Use the Linux desktop tool list_windows.',
       name: 'computer_use_list_windows',
@@ -27,7 +27,7 @@ test('passes text and image results through for work model conversion', async ()
     ],
   }))
 
-  await expect(executeComputerUseFunctionTool('computer_use_get_app_state', '{"app":"editor"}', { callTool })).resolves.toEqual({
+  await expect(executeComputerUseFunctionTool('computer_use_get_app_state', '{"app":"editor"}', { callTool })).resolves.toStrictEqual({
     images: [{ data: 'cG5n', mimeType: 'image/png' }],
     text: 'Window: editor',
     type: 'computer_use_result',

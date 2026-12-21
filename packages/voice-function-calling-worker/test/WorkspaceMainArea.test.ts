@@ -33,7 +33,7 @@ const createFileSystemApi = (): WorkspaceFileSystemApi => ({
 test('setQuickPickValue updates the editor quick pick input', async () => {
   const api = createApi()
 
-  await expect(setQuickPickValue('ci.yaml', api)).resolves.toEqual({
+  await expect(setQuickPickValue('ci.yaml', api)).resolves.toStrictEqual({
     updated: true,
     value: 'ci.yaml',
   })
@@ -43,14 +43,14 @@ test('setQuickPickValue updates the editor quick pick input', async () => {
 test('showFileQuickPick opens the editor file quick pick', async () => {
   const api = createApi()
 
-  await expect(showFileQuickPick(api)).resolves.toEqual({ shown: true })
+  await expect(showFileQuickPick(api)).resolves.toStrictEqual({ shown: true })
   expect(api.showFileQuickPick).toHaveBeenCalledWith()
 })
 
 test('showRecentFoldersQuickPick opens the editor recent folders quick pick', async () => {
   const api = createApi()
 
-  await expect(showRecentFoldersQuickPick(api)).resolves.toEqual({
+  await expect(showRecentFoldersQuickPick(api)).resolves.toStrictEqual({
     shown: true,
   })
   expect(api.showRecentFoldersQuickPick).toHaveBeenCalledWith()
@@ -83,7 +83,7 @@ test('openWorkspaceFile opens a resolved workspace URI', async () => {
   const api = createApi()
   const fileSystemApi = createFileSystemApi()
 
-  await expect(openWorkspaceFile('src/index.ts', { api, fileSystemApi })).resolves.toEqual({
+  await expect(openWorkspaceFile('src/index.ts', { api, fileSystemApi })).resolves.toStrictEqual({
     opened: true,
     path: 'src/index.ts',
   })
@@ -103,7 +103,7 @@ test('openWorkspaceFile does not open a missing file', async () => {
 test('closeWorkspaceFile closes a resolved workspace URI', async () => {
   const api = createApi('github://owner/repo')
 
-  await expect(closeWorkspaceFile('src/index.ts', api)).resolves.toEqual({
+  await expect(closeWorkspaceFile('src/index.ts', api)).resolves.toStrictEqual({
     closed: true,
     path: 'src/index.ts',
   })

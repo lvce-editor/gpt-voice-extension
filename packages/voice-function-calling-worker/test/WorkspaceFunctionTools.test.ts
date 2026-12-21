@@ -7,7 +7,7 @@ const getToolOutput = (messages: readonly string[]): unknown => {
 }
 
 test('exposes the open workspace folder tool definition', () => {
-  expect(workspaceFunctionTools).toEqual([
+  expect(workspaceFunctionTools).toStrictEqual([
     expect.objectContaining({
       name: 'get_recently_opened_folders',
       parameters: expect.objectContaining({ properties: {} }),
@@ -59,7 +59,7 @@ test.each(openWorkspaceCases)('opens a workspace folder for supported function c
   })
 
   expect(setWorkspaceUri).toHaveBeenCalledWith(expectedUri)
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     opened: true,
     uri: expectedUri,
   })
@@ -87,7 +87,7 @@ test.each([
   )
 
   expect(setWorkspaceUri).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error,
     hint: 'Pass a full workspace folder URI, such as {"uri":"file:///home/user/project"}.',
     tool: 'open_workspace_folder',
@@ -111,7 +111,7 @@ test('returns workspace API failures to the model', async () => {
     },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Workspace unavailable',
     hint: 'Pass a full workspace folder URI, such as {"uri":"file:///home/user/project"}.',
     tool: 'open_workspace_folder',
@@ -152,7 +152,7 @@ test('returns the current workspace folder URI', async () => {
   )
 
   expect(getWorkspaceUri).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     uri: 'file:///home/user/project',
   })
 })
@@ -178,7 +178,7 @@ test.each([
   )
 
   expect(getWorkspaceUri).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error,
     hint: 'Call get_workspace_folder_uri with no arguments: {}.',
     tool: 'get_workspace_folder_uri',
@@ -200,7 +200,7 @@ test('reports when no workspace folder is open', async () => {
     },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'No workspace folder is open.',
     hint: 'Call get_workspace_folder_uri with no arguments: {}.',
     tool: 'get_workspace_folder_uri',
@@ -224,7 +224,7 @@ test('returns recently opened workspace folders with friendly names', async () =
   )
 
   expect(getRecentlyOpenedWorkspaceUris).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     folders: [
       { name: 'about-view', uri: 'file:///home/user/about-view' },
       {
@@ -253,7 +253,7 @@ test('returns recent workspace query errors to the model', async () => {
     },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Recent workspaces unavailable',
     hint: 'Call get_recently_opened_folders with no arguments: {}.',
     tool: 'get_recently_opened_folders',

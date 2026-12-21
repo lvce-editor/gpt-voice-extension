@@ -71,7 +71,7 @@ describe('FundedVoice', () => {
     )) as unknown as FakeWebSocket
 
     expect(socket.url).toBe('wss://lvce.example/v1/realtime/voice')
-    expect(socket.protocols).toEqual([fundedVoiceProtocol, 'token-1'])
+    expect(socket.protocols).toStrictEqual([fundedVoiceProtocol, 'token-1'])
   })
 
   it('explains when the LVCE sign-in session is invalid', () => {
@@ -183,7 +183,7 @@ describe('FundedVoice', () => {
       answerSdp: 'answer-sdp',
       type: 'lvce.session.created',
     })
-    expect(JSON.parse(socket.sent[0] || '')).toEqual({
+    expect(JSON.parse(socket.sent[0] || '')).toStrictEqual({
       offerSdp: 'offer-sdp',
       session: { model: 'gpt-realtime-2.1-mini' },
       type: 'lvce.session.create',

@@ -37,7 +37,7 @@ const parseOutput = (messages: readonly string[] | undefined): unknown => {
 }
 
 test('defines the HTML preview tool', () => {
-  expect(previewFunctionTools).toEqual([
+  expect(previewFunctionTools).toStrictEqual([
     {
       description:
         'Open an HTML file in the LVCE Editor preview area. Omit uri when exactly one HTML editor tab is open. If multiple HTML tabs are open, use get_open_editor_tabs and pass the desired tab URI.',
@@ -84,7 +84,7 @@ test('closes the active HTML preview', async () => {
   const messages = await execute('{}', api, 'close_html_preview')
 
   expect(api.close).toHaveBeenCalledWith()
-  expect(parseOutput(messages)).toEqual({ closed: true })
+  expect(parseOutput(messages)).toStrictEqual({ closed: true })
 })
 
 test('returns a useful error when closing the preview fails', async () => {
@@ -93,7 +93,7 @@ test('returns a useful error when closing the preview fails', async () => {
 
   const messages = await execute('{}', api, 'close_html_preview')
 
-  expect(parseOutput(messages)).toEqual({
+  expect(parseOutput(messages)).toStrictEqual({
     error: 'Preview is still loading',
     hint: 'Retry after the preview has finished loading.',
     tool: 'close_html_preview',
@@ -106,7 +106,7 @@ test('rejects close preview arguments', async () => {
   const messages = await execute('{"uri":"file:///workspace/index.html"}', api, 'close_html_preview')
 
   expect(api.close).not.toHaveBeenCalled()
-  expect(parseOutput(messages)).toEqual({
+  expect(parseOutput(messages)).toStrictEqual({
     error: 'Function tool argument "uri" is not supported.',
     hint: 'Retry after the preview has finished loading.',
     tool: 'close_html_preview',
@@ -130,7 +130,7 @@ test('gets runtime diagnostics from the active preview', async () => {
   const messages = await execute('{}', api, 'get_preview_runtime_diagnostics')
 
   expect(api.getRuntimeDiagnostics).toHaveBeenCalledWith()
-  expect(parseOutput(messages)).toEqual(diagnostics)
+  expect(parseOutput(messages)).toStrictEqual(diagnostics)
 })
 
 test('returns a useful error when no preview is active', async () => {
@@ -139,7 +139,7 @@ test('returns a useful error when no preview is active', async () => {
 
   const messages = await execute('{}', api, 'get_preview_runtime_diagnostics')
 
-  expect(parseOutput(messages)).toEqual({
+  expect(parseOutput(messages)).toStrictEqual({
     error: 'No active Preview instance',
     hint: 'Open an HTML preview first, then retry after the preview has loaded.',
     tool: 'get_preview_runtime_diagnostics',
@@ -153,7 +153,7 @@ test('opens the only HTML editor in the preview area', async () => {
 
   expect(api.getOpenEditorUris).toHaveBeenCalledWith()
   expect(api.open).toHaveBeenCalledWith('file:///workspace/index.html')
-  expect(parseOutput(messages)).toEqual({ opened: true })
+  expect(parseOutput(messages)).toStrictEqual({ opened: true })
 })
 
 test('opens an explicitly selected HTML editor URI', async () => {
@@ -163,7 +163,7 @@ test('opens an explicitly selected HTML editor URI', async () => {
 
   expect(api.getOpenEditorUris).not.toHaveBeenCalled()
   expect(api.open).toHaveBeenCalledWith('file:///workspace/about.htm')
-  expect(parseOutput(messages)).toEqual({ opened: true })
+  expect(parseOutput(messages)).toStrictEqual({ opened: true })
 })
 
 test.each([
@@ -175,7 +175,7 @@ test.each([
   const messages = await execute('{}', api)
 
   expect(api.open).not.toHaveBeenCalled()
-  expect(parseOutput(messages)).toEqual({
+  expect(parseOutput(messages)).toStrictEqual({
     error,
     hint: 'Open an HTML editor tab first. Pass its full URI when more than one HTML tab is open.',
     tool: 'open_html_preview',
@@ -192,7 +192,7 @@ test.each([
 
   const messages = await execute(value, api)
 
-  expect(parseOutput(messages)).toEqual({
+  expect(parseOutput(messages)).toStrictEqual({
     error,
     hint: 'Open an HTML editor tab first. Pass its full URI when more than one HTML tab is open.',
     tool: 'open_html_preview',

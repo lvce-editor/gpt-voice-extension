@@ -7,7 +7,7 @@ import { createRenderState } from '../src/parts/RenderTestHelpers.ts'
 test('renderButton - idle state', () => {
   const result = renderButton(createRenderState())
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceButton',
@@ -26,7 +26,7 @@ test('renderButton - active recording state', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceButton',
@@ -45,7 +45,7 @@ test('renderButton - disabled when creating token', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceButton',
@@ -65,7 +65,7 @@ test('renderButton - disabled when saving API key', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceButton',
@@ -85,7 +85,7 @@ test('renderButton - disabled when API key has not been saved', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceButton',

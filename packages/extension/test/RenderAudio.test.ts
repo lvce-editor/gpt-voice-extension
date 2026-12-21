@@ -5,7 +5,7 @@ import { renderAudio } from '../src/parts/RenderAudio/RenderAudio.ts'
 test('renderAudio - returns single audio node', () => {
   const result = renderAudio()
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 0,
       className: 'GptVoiceAudio',

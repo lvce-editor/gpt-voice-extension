@@ -10,7 +10,7 @@ describe('resolveBackendVoiceConfiguration', () => {
   it('resolves the editor backend and refreshes the access token if needed', async () => {
     const host = createHost('https://lvce.example/', 'access-token')
 
-    await expect(resolveBackendVoiceConfiguration(host)).resolves.toEqual({
+    await expect(resolveBackendVoiceConfiguration(host)).resolves.toStrictEqual({
       accessToken: 'access-token',
       baseUrl: 'https://lvce.example',
     })

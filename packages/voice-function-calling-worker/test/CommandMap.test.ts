@@ -4,7 +4,7 @@ import * as FunctionCalling from '../src/parts/FunctionCalling/FunctionCalling.t
 import * as FunctionToolRegistry from '../src/parts/FunctionToolRegistry/FunctionToolRegistry.ts'
 
 test('exposes function calling RPC commands', () => {
-  expect(commandMap).toEqual({
+  expect(commandMap).toStrictEqual({
     'VoiceFunctionCalling.executeFunctionTool': FunctionCalling.executeFunctionTool,
     'VoiceFunctionCalling.executeFunctionToolCall': FunctionCalling.executeFunctionToolCall,
     'VoiceFunctionCalling.getRealtimeTools': FunctionToolRegistry.getRealtimeTools,

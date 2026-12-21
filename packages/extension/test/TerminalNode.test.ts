@@ -70,7 +70,7 @@ test('requires an opened workspace before starting the node process', async () =
 test('runs a command in the visible integrated terminal', async () => {
   getPreference.mockResolvedValue(true)
 
-  await expect(TerminalNode.runInTerminal('echo hello world')).resolves.toEqual({
+  await expect(TerminalNode.runInTerminal('echo hello world')).resolves.toStrictEqual({
     command: 'echo hello world',
     success: true,
   })

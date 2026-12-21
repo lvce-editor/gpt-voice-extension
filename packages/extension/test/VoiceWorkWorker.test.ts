@@ -35,7 +35,7 @@ const getCommandMap = (): Record<string, (...args: readonly unknown[]) => unknow
 test('creates the work worker and retrieves its delegation tool', async () => {
   invoke.mockResolvedValue({ name: 'do_work', type: 'function' })
 
-  await expect(VoiceWorkWorker.getToolDefinition()).resolves.toEqual({
+  await expect(VoiceWorkWorker.getToolDefinition()).resolves.toStrictEqual({
     name: 'do_work',
     type: 'function',
   })
@@ -56,7 +56,7 @@ test('supplies low-level tools when executing delegated work', async () => {
     endpoint: 'https://api.openai.com/v1/responses',
   }
 
-  await expect(VoiceWorkWorker.execute('create a page', configuration, onToolCall)).resolves.toEqual({ success: true, summary: 'done' })
+  await expect(VoiceWorkWorker.execute('create a page', configuration, onToolCall)).resolves.toStrictEqual({ success: true, summary: 'done' })
   expect(invoke).toHaveBeenCalledWith('VoiceWork.execute', {
     configuration,
     task: 'create a page',
@@ -97,5 +97,5 @@ test('forwards tool-call events while delegated work is running', async () => {
 
   expect(onToolCall).toHaveBeenCalledWith(event)
   resolve({ success: true, summary: 'done' })
-  await expect(work).resolves.toEqual({ success: true, summary: 'done' })
+  await expect(work).resolves.toStrictEqual({ success: true, summary: 'done' })
 })

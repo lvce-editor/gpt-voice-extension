@@ -105,7 +105,7 @@ afterEach(() => {
 
 test('owns view state and common voice actions behind dispatch', async () => {
   const initial = await VoiceSession.create(1, true, 'byok')
-  expect(initial).toEqual(
+  expect(initial).toStrictEqual(
     expect.objectContaining({
       hasOpenAiApiKey: true,
       inProgress: false,
@@ -316,7 +316,7 @@ test('refreshes backend authentication before starting funded voice', async () =
 
     expect(started.inProgress).toBe(true)
     expect(FakeWebSocket.sockets).toHaveLength(1)
-    expect(FakeWebSocket.sockets[0]?.protocols).toEqual(['lvce.realtime.voice.v1', 'refreshed-access-token'])
+    expect(FakeWebSocket.sockets[0]?.protocols).toStrictEqual(['lvce.realtime.voice.v1', 'refreshed-access-token'])
     expect(backendConfigurationState.requests).toBe(2)
   } finally {
     await VoiceSession.dispose(4)
@@ -337,7 +337,7 @@ test('surfaces funded WebSocket errors with their source', async () => {
   expect(fundedError).toBe(
     'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly. (Error code: E_OPENAI_CLOSED_WEBSOCKET; HTTP status: 502)',
   )
-  expect(fundedErrorDetails).toEqual({
+  expect(fundedErrorDetails).toStrictEqual({
     code: 'E_OPENAI_CLOSED_WEBSOCKET',
     description: 'OpenAI closed its Realtime WebSocket connection to the LVCE voice backend unexpectedly.',
     statusCode: 502,
@@ -356,7 +356,7 @@ test('recognizes an allowance error by its stable error code', async () => {
     type: 'error',
   })
   expect(allowanceExceeded).toBe(true)
-  expect(fundedErrorDetails).toEqual({
+  expect(fundedErrorDetails).toStrictEqual({
     code: 'E_LVCE_USAGE_EXCEEDED',
     description: 'Monthly virtual token allowance exceeded for your Free plan.',
     statusCode: 402,

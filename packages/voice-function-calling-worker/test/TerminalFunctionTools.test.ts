@@ -7,12 +7,12 @@ const getOutput = (messages: readonly string[]): unknown => {
 }
 
 test('declares background and integrated terminal command tools', () => {
-  expect(terminalFunctionTools).toEqual([
+  expect(terminalFunctionTools).toStrictEqual([
     expect.objectContaining({ name: 'execute_bash', type: 'function' }),
     expect.objectContaining({ name: 'run_in_terminal', type: 'function' }),
   ])
   const executeBashDefinition = terminalFunctionTools.at(0)
-  expect(executeBashDefinition?.parameters).toEqual(expect.objectContaining({ required: ['command'] }))
+  expect(executeBashDefinition?.parameters).toStrictEqual(expect.objectContaining({ required: ['command'] }))
 })
 
 test('executes a Bash function call and returns its result', async () => {
@@ -36,8 +36,8 @@ test('executes a Bash function call and returns its result', async () => {
   )
 
   expect(executeBash).toHaveBeenCalledWith('npm test')
-  expect(getOutput(messages || [])).toEqual(result)
-  expect(JSON.parse(messages?.[1] || '{}')).toEqual({ type: 'response.create' })
+  expect(getOutput(messages || [])).toStrictEqual(result)
+  expect(JSON.parse(messages?.[1] || '{}')).toStrictEqual({ type: 'response.create' })
 })
 
 test('runs a command in the integrated terminal', async () => {
@@ -57,7 +57,7 @@ test('runs a command in the integrated terminal', async () => {
 
   expect(runInTerminal).toHaveBeenCalledWith('echo hello world')
   expect(executeBash).not.toHaveBeenCalled()
-  expect(getOutput(messages || [])).toEqual(result)
+  expect(getOutput(messages || [])).toStrictEqual(result)
 })
 
 test('returns a useful error for invalid arguments', async () => {
@@ -75,7 +75,7 @@ test('returns a useful error for invalid arguments', async () => {
   )
 
   expect(executeBash).not.toHaveBeenCalled()
-  expect(getOutput(messages || [])).toEqual(
+  expect(getOutput(messages || [])).toStrictEqual(
     expect.objectContaining({
       error: 'Function tool argument "command" must be a non-empty string.',
       tool: 'execute_bash',

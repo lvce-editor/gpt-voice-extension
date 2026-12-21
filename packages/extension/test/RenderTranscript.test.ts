@@ -9,7 +9,7 @@ import { renderTranscript } from '../src/parts/RenderTranscript/RenderTranscript
 test('renderTranscript - empty list', () => {
   const result = renderTranscript(createRenderState())
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 0,
       className: 'GptVoiceTranscript',
@@ -30,7 +30,7 @@ test('renderTranscript - single user transcript', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceTranscript',
@@ -62,7 +62,7 @@ test('renderTranscript - mixed transcript item types', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 2,
       className: 'GptVoiceTranscript',

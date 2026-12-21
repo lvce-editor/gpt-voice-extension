@@ -30,7 +30,7 @@ test('createSessionConfig - includes registered function tools', () => {
 })
 
 test('createSessionConfig - defaults to no tools', () => {
-  expect(createSessionConfig(RealtimeModelPreset.Mini).session.tools).toEqual([])
+  expect(createSessionConfig(RealtimeModelPreset.Mini).session.tools).toStrictEqual([])
 })
 
 test('createSessionConfig - selects transcription model for each realtime model', () => {

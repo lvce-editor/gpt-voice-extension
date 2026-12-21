@@ -7,7 +7,7 @@ const getToolOutput = (messages: readonly string[]): unknown => {
 }
 
 test('exposes the set panel tool definition', () => {
-  expect(panelFunctionTools).toEqual([
+  expect(panelFunctionTools).toStrictEqual([
     expect.objectContaining({
       name: 'set_panel',
       parameters: expect.objectContaining({ required: ['action'] }),
@@ -38,7 +38,7 @@ test.each([
   )
 
   expect(openPanel).toHaveBeenCalledWith(panelViewId)
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     action: 'open',
     success: true,
     view,
@@ -64,7 +64,7 @@ test('opens the current panel view when no view is specified', async () => {
   )
 
   expect(openPanel).toHaveBeenCalledWith(undefined)
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     action: 'open',
     success: true,
   })
@@ -86,7 +86,7 @@ test('closes the panel', async () => {
   )
 
   expect(closePanel).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     action: 'close',
     success: true,
   })
@@ -114,7 +114,7 @@ test.each([
 
   expect(closePanel).not.toHaveBeenCalled()
   expect(openPanel).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error,
     hint: 'Use {"action":"open"} to show the current panel view, {"action":"open","view":"terminal"} to select a view, or {"action":"close"} to hide the panel.',
     tool: 'set_panel',
@@ -137,7 +137,7 @@ test('returns panel API failures to the model', async () => {
     },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Panel unavailable',
     hint: 'Use {"action":"open"} to show the current panel view, {"action":"open","view":"terminal"} to select a view, or {"action":"close"} to hide the panel.',
     tool: 'set_panel',

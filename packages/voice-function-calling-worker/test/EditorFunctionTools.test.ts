@@ -46,7 +46,7 @@ const createFunctionCall = (name: string, argumentsValue = '{}'): Readonly<Recor
 })
 
 test('exposes editor tool definitions', () => {
-  expect(editorFunctionTools.map(({ name }) => name)).toEqual([
+  expect(editorFunctionTools.map(({ name }) => name)).toStrictEqual([
     'format_document',
     'get_editor_diagnostics',
     'get_editor_selections',
@@ -60,7 +60,7 @@ test('formats the active document', async () => {
   const messages = await executeEditorFunctionToolCall(createFunctionCall('format_document'), api)
 
   expect(api.formatDocument).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({ formatted: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ formatted: true })
 })
 
 test('returns active editor diagnostics', async () => {
@@ -69,7 +69,7 @@ test('returns active editor diagnostics', async () => {
   api.getDiagnostics.mockResolvedValue(diagnostics)
   const messages = await executeEditorFunctionToolCall(createFunctionCall('get_editor_diagnostics'), api)
 
-  expect(getToolOutput(messages || [])).toEqual({ count: 1, diagnostics })
+  expect(getToolOutput(messages || [])).toStrictEqual({ count: 1, diagnostics })
 })
 
 test('returns active editor selections with 1-based positions', async () => {
@@ -84,7 +84,7 @@ test('returns active editor selections with 1-based positions', async () => {
   ])
   const messages = await executeEditorFunctionToolCall(createFunctionCall('get_editor_selections'), api)
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     count: 1,
     selections: [{ endColumn: 9, endLine: 5, startColumn: 3, startLine: 4 }],
   })
@@ -103,7 +103,7 @@ test('sets active editor selections from 1-based positions', async () => {
       startRowIndex: 3,
     },
   ])
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     count: 1,
     selected: true,
     selections,
@@ -117,7 +117,7 @@ test.each(['{}', '{"selections":[]}', '{"selections":[{"startLine":0,"startColum
     const messages = await executeEditorFunctionToolCall(createFunctionCall('set_editor_selections', argumentsValue), api)
 
     expect(api.setEditorSelections).not.toHaveBeenCalled()
-    expect(getToolOutput(messages || [])).toEqual(expect.objectContaining({ tool: 'set_editor_selections' }))
+    expect(getToolOutput(messages || [])).toStrictEqual(expect.objectContaining({ tool: 'set_editor_selections' }))
   },
 )
 
@@ -137,7 +137,7 @@ test('shows smart completions', async () => {
   )
 
   expect(api.showCompletions).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({ shown: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ shown: true })
 })
 
 test('returns API failures to the model', async () => {
@@ -145,7 +145,7 @@ test('returns API failures to the model', async () => {
   api.formatDocument.mockRejectedValue(new Error('No formatter found'))
   const messages = await executeEditorFunctionToolCall(createFunctionCall('format_document'), api)
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'No formatter found',
     hint: 'Pass no arguments and make sure a text document is open in the active editor.',
     tool: 'format_document',
