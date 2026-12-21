@@ -3,7 +3,7 @@ import { executeFunctionTool, executeFunctionToolCall } from '../src/parts/Funct
 
 test('returns raw output for a delegated work tool call', async () => {
   const output = await executeFunctionTool('getweather', '{"location":"Paris"}')
-  expect(JSON.parse(output)).toEqual({
+  expect(JSON.parse(output)).toStrictEqual({
     conditions: 'Sunny',
     humidity: 58,
     location: 'paris',
@@ -22,7 +22,7 @@ test('executes completed function call arguments and creates response messages',
 
   expect(result).toHaveLength(2)
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(outputMessage).toEqual({
+  expect(outputMessage).toStrictEqual({
     item: {
       call_id: 'call-1',
       output: expect.any(String),
@@ -30,7 +30,7 @@ test('executes completed function call arguments and creates response messages',
     },
     type: 'conversation.item.create',
   })
-  expect(JSON.parse(outputMessage.item.output)).toEqual({
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({
     conditions: 'Sunny',
     humidity: 58,
     location: 'paris',
@@ -64,7 +64,7 @@ test('executes stop talking function calls', async () => {
     type: 'response.function_call_arguments.done',
   })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'stop-call',
@@ -155,7 +155,7 @@ test('gets runtime diagnostics from the active preview', async () => {
 
   expect(invoke).toHaveBeenCalledWith('Preview.getRuntimeDiagnostics')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual(diagnostics)
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual(diagnostics)
 })
 
 test('waits silently after background noise', async () => {
@@ -166,7 +166,7 @@ test('waits silently after background noise', async () => {
     type: 'response.function_call_arguments.done',
   })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'wait-call',
@@ -229,7 +229,7 @@ test('executes open editor tab queries in the worker', async () => {
   expect(invoke).toHaveBeenCalledWith('MainArea.getOpenEditorUris')
   expect(invoke).toHaveBeenCalledWith('WorkspaceMainArea.getWorkspaceUri')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({
     count: 1,
     tabs: [
       {
@@ -260,7 +260,7 @@ test.each([
 
   expect(invoke).toHaveBeenCalledWith(method)
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({ focused: true })
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({ focused: true })
 })
 
 test('executes close all editor calls in the worker', async () => {
@@ -283,7 +283,7 @@ test('executes close all editor calls in the worker', async () => {
   expect(invoke).toHaveBeenNthCalledWith(1, 'MainArea.getOpenEditorUris')
   expect(invoke).toHaveBeenNthCalledWith(2, 'MainArea.closeAllEditors')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({ closed: 2 })
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({ closed: 2 })
 })
 
 test('executes workspace directory listing calls in the worker', async () => {
@@ -398,7 +398,7 @@ test('executes sidebar position calls in the worker', async () => {
 
   expect(invoke).toHaveBeenCalledWith('Layout.toggleSideBarPosition')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({ toggled: true })
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({ toggled: true })
 })
 
 test('executes close sidebar calls in the worker', async () => {
@@ -417,7 +417,7 @@ test('executes close sidebar calls in the worker', async () => {
 
   expect(invoke).toHaveBeenCalledWith('Layout.closeSideBar')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({ closed: true })
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({ closed: true })
 })
 
 test('executes sidebar view calls in the worker', async () => {
@@ -436,7 +436,7 @@ test('executes sidebar view calls in the worker', async () => {
 
   expect(invoke).toHaveBeenCalledWith('Layout.openSideBarView', 'Explorer')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({
     opened: true,
     view: 'Explorer',
   })
@@ -458,7 +458,7 @@ test('executes process explorer calls in the worker', async () => {
 
   expect(invoke).toHaveBeenCalledWith('ProcessExplorer.open')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({ opened: true })
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({ opened: true })
 })
 
 test('executes open settings calls in the worker', async () => {
@@ -477,7 +477,7 @@ test('executes open settings calls in the worker', async () => {
 
   expect(invoke).toHaveBeenCalledWith('Settings.openSettings')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({ opened: true })
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({ opened: true })
 })
 
 test('executes settings search value calls in the worker', async () => {
@@ -496,7 +496,7 @@ test('executes settings search value calls in the worker', async () => {
 
   expect(invoke).toHaveBeenCalledWith('Settings.setSearchValue', 'font size')
   const outputMessage = JSON.parse(result[0] || '{}')
-  expect(JSON.parse(outputMessage.item.output)).toEqual({
+  expect(JSON.parse(outputMessage.item.output)).toStrictEqual({
     updated: true,
     value: 'font size',
   })
@@ -532,7 +532,7 @@ test.each([
           [method, 'file:///workspace/src/index.ts'],
         ]
       : [['WorkspaceMainArea.getWorkspaceUri'], [method, 'file:///workspace/src/index.ts']]
-  expect(invoke.mock.calls).toEqual(expectedCalls)
+  expect(invoke.mock.calls).toStrictEqual(expectedCalls)
   expect(result[0]).toContain(`\\"${resultProperty}\\":true`)
 })
 
@@ -598,7 +598,7 @@ test('executes set quick pick value calls in the worker', async () => {
 test.each([undefined, null, 'value', {}, { type: 'response.function_call_arguments.done' }, { item: {}, type: 'response.output_item.done' }])(
   'ignores events without a completed function call',
   async (event: unknown) => {
-    await expect(executeFunctionToolCall(event)).resolves.toEqual([])
+    await expect(executeFunctionToolCall(event)).resolves.toStrictEqual([])
   },
 )
 

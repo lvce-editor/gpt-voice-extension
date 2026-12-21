@@ -3,7 +3,7 @@ import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import * as VoiceSession from '../src/parts/VoiceSession/VoiceSession.ts'
 
 test('exposes the deep voice session worker interface', () => {
-  expect(commandMap).toEqual({
+  expect(commandMap).toStrictEqual({
     'AudioDebug.clearAll': expect.any(Function),
     'AudioDebug.list': expect.any(Function),
     'AudioDebug.read': expect.any(Function),

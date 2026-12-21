@@ -24,7 +24,7 @@ const createFunctionCall = (name: string, argumentsValue: string): Readonly<Reco
 })
 
 test('exposes dedicated panel view tool definitions', () => {
-  expect(panelViewFunctionTools.map(({ name }) => name)).toEqual(['open_problems_view', 'open_output_view', 'open_debug_console'])
+  expect(panelViewFunctionTools.map(({ name }) => name)).toStrictEqual(['open_problems_view', 'open_output_view', 'open_debug_console'])
 })
 
 test('opens Problems with an initial filter', async () => {
@@ -32,7 +32,7 @@ test('opens Problems with an initial filter', async () => {
   const messages = await executePanelViewFunctionToolCall(createFunctionCall('open_problems_view', '{"filter":"typescript"}'), api)
 
   expect(api.openProblemsView).toHaveBeenCalledWith({ filter: 'typescript' })
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     filter: 'typescript',
     opened: true,
   })
@@ -48,7 +48,7 @@ test.each([
   const messages = await executePanelViewFunctionToolCall(createFunctionCall('open_output_view', JSON.stringify({ channel })), api)
 
   expect(api.openOutputView).toHaveBeenCalledWith({ channel: channelId })
-  expect(getToolOutput(messages || [])).toEqual({ channel, opened: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ channel, opened: true })
 })
 
 test('opens Debug Console with initial input', async () => {
@@ -69,7 +69,7 @@ test('opens Debug Console with initial input', async () => {
   expect(api.openDebugConsole).toHaveBeenCalledWith({
     input: 'process.version',
   })
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     input: 'process.version',
     opened: true,
   })
@@ -84,7 +84,7 @@ test.each([
   const messages = await executePanelViewFunctionToolCall(createFunctionCall(name, '{}'), api)
 
   expect(api[apiMethod]).toHaveBeenCalledWith({})
-  expect(getToolOutput(messages || [])).toEqual({ opened: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ opened: true })
 })
 
 test.each([
@@ -95,7 +95,7 @@ test.each([
   const api = createApi()
   const messages = await executePanelViewFunctionToolCall(createFunctionCall(name, argumentsValue), api)
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: `Function tool argument "${option}" must be a string.`,
     hint: 'Pass an object with an optional string option supported by this panel view tool.',
     tool: name,
@@ -107,7 +107,7 @@ test('returns API failures to the model', async () => {
   api.openProblemsView.mockRejectedValue(new Error('Problems unavailable'))
   const messages = await executePanelViewFunctionToolCall(createFunctionCall('open_problems_view', '{}'), api)
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Problems unavailable',
     hint: 'Pass an object with an optional string option supported by this panel view tool.',
     tool: 'open_problems_view',

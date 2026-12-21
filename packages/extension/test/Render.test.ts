@@ -11,7 +11,7 @@ test('render - returns virtual dom tree for idle mini state', () => {
   const state = createRenderState()
   const result = render(state)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 6,
       className: 'GptVoice',
@@ -101,7 +101,7 @@ test('render - returns welcome form when API key is missing', () => {
   const state = createRenderState({ hasOpenAiApiKey: false })
   const result = render(state)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: mergeClassNames('GptVoice', 'GptVoiceSetup'),
@@ -279,7 +279,7 @@ test('render - returns in-progress standard state for active conversation', () =
   })
   const result = render(state)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 6,
       className: 'GptVoice',

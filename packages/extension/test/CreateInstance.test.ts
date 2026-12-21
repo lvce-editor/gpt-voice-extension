@@ -117,20 +117,20 @@ test('view adapter renders worker state and forwards view events', async () => {
 test('view adapter owns render helpers and transcript scrolling', async () => {
   const instance = await createInstance()
 
-  expect(instance.getContext()).toEqual({})
+  expect(instance.getContext()).toStrictEqual({})
   expect(instance.getCss()).toContain('scale(1)')
-  expect(instance.getMenuEntries('test')).toEqual([])
+  expect(instance.getMenuEntries('test')).toStrictEqual([])
   expect(instance.renderActionsDom()).not.toHaveLength(0)
   expect(instance.renderFocus?.({}, {})).toBe('.main')
-  expect(instance.renderSelections?.()).toEqual([])
-  expect(instance.renderScrollPosition()).toEqual([])
+  expect(instance.renderSelections?.()).toStrictEqual([])
+  expect(instance.renderScrollPosition()).toStrictEqual([])
   expect(instance.renderTitle()).toBe('')
-  expect(instance.saveState?.()).toEqual({})
+  expect(instance.saveState?.()).toStrictEqual({})
 
   await instance.addTranscript('one', 'Hello', 'user')
   expect(instance.render()).toContainEqual(text('Hello'))
-  expect(instance.renderScrollPosition()).toEqual(['.GptVoiceTranscript', 9_999_999])
-  expect(instance.renderScrollPosition()).toEqual([])
+  expect(instance.renderScrollPosition()).toStrictEqual(['.GptVoiceTranscript', 9_999_999])
+  expect(instance.renderScrollPosition()).toStrictEqual([])
 
   await instance.handleClearChat()
   expect(instance.render()).not.toContainEqual(text('Hello'))
@@ -157,7 +157,7 @@ test('view adapter forwards business commands and disposes worker session', asyn
 
   // Jest exposes mutable call tuples, but this assertion only reads them.
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
-  expect(dispatch.mock.calls.map(([action]) => action)).toEqual([
+  expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
     'captureFixture',
     'clearApiKey',
     'data',

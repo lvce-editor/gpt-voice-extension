@@ -7,7 +7,7 @@ import {
 } from '../src/parts/FunctionToolRegistry/FunctionToolRegistry.ts'
 
 test('returns registered function tool definitions', () => {
-  expect(getRegisteredTools()).toEqual([
+  expect(getRegisteredTools()).toStrictEqual([
     {
       description: 'Get weather for a location.',
       name: 'getweather',
@@ -84,20 +84,20 @@ test('returns registered function tool definitions', () => {
 })
 
 test('separates conversational tools from delegated work tools', () => {
-  expect(getRealtimeTools().map((tool) => tool.name)).toEqual(['getweather', 'stop_talking', 'wait_for_user'])
+  expect(getRealtimeTools().map((tool) => tool.name)).toStrictEqual(['getweather', 'stop_talking', 'wait_for_user'])
   expect(getWorkTools().some((tool) => tool.name === 'write_workspace_file')).toBe(true)
   expect(getWorkTools().some((tool) => tool.name === 'stop_talking')).toBe(false)
 })
 
 test('includes the terminal tool only when enabled', () => {
   expect(getRegisteredTools().some((tool) => tool.name === 'execute_bash')).toBe(false)
-  expect(getRegisteredTools(true).find((tool) => tool.name === 'execute_bash')).toEqual(
+  expect(getRegisteredTools(true).find((tool) => tool.name === 'execute_bash')).toStrictEqual(
     expect.objectContaining({
       name: 'execute_bash',
       type: 'function',
     }),
   )
-  expect(getRegisteredTools(true).find((tool) => tool.name === 'run_in_terminal')).toEqual(
+  expect(getRegisteredTools(true).find((tool) => tool.name === 'run_in_terminal')).toStrictEqual(
     expect.objectContaining({
       name: 'run_in_terminal',
       type: 'function',
@@ -128,7 +128,7 @@ test('includes supplied computer-use tools in delegated work tools', () => {
 })
 
 test('executes a registered function tool call', () => {
-  expect(executeRegisteredFunctionTool('getweather', '{"location":"London"}')).toEqual({
+  expect(executeRegisteredFunctionTool('getweather', '{"location":"London"}')).toStrictEqual({
     conditions: 'Rain',
     humidity: 84,
     location: 'london',
@@ -138,13 +138,13 @@ test('executes a registered function tool call', () => {
 })
 
 test('executes the stop talking function tool', () => {
-  expect(executeRegisteredFunctionTool('stop_talking', '{}')).toEqual({
+  expect(executeRegisteredFunctionTool('stop_talking', '{}')).toStrictEqual({
     stopped: true,
   })
 })
 
 test('executes the wait for user function tool', () => {
-  expect(executeRegisteredFunctionTool('wait_for_user', '{}')).toEqual({
+  expect(executeRegisteredFunctionTool('wait_for_user', '{}')).toStrictEqual({
     waiting: true,
   })
 })

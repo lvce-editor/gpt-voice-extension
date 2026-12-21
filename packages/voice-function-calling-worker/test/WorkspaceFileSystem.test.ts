@@ -65,7 +65,7 @@ test.each([
 test('listWorkspaceDirectory - lists sorted workspace entries', async () => {
   const api = createApi()
 
-  await expect(listWorkspaceDirectory('.', api)).resolves.toEqual({
+  await expect(listWorkspaceDirectory('.', api)).resolves.toStrictEqual({
     entries: [
       { name: 'package.json', type: 'file' },
       { name: 'src', type: 'directory' },
@@ -94,7 +94,7 @@ test('searchWorkspaceFiles - finds a file in a hidden nested directory', async (
     }
   })
 
-  await expect(searchWorkspaceFiles('devcontainer json', api)).resolves.toEqual({
+  await expect(searchWorkspaceFiles('devcontainer json', api)).resolves.toStrictEqual({
     matches: ['.devcontainer/devcontainer.json'],
     query: 'devcontainer json',
     truncated: false,
@@ -109,7 +109,7 @@ test.each([
   const api = createApi()
   jest.mocked(api.readDirWithFileTypes).mockResolvedValue([{ name: fileName, type: 7 }])
 
-  await expect(searchWorkspaceFiles(query, api)).resolves.toEqual({
+  await expect(searchWorkspaceFiles(query, api)).resolves.toStrictEqual({
     matches: [fileName],
     query,
     truncated: false,
@@ -120,7 +120,7 @@ test.each(['eslintrc', '.eslintrc.js', 'eslint rc'])('searchWorkspaceFiles - sug
   const api = createApi()
   jest.mocked(api.readDirWithFileTypes).mockResolvedValue([])
 
-  await expect(searchWorkspaceFiles(query, api)).resolves.toEqual({
+  await expect(searchWorkspaceFiles(query, api)).resolves.toStrictEqual({
     hint: 'No files matched. Double-check whether the filename was heard or read correctly, then search again with a likely correction or a shorter distinctive part of the filename before giving up. If the user asked for the ESLint config, search for "eslint.config.js", the modern flat-config filename.',
     matches: [],
     query,
@@ -160,7 +160,7 @@ test('searchWorkspaceFiles - excludes gitignored build output', async () => {
     }
   })
 
-  await expect(searchWorkspaceFiles('extension json', api)).resolves.toEqual({
+  await expect(searchWorkspaceFiles('extension json', api)).resolves.toStrictEqual({
     matches: ['packages/extension/extension.json'],
     query: 'extension json',
     truncated: false,
@@ -184,7 +184,7 @@ test('searchWorkspaceFiles - ignores unreadable nested directories', async () =>
     throw new Error('Permission denied')
   })
 
-  await expect(searchWorkspaceFiles('file', api)).resolves.toEqual({
+  await expect(searchWorkspaceFiles('file', api)).resolves.toStrictEqual({
     hint: 'No files matched. Double-check whether the filename was heard or read correctly, then search again with a likely correction or a shorter distinctive part of the filename before giving up.',
     matches: [],
     query: 'file',
@@ -221,7 +221,7 @@ test.each([
   const api = createApi()
   jest.mocked(api.readDirWithFileTypes).mockResolvedValue([{ name: 'entry', type }])
 
-  await expect(listWorkspaceDirectory('src', api)).resolves.toEqual({
+  await expect(listWorkspaceDirectory('src', api)).resolves.toStrictEqual({
     entries: [{ name: 'entry', type: expected }],
     path: 'src',
   })
@@ -230,7 +230,7 @@ test.each([
 test('readWorkspaceFile - reads resolved workspace file', async () => {
   const api = createApi()
 
-  await expect(readWorkspaceFile('src/index.ts', api)).resolves.toEqual({
+  await expect(readWorkspaceFile('src/index.ts', api)).resolves.toStrictEqual({
     content: 'file content',
     path: 'src/index.ts',
   })
@@ -240,7 +240,7 @@ test('readWorkspaceFile - reads resolved workspace file', async () => {
 test('writeWorkspaceFile - writes resolved workspace file', async () => {
   const api = createApi()
 
-  await expect(writeWorkspaceFile('src/index.ts', 'new content', api)).resolves.toEqual({
+  await expect(writeWorkspaceFile('src/index.ts', 'new content', api)).resolves.toStrictEqual({
     path: 'src/index.ts',
     written: true,
   })

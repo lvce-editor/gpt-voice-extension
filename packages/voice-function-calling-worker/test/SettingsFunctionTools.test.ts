@@ -12,7 +12,7 @@ const createApi = (): TestApi => ({
 })
 
 test('defines the settings tools', () => {
-  expect(settingsFunctionTools).toEqual([
+  expect(settingsFunctionTools).toStrictEqual([
     {
       description: 'Open the LVCE Editor settings UI when the user asks to open or show settings.',
       name: 'open_settings',
@@ -56,7 +56,7 @@ test('opens settings and returns response messages', async () => {
   )
 
   expect(api.openSettings).toHaveBeenCalledWith()
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'settings-call',
@@ -83,7 +83,7 @@ test('sets the settings search value and returns response messages', async () =>
   )
 
   expect(api.setSettingsSearchValue).toHaveBeenCalledWith('font size')
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     JSON.stringify({
       item: {
         call_id: 'settings-search-call',

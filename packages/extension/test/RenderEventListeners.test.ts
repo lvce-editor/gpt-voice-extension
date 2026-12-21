@@ -4,7 +4,7 @@ import { renderEventListeners } from '../src/parts/RenderEventListeners/RenderEv
 
 test('renderEventListeners - returns all listeners', () => {
   const eventListeners = renderEventListeners()
-  expect(eventListeners).toEqual([
+  expect(eventListeners).toStrictEqual([
     {
       name: DomEventListenerFunctions.HandleOpenAiApiKeyInput,
       params: ['handleOpenAiApiKeyInput', 'event.target.value'],

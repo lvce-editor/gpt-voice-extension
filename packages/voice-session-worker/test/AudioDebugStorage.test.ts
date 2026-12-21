@@ -68,7 +68,7 @@ test('saves, lists, and reads an audio-only WebM recording', async () => {
   const storage = createStorage(cache)
   const audio = new Blob(['recorded audio'], { type: 'audio/webm' })
 
-  await expect(storage.save(audio)).resolves.toEqual({
+  await expect(storage.save(audio)).resolves.toStrictEqual({
     createdAt: 123,
     mimeType: 'audio/webm',
     name: 'voice-message-1.weba',
@@ -81,7 +81,7 @@ test('saves, lists, and reads an audio-only WebM recording', async () => {
   expect(cachedResponse?.headers.get('content-type')).toBe('audio/webm')
   expect(cachedResponse?.headers.get('last-modified')).toBe('Thu, 01 Jan 1970 00:00:00 GMT')
   expect(cachedResponse?.headers.get('x-gpt-voice-created-at')).toBe('123')
-  await expect(storage.list()).resolves.toEqual([
+  await expect(storage.list()).resolves.toStrictEqual([
     {
       createdAt: 123,
       mimeType: 'audio/webm',
@@ -100,8 +100,12 @@ test('uses playable audio extensions for supported recorder mime types', async (
   const mp3Storage = createStorage(new FakeCache(), 1)
   const oggStorage = createStorage(new FakeCache(), 2)
 
-  await expect(mp3Storage.save(new Blob(['mp3'], { type: 'audio/mpeg' }))).resolves.toEqual(expect.objectContaining({ name: 'voice-message-1.mp3' }))
-  await expect(oggStorage.save(new Blob(['ogg'], { type: 'audio/ogg' }))).resolves.toEqual(expect.objectContaining({ name: 'voice-message-1.ogg' }))
+  await expect(mp3Storage.save(new Blob(['mp3'], { type: 'audio/mpeg' }))).resolves.toStrictEqual(
+    expect.objectContaining({ name: 'voice-message-1.mp3' }),
+  )
+  await expect(oggStorage.save(new Blob(['ogg'], { type: 'audio/ogg' }))).resolves.toStrictEqual(
+    expect.objectContaining({ name: 'voice-message-1.ogg' }),
+  )
 })
 
 test('removes a recording', async () => {
@@ -111,7 +115,7 @@ test('removes a recording', async () => {
 
   await storage.remove(recording.uri)
 
-  await expect(storage.list()).resolves.toEqual([])
+  await expect(storage.list()).resolves.toStrictEqual([])
 })
 
 test('clears all recordings and preserves unrelated cache entries', async () => {
@@ -123,7 +127,7 @@ test('clears all recordings and preserves unrelated cache entries', async () => 
 
   await storage.clearAll()
 
-  await expect(storage.list()).resolves.toEqual([])
+  await expect(storage.list()).resolves.toStrictEqual([])
   expect(cache.entries.has('https://unrelated.invalid/entry')).toBe(true)
 })
 
@@ -136,8 +140,8 @@ test('keeps stable sequential names and lists the highest number first', async (
 
   expect(first.name).toBe('voice-message-1.weba')
   expect(second.name).toBe('voice-message-2.weba')
-  expect(recordings.map((recording) => recording.name)).toEqual(['voice-message-2.weba', 'voice-message-1.weba'])
-  expect(recordings.map((recording) => recording.sequence)).toEqual([2, 1])
+  expect(recordings.map((recording) => recording.name)).toStrictEqual(['voice-message-2.weba', 'voice-message-1.weba'])
+  expect(recordings.map((recording) => recording.sequence)).toStrictEqual([2, 1])
 })
 
 test('continues numbering after legacy recordings', async () => {
@@ -152,13 +156,13 @@ test('continues numbering after legacy recordings', async () => {
   )
   const storage = createStorage(cache, 2)
 
-  await expect(storage.save(new Blob(['new'], { type: 'audio/webm' }))).resolves.toEqual(
+  await expect(storage.save(new Blob(['new'], { type: 'audio/webm' }))).resolves.toStrictEqual(
     expect.objectContaining({
       name: 'voice-message-2.weba',
       sequence: 2,
     }),
   )
-  await expect(storage.list()).resolves.toEqual([
+  await expect(storage.list()).resolves.toStrictEqual([
     expect.objectContaining({ name: 'voice-message-2.weba', sequence: 2 }),
     expect.objectContaining({ name: '123-recording-id.weba', sequence: 1 }),
   ])
@@ -183,7 +187,12 @@ test('sorts equal timestamps and sequence numbers deterministically', async () =
 
   const recordings = await createStorage(cache).list()
 
-  expect(recordings.map((recording) => recording.name)).toEqual(['voice-message-4.ogg', 'voice-message-4.weba', 'legacy-b.weba', 'legacy-a.weba'])
+  expect(recordings.map((recording) => recording.name)).toStrictEqual([
+    'voice-message-4.ogg',
+    'voice-message-4.weba',
+    'legacy-b.weba',
+    'legacy-a.weba',
+  ])
 })
 
 test('ignores unrelated and disappeared cache entries', async () => {
@@ -196,7 +205,7 @@ test('ignores unrelated and disappeared cache entries', async () => {
     new Request('https://gpt-voice-audio.invalid/disappeared.webm'),
   ]
 
-  await expect(createStorage(cache).list()).resolves.toEqual([
+  await expect(createStorage(cache).list()).resolves.toStrictEqual([
     expect.objectContaining({
       createdAt: 0,
       name: 'no-date.weba',
@@ -212,7 +221,7 @@ test('reads and removes legacy audio-only WebM recordings through audio URIs', a
   const recording = await storage.read('gpt-voice-audio:///voice-message-1.weba')
   await expect(recording.text()).resolves.toBe('legacy audio')
   await storage.remove('gpt-voice-audio:///voice-message-1.weba')
-  await expect(storage.list()).resolves.toEqual([])
+  await expect(storage.list()).resolves.toStrictEqual([])
 })
 
 test('rejects missing recordings and invalid uris', async () => {

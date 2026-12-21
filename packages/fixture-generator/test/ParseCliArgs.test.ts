@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { parseCliArgs } from '../src/ParseCliArgs.ts'
 
 test('parseCliArgs - supports separated and inline values', () => {
-  expect(parseCliArgs(['--name', 'weather-paris', '--text=What is the weather?', '--regenerate-existing'])).toEqual({
+  expect(parseCliArgs(['--name', 'weather-paris', '--text=What is the weather?', '--regenerate-existing'])).toStrictEqual({
     name: 'weather-paris',
     regenerateExisting: true,
     text: 'What is the weather?',
@@ -10,7 +10,7 @@ test('parseCliArgs - supports separated and inline values', () => {
 })
 
 test('parseCliArgs - reuses existing fixtures by default', () => {
-  expect(parseCliArgs(['--name=weather-paris', '--text=What is the weather?'])).toEqual({
+  expect(parseCliArgs(['--name=weather-paris', '--text=What is the weather?'])).toStrictEqual({
     name: 'weather-paris',
     regenerateExisting: false,
     text: 'What is the weather?',

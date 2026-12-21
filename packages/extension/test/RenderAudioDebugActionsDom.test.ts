@@ -4,7 +4,7 @@ import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctio
 import { renderAudioDebugActionsDom } from '../src/parts/RenderAudioDebugActionsDom/RenderAudioDebugActionsDom.ts'
 
 test('renders refresh, clear all, and settings actions', () => {
-  expect(renderAudioDebugActionsDom()).toEqual([
+  expect(renderAudioDebugActionsDom()).toStrictEqual([
     {
       ariaLabel: 'Voice audio recording actions',
       childCount: 3,

@@ -124,9 +124,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
   await FileSystem.mkdir(currentWorkspaceUri)
   await FileSystem.mkdir(aboutViewUri)
   await Workspace.setUri(currentWorkspaceUri)
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('RecentlyOpened.clearRecentlyOpened')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('RecentlyOpened.addToRecentlyOpened', aboutViewUri)
 
   const fixture = createFixture(aboutViewUri)

@@ -21,9 +21,14 @@ const getToolOutput = (messages: readonly string[]): unknown => {
 }
 
 test('defines main area tools without arguments', () => {
-  expect(mainAreaFunctionTools.map(({ name }) => name)).toEqual(['focus_next_tab', 'focus_previous_tab', 'get_open_editor_tabs', 'close_all_editors'])
+  expect(mainAreaFunctionTools.map(({ name }) => name)).toStrictEqual([
+    'focus_next_tab',
+    'focus_previous_tab',
+    'get_open_editor_tabs',
+    'close_all_editors',
+  ])
   for (const tool of mainAreaFunctionTools) {
-    expect(tool).toEqual(
+    expect(tool).toStrictEqual(
       expect.objectContaining({
         parameters: {
           additionalProperties: false,
@@ -52,13 +57,13 @@ test.each([
   )
 
   expect(api[apiMethod]).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({ focused: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ focused: true })
 })
 
 test('returns tabs in visual group and tab order', async () => {
   const api = createApi()
 
-  await expect(getOpenEditorTabs(api)).resolves.toEqual({
+  await expect(getOpenEditorTabs(api)).resolves.toStrictEqual({
     count: 3,
     tabs: [
       {
@@ -84,7 +89,7 @@ test('returns non-file editors when no workspace is open', async () => {
   jest.mocked(api.getOpenEditorUris).mockResolvedValue(['settings://'])
   jest.mocked(api.getWorkspaceUri).mockResolvedValue(null)
 
-  await expect(getOpenEditorTabs(api)).resolves.toEqual({
+  await expect(getOpenEditorTabs(api)).resolves.toStrictEqual({
     count: 1,
     tabs: [{ title: 'settings', uri: 'settings://' }],
   })
@@ -101,7 +106,7 @@ test('executes completed open editor tab queries', async () => {
     createApi(),
   )
 
-  expect(getToolOutput(messages || [])).toEqual(expect.objectContaining({ count: 3 }))
+  expect(getToolOutput(messages || [])).toStrictEqual(expect.objectContaining({ count: 3 }))
 })
 
 test('supports completed output items', async () => {
@@ -135,7 +140,7 @@ test('returns query failures to the model', async () => {
     api,
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Main area is unavailable',
     hint: 'Call get_open_editor_tabs with no arguments: {}.',
     tool: 'get_open_editor_tabs',
@@ -155,7 +160,7 @@ test('returns focus failures to the model', async () => {
     api,
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'No editor tabs',
     hint: 'Call focus_next_tab with no arguments: {}.',
     tool: 'focus_next_tab',
@@ -165,7 +170,7 @@ test('returns focus failures to the model', async () => {
 test('closes all open editors and returns the closed count', async () => {
   const api = createApi()
 
-  await expect(closeAllEditors(api)).resolves.toEqual({ closed: 3 })
+  await expect(closeAllEditors(api)).resolves.toStrictEqual({ closed: 3 })
 
   expect(api.getOpenEditorUris).toHaveBeenCalledWith()
   expect(api.closeAllEditors).toHaveBeenCalledWith()
@@ -183,7 +188,7 @@ test('executes close all editor calls', async () => {
     api,
   )
 
-  expect(getToolOutput(messages || [])).toEqual({ closed: 3 })
+  expect(getToolOutput(messages || [])).toStrictEqual({ closed: 3 })
   expect(api.closeAllEditors).toHaveBeenCalledWith()
 })
 
@@ -202,7 +207,7 @@ test.each([
     createApi(),
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error,
     hint: 'Call get_open_editor_tabs with no arguments: {}.',
     tool: 'get_open_editor_tabs',

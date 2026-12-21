@@ -128,7 +128,7 @@ test('shows recording context menu entries', async () => {
   expect(showContextMenu).toHaveBeenCalledTimes(2)
   expect(showContextMenu).toHaveBeenCalledWith(recording.uri, 10, 20)
   expect(showContextMenu).toHaveBeenCalledWith(recording.uri, 0, 0)
-  expect(instance.getMenuEntries(recording.uri)).toEqual([
+  expect(instance.getMenuEntries(recording.uri)).toStrictEqual([
     {
       args: [recording.uri, recording.name],
       command: 'GptVoice.downloadAudioDebugRecording',
@@ -142,7 +142,7 @@ test('shows recording context menu entries', async () => {
       label: 'Remove',
     },
   ])
-  expect(instance.getMenuEntries('gpt-voice-audio:///missing.webm')).toEqual([])
+  expect(instance.getMenuEntries('gpt-voice-audio:///missing.webm')).toStrictEqual([])
   await instance.download(recording.uri, recording.name)
   expect(downloadRecording).toHaveBeenCalledWith(storage, recording.uri, recording.name)
   instance.dispose?.()
@@ -310,7 +310,7 @@ test('renders actions and opens settings', async () => {
     dependencies: createDependencies({ executeCommand }),
   })
 
-  expect(instance.renderActionsDom()).toEqual(
+  expect(instance.renderActionsDom()).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         'data-command': 'GptVoiceAudioDebug.refresh',
@@ -359,7 +359,7 @@ test('component state edits the recording view and follows refresh', async () =>
   })
   expect(JSON.stringify(instance.render())).toContain('Inspector error')
   await instance.refresh()
-  expect(instance.getComponentState()).toEqual({
+  expect(instance.getComponentState()).toStrictEqual({
     enabled: true,
     error: '',
     recordings: [recording],

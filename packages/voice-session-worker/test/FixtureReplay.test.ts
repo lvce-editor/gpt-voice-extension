@@ -23,7 +23,7 @@ test('fixture replay - replays server events and verifies canonical client event
   )
 
   await replay.run(async (data) => {
-    expect(JSON.parse(data)).toEqual({ type: 'server.event' })
+    expect(JSON.parse(data)).toStrictEqual({ type: 'server.event' })
     replay.acceptClientMessage(JSON.stringify({ item: { a: 1, b: 2 }, type: 'client.event' }))
   })
 })

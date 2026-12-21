@@ -13,7 +13,7 @@ test('parseToolCall - parses supported realtime events', () => {
       ...toolCall,
       type: 'response.function_call_arguments.done',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     argumentsValue: toolCall.arguments,
     callId: toolCall.call_id,
     name: toolCall.name,
@@ -23,7 +23,7 @@ test('parseToolCall - parses supported realtime events', () => {
       item: { ...toolCall, type: 'function_call' },
       type: 'response.output_item.done',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     argumentsValue: toolCall.arguments,
     callId: toolCall.call_id,
     name: toolCall.name,

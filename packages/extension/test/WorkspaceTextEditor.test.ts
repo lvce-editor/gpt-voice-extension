@@ -19,7 +19,7 @@ test.each([
   ['', 'abc', { deleted: 0, inserted: 'abc', offset: 0 }],
   ['abc', '', { deleted: 3, inserted: '', offset: 0 }],
 ] as const)('creates a minimal text edit for %s -> %s', (current, next, expected) => {
-  expect(getTextEdit(current, next)).toEqual(expected)
+  expect(getTextEdit(current, next)).toStrictEqual(expected)
 })
 
 test('returns false when the file is not open', async () => {

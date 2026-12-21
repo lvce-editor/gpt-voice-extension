@@ -16,7 +16,7 @@ test('loadCachedFixture - reuses a recorded fixture by default', async () => {
   } as const
   await writeFile(fixturePath, JSON.stringify(fixture))
   try {
-    await expect(loadCachedFixture(fixturePath, false)).resolves.toEqual(fixture)
+    await expect(loadCachedFixture(fixturePath, false)).resolves.toStrictEqual(fixture)
     await expect(loadCachedFixture(fixturePath, true)).resolves.toBeUndefined()
   } finally {
     await rm(directory, { force: true, recursive: true })

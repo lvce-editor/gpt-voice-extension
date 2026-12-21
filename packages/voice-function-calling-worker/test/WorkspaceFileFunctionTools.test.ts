@@ -34,7 +34,7 @@ const getToolOutput = (messages: readonly string[]): unknown => {
 }
 
 test('exposes workspace file tool definitions', () => {
-  expect(workspaceFileFunctionTools.map((tool) => tool.name)).toEqual([
+  expect(workspaceFileFunctionTools.map((tool) => tool.name)).toStrictEqual([
     'list_workspace_directory',
     'search_workspace_files',
     'read_workspace_file',
@@ -46,13 +46,13 @@ test('exposes workspace file tool definitions', () => {
     'set_quick_pick_value',
   ])
   expect(workspaceFileFunctionTools[0]?.parameters.required).toBeUndefined()
-  expect(workspaceFileFunctionTools[1]?.parameters.required).toEqual(['query'])
-  expect(workspaceFileFunctionTools[2]?.parameters.required).toEqual(['path'])
-  expect(workspaceFileFunctionTools[3]?.parameters.required).toEqual(['path', 'content'])
-  expect(workspaceFileFunctionTools[4]?.parameters.required).toEqual(['path'])
-  expect(workspaceFileFunctionTools[5]?.parameters.required).toEqual(['path'])
+  expect(workspaceFileFunctionTools[1]?.parameters.required).toStrictEqual(['query'])
+  expect(workspaceFileFunctionTools[2]?.parameters.required).toStrictEqual(['path'])
+  expect(workspaceFileFunctionTools[3]?.parameters.required).toStrictEqual(['path', 'content'])
+  expect(workspaceFileFunctionTools[4]?.parameters.required).toStrictEqual(['path'])
+  expect(workspaceFileFunctionTools[5]?.parameters.required).toStrictEqual(['path'])
   expect(workspaceFileFunctionTools[6]?.parameters.required).toBeUndefined()
-  expect(workspaceFileFunctionTools[8]?.parameters.required).toEqual(['value'])
+  expect(workspaceFileFunctionTools[8]?.parameters.required).toStrictEqual(['value'])
 })
 
 test('sets the open quick pick value', async () => {
@@ -68,7 +68,7 @@ test('sets the open quick pick value', async () => {
   )
 
   expect(mainAreaApi.setQuickPickValue).toHaveBeenCalledWith('ci.yaml')
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     updated: true,
     value: 'ci.yaml',
   })
@@ -87,7 +87,7 @@ test('returns quick pick value guidance for invalid arguments', async () => {
   )
 
   expect(mainAreaApi.setQuickPickValue).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Function tool argument "value" must be a string.',
     hint: 'Pass the text to type into the open quick pick, such as {"value":"package.json"}.',
     tool: 'set_quick_pick_value',
@@ -107,7 +107,7 @@ test('shows the file quick pick', async () => {
   )
 
   expect(mainAreaApi.showFileQuickPick).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({ shown: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ shown: true })
 })
 
 test('shows the recently opened folders quick pick', async () => {
@@ -123,7 +123,7 @@ test('shows the recently opened folders quick pick', async () => {
   )
 
   expect(mainAreaApi.showRecentFoldersQuickPick).toHaveBeenCalledWith()
-  expect(getToolOutput(messages || [])).toEqual({ shown: true })
+  expect(getToolOutput(messages || [])).toStrictEqual({ shown: true })
 })
 
 test('rejects arguments for the recently opened folders quick pick', async () => {
@@ -139,7 +139,7 @@ test('rejects arguments for the recently opened folders quick pick', async () =>
   )
 
   expect(mainAreaApi.showRecentFoldersQuickPick).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'The show_recent_folders_quick_pick tool does not accept arguments.',
     hint: 'Call show_recent_folders_quick_pick with no arguments: {}.',
     tool: 'show_recent_folders_quick_pick',
@@ -159,7 +159,7 @@ test('reports failures opening the recently opened folders quick pick', async ()
     { fileSystemApi: createFileSystemApi(), mainAreaApi },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Quick pick unavailable',
     hint: 'Call show_recent_folders_quick_pick with no arguments: {}.',
     tool: 'show_recent_folders_quick_pick',
@@ -183,7 +183,7 @@ test.each([
   )
 
   expect(mainAreaApi[method as 'openUri' | 'closeUri']).toHaveBeenCalledWith('file:///workspace/src/index.ts')
-  expect(getToolOutput(messages || [])).toEqual(
+  expect(getToolOutput(messages || [])).toStrictEqual(
     name === 'open_workspace_file' ? { opened: true, path: 'src/index.ts' } : { closed: true, path: 'src/index.ts' },
   )
 })
@@ -203,7 +203,7 @@ test('returns a tool error without opening a missing workspace file', async () =
   )
 
   expect(mainAreaApi.openUri).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Workspace file "devcontainer.json" was not found.',
     hint: 'Pass an exact file path relative to the workspace, such as {"path":"src/index.ts"}. If the path is unknown or was not found, call search_workspace_files with the filename, then retry with a returned path.',
     tool: 'open_workspace_file',
@@ -234,7 +234,7 @@ test.each([
   )
 
   expect(mainAreaApi.openUri).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: `Workspace file "${path}" was not found.`,
     hint,
     tool: 'open_workspace_file',
@@ -255,7 +255,7 @@ test.each(['open_workspace_file', 'close_workspace_file'])('returns relative pat
 
   expect(mainAreaApi.openUri).not.toHaveBeenCalled()
   expect(mainAreaApi.closeUri).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Workspace file path cannot leave the opened workspace.',
     hint:
       name === 'open_workspace_file'
@@ -278,7 +278,7 @@ test('lists the workspace root by default', async () => {
   )
 
   expect(fileSystemApi.readDirWithFileTypes).toHaveBeenCalledWith('file:///workspace')
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     entries: [
       { name: 'package.json', type: 'file' },
       { name: 'src', type: 'directory' },
@@ -323,7 +323,7 @@ test('searches for workspace files in nested directories', async () => {
     { fileSystemApi },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     matches: ['.devcontainer/devcontainer.json'],
     query: 'devcontainer json',
     truncated: false,
@@ -343,7 +343,7 @@ test('returns recovery guidance when no workspace files match', async () => {
     { fileSystemApi },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     hint: 'No files matched. Double-check whether the filename was heard or read correctly, then search again with a likely correction or a shorter distinctive part of the filename before giving up.',
     matches: [],
     query: 'styles.css',
@@ -367,7 +367,7 @@ test('reads a workspace file', async () => {
   expect(messages).toHaveLength(2)
   expect(mainAreaApi.readOpenTextDocument).toHaveBeenCalledWith('file:///workspace/src/index.ts')
   expect(fileSystemApi.readFile).toHaveBeenCalledWith('file:///workspace/src/index.ts')
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     content: 'const value = 1',
     path: 'src/index.ts',
   })
@@ -388,7 +388,7 @@ test('reads live contents from an open text editor', async () => {
   )
 
   expect(fileSystemApi.readFile).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     content: 'const unsaved = true',
     path: 'src/index.ts',
   })
@@ -415,7 +415,7 @@ test('writes a workspace file from an output item event', async () => {
 
   expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith('file:///workspace/src/index.ts', 'const value = 2')
   expect(fileSystemApi.writeFile).toHaveBeenCalledWith('file:///workspace/src/index.ts', 'const value = 2')
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     path: 'src/index.ts',
     written: true,
   })
@@ -440,7 +440,7 @@ test('writes through an open text editor instead of the filesystem', async () =>
 
   expect(mainAreaApi.writeOpenTextDocument).toHaveBeenCalledWith('file:///workspace/src/index.ts', 'const value = 2')
   expect(fileSystemApi.writeFile).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     path: 'src/index.ts',
     written: true,
   })
@@ -465,7 +465,7 @@ test.each([
   )
 
   expect(fileSystemApi.readFile).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error,
     hint: 'Pass a file path relative to the workspace, such as {"path":"src/index.ts"}. Never pass an absolute path or URI.',
     tool: 'read_workspace_file',
@@ -485,7 +485,7 @@ test('returns invalid directory path errors to the model', async () => {
   )
 
   expect(fileSystemApi.readDirWithFileTypes).not.toHaveBeenCalled()
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Workspace directory path cannot leave the opened workspace.',
     hint: 'To list the workspace root, call list_workspace_directory with no arguments: {}. To list a subdirectory, pass only a relative path such as {"path":"src"}. Never pass an absolute path or URI.',
     tool: 'list_workspace_directory',
@@ -504,7 +504,7 @@ test('returns invalid directory argument errors to the model', async () => {
     { fileSystemApi },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Function tool argument "path" must be a string.',
     hint: 'To list the workspace root, call list_workspace_directory with no arguments: {}. To list a subdirectory, pass only a relative path such as {"path":"src"}. Never pass an absolute path or URI.',
     tool: 'list_workspace_directory',
@@ -524,7 +524,7 @@ test('returns filesystem failures with actionable listing guidance', async () =>
     { fileSystemApi },
   )
 
-  expect(getToolOutput(messages || [])).toEqual({
+  expect(getToolOutput(messages || [])).toStrictEqual({
     error: 'Failed to list workspace directory ".": URI must be valid',
     hint: 'To list the workspace root, call list_workspace_directory with no arguments: {}. To list a subdirectory, pass only a relative path such as {"path":"src"}. Never pass an absolute path or URI.',
     tool: 'list_workspace_directory',

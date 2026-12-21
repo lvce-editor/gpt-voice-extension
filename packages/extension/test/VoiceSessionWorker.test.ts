@@ -161,13 +161,13 @@ test('exposes delegated work and only realtime-safe tools to the session worker'
   await VoiceSessionWorker.create(false, 'byok', jest.fn())
   const commandMap = getCommandMap()
 
-  await expect(commandMap['VoiceHost.getRegisteredTools']()).resolves.toEqual([{ name: 'do_work', type: 'function' }])
+  await expect(commandMap['VoiceHost.getRegisteredTools']()).resolves.toStrictEqual([{ name: 'do_work', type: 'function' }])
   await expect(
     commandMap['VoiceHost.executeWorkTask'](1, 'work-call', 'task', {
       accessToken: 'token',
       endpoint: 'https://api.openai.com/v1/responses',
     }),
-  ).resolves.toEqual({ success: true, summary: 'finished' })
+  ).resolves.toStrictEqual({ success: true, summary: 'finished' })
   expect(getRealtimeTools).toHaveBeenCalled()
   expect(getWorkToolDefinition).toHaveBeenCalled()
   expect(executeWorkTask).toHaveBeenCalledWith(
@@ -283,9 +283,9 @@ test('routes audio-debug capture and storage through the worker', async () => {
   expect(refresh).toHaveBeenCalled()
 
   await expect(VoiceSessionWorker.audioDebugStorage.clearAll()).resolves.toBeUndefined()
-  await expect(VoiceSessionWorker.audioDebugStorage.list()).resolves.toEqual([])
+  await expect(VoiceSessionWorker.audioDebugStorage.list()).resolves.toStrictEqual([])
   await expect(VoiceSessionWorker.audioDebugStorage.read('gpt-voice-audio:///test.webm')).resolves.toBeInstanceOf(Blob)
-  await expect(VoiceSessionWorker.audioDebugStorage.save(audio)).resolves.toEqual({ name: 'recording.webm' })
+  await expect(VoiceSessionWorker.audioDebugStorage.save(audio)).resolves.toStrictEqual({ name: 'recording.webm' })
   expect(invoke).toHaveBeenCalledWith('AudioDebug.clearAll')
 })
 

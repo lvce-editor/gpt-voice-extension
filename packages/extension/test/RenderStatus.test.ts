@@ -6,7 +6,7 @@ import { createRenderState } from '../src/parts/RenderTestHelpers.ts'
 test('renderStatus - idle', () => {
   const result = renderStatus(createRenderState())
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceStatus',
@@ -23,7 +23,7 @@ test('renderStatus - in progress', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceStatus',
@@ -40,7 +40,7 @@ test('renderStatus - creating token', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceStatus',
@@ -57,7 +57,7 @@ test('renderStatus - token error', () => {
     }),
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'GptVoiceStatus',
